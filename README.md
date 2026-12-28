@@ -7,7 +7,7 @@ Buildings that come down by their own weight, for **Unity** and **Godot**.
 Try it before you install anything: [the testing hall on itch.io](https://ianthedev.itch.io/rupture-testing-hall), fourteen chapters
 with every option to turn while it plays.
 
-Free for anything that earns no money, [€15 once](https://ianthedev.itch.io/rupture-licence) if you do earn money with it: [licence](#licence).
+Free for anything that earns no money, [$15 once](https://ianthedev.itch.io/rupture-licence) if you do earn money with it: [licence](#licence).
 
 ## Let your AI do it
 
@@ -49,9 +49,11 @@ nothing is cut while the game runs.
 
 ## Licence
 
-**Free for anything that earns no money. [€15 once](https://ianthedev.itch.io/rupture-licence) when you earn money with it**, for all your
+**Free for anything that earns no money. [$15 once](https://ianthedev.itch.io/rupture-licence) when you earn money with it**, for all your
 projects, in both engines, with every update that is released. Companies that earn €500,000 a year or more: write to ian.deherdt@it-erate.be.
 The [licence](LICENSE.md) is one page.
+
+You may fork it and change it, as long as the fork is free and keeps this licence. If you fix something, a pull request is welcome.
 
 ## Good to know
 

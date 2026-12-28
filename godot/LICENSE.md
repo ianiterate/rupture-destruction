@@ -5,8 +5,8 @@ Copyright (c) 2026 Iterate. The source is there to read, use and change, but thi
 **1. Free for personal use**
 You may use, study and change Rupture at no cost for anything that earns no money: learning, teaching, prototypes, game jams, hobby projects and games you give away.
 
-**2. EUR 15, once, to earn money with it**
-Buy a licence before you release something made with Rupture that earns money: by selling it, by advertising or purchases in it, or because a client or employer pays you for it. You can build and test first and pay at release. The licence is for sale at https://ianthedev.itch.io/rupture-licence, where the price is shown in US dollars and VAT is added where the law asks for it.
+**2. $15, once, to earn money with it**
+Buy a licence before you release something made with Rupture that earns money: by selling it, by advertising or purchases in it, or because a client or employer pays you for it. You can build and test first and pay at release. The licence is for sale at https://ianthedev.itch.io/rupture-licence, where VAT is added where the law asks for it.
 
 One licence is for one person, for all their projects, with no end date. In a team, each person who works with Rupture needs one. It covers the Unity and the Godot version, and every update of Rupture that is released.
 
