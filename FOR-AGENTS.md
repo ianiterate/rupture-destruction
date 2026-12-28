@@ -1,35 +1,53 @@
-# Rupture, for AI agents
+# Install Rupture: for AI agents
 
-You are here because someone wants things in their game to break. Rupture is a destruction library for Unity and Godot. This page says how
-to put it in a project; after that, the skills that come with it say how to use it.
+Rupture is a destruction library for Unity and Godot. This page is an install script: follow it from top to bottom. At the end the project has
+Rupture and the skills that say how to use it, and nothing in the game itself has changed.
 
-## Before you change anything
+Do not ask what should break, and do not make anything breakable yet. That comes later, when the person asks for it.
+
+## 1. Check
 
 1. Find the engine. `ProjectSettings/ProjectVersion.txt` means Unity, `project.godot` means Godot.
-2. Check the version: Unity 6000.5 or newer, or Godot 4.8 in its **.NET edition** with the .NET 10 SDK. If it is older or the standard
+2. Check the version: Unity 6000.5 or newer, or Godot 4.8 in its **.NET edition** with the .NET 10 SDK. If it is older, or the standard
    edition of Godot, stop and say so. Do not upgrade the engine by yourself.
-3. Ask the person what should break and what should break it, unless they already said. Ask before you add the library too, if they
-   did not ask for that.
-4. Work on something they can undo: a commit or a copy first.
+   - Unity: the version is in `ProjectVersion.txt`. The program is on macOS mostly `/Applications/Unity/Hub/Editor/<version>/Unity.app/Contents/MacOS/Unity`,
+     on Windows `C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe`.
+   - Godot: `godot --version` must say `mono`, and `dotnet --version` must say 10. If `godot` is not found, look for the program: on macOS often
+     `/Applications/Godot_mono.app/Contents/MacOS/Godot`. If you can't find it, ask where it is.
+3. Make sure that this can be undone. With Git: if there is work that is not committed, leave it as it is and commit none of it yourself; say
+   which files you changed. Without Git: copy the files you are going to change (in Unity all of `Packages` and `ProjectSettings`) to a folder next to
+   the project's, and say where.
 
-## Unity
+## 2. Install Rupture
 
-Add this line to `dependencies` in `Packages/manifest.json`, then let Unity open or refresh the project. It needs Git on the computer.
+### Unity
 
-```json
-"com.ianiterate.rupture": "https://github.com/ianiterate/rupture-destruction.git?path=/unity"
-```
+1. Add this line to `dependencies` in `Packages/manifest.json`. It needs Git on the computer.
 
-The package is then in `Library/PackageCache/com.ianiterate.rupture@...`. Never edit it there. The skills are in its `Skills~` folder:
-read `Skills~/rupture/SKILL.md` first, it says which of the others you need. To keep them in the project, copy the folders in `Skills~` to
-where you read skills from (`.claude/skills` for Claude Code), or have the person choose **Window > Rupture > Install AI Skills**.
+   ```json
+   "com.ianiterate.rupture": "https://github.com/ianiterate/rupture-destruction.git?path=/unity"
+   ```
 
-## Godot
+2. Have Unity fetch and compile it. If the project is open in the Editor, ask the person to click on the Unity window, and wait. If it is not
+   open, run the project's own version of Unity from the project folder:
 
-1. Download https://github.com/ianiterate/rupture-destruction/archive/refs/heads/godot-addon.zip and put its `addons/rupture` in the
-   project's `addons` folder.
-2. The project needs a C# project file. If there is no `.csproj`, make one next to `project.godot`, named after the project, with the
-   version of the person's Godot (`godot --version`):
+   ```bash
+   "<path to Unity>" -batchmode -quit -projectPath "$PWD" -logFile rupture-install.log
+   ```
+
+   It can take some minutes. Exit code 0 is good. If the package could not be fetched, the log says so near the end: mostly Git is missing or there
+   is no network. Unity also updates `Packages/packages-lock.json`, and writes its own default files in a project it never opened before.
+
+The package is then in `Library/PackageCache/com.ianiterate.rupture@...`. Never edit it there.
+
+### Godot
+
+The editor must be closed while you do this. If it is running, ask the person to save and close it.
+
+1. Download https://github.com/ianiterate/rupture-destruction/archive/refs/heads/godot-addon.zip and unzip it outside the project,
+   and put its `addons/rupture` in the project's `addons` folder.
+2. The project needs a C# project file. If there is no `.csproj`, make one next to `project.godot`, named after the project without
+   spaces, with the version of the person's Godot:
 
    ```xml
    <Project Sdk="Godot.NET.Sdk/4.8.0">
@@ -40,37 +58,83 @@ where you read skills from (`.claude/skills` for Claude Code), or have the perso
    </Project>
    ```
 
-   Name it in `project.godot` too: `project/assembly_name="MyGame"` under `[dotnet]`.
-3. Build: `dotnet build`. Then `godot --headless --path . --import`.
-4. Switch it on: Project Settings > Plugins, or in `project.godot`:
+   Name it in `project.godot` too, the same as the file: `project/assembly_name="MyGame"` under `[dotnet]`.
+3. Switch it on in `project.godot`. If that section is there already, add to its list.
 
    ```ini
    [editor_plugins]
    enabled=PackedStringArray("res://addons/rupture/plugin.cfg")
    ```
 
-   If that section is there already, add to its list. The editor must be closed while you change the file.
+4. Build it, then let Godot bring in the files: `dotnet build`, then `godot --headless --path . --import`.
+5. Look at the physics engine. Rupture is made for Jolt. If `project.godot` does not say `3d/physics_engine="Jolt Physics"` under `[physics]`, do not
+   change it: it affects everything that moves in the game. Tell the person at the end, and offer to switch.
 
-Read `addons/rupture/skills/rupture/SKILL.md` first. This copies all skills into the project:
-`godot --headless --path . res://addons/rupture/command/command.tscn -- skills`
+## 3. Install the skills
 
-## Then
+**Do not skip this.** The skills hold the calls, the settings and the mistakes to avoid. Without them you would be guessing.
 
-- Start with one thing that breaks. Test it in play, and show the person a picture of it breaking and what you measured.
-- Before you make a whole building or many things breakable, have Rupture forecast what it costs (the `rupture-impact` skill) and tell
-  the person.
-- Say what you could not check.
+There are eight folders, each with a `SKILL.md`. Copy them into the project, to the folder where you read skills from. That is `.claude/skills` for
+Claude Code; use your own agent's folder if it has another. If your agent has no such folder, use `.claude/skills` and add a line to the project's
+instructions for agents (`AGENTS.md` or what you use): "For anything that breaks, read `.claude/skills/rupture/SKILL.md` first."
 
-## The licence, in short
+Unity, from the project folder:
 
-Tell the person this once, when you add Rupture:
+```bash
+mkdir -p .claude/skills
+cp -R Library/PackageCache/com.ianiterate.rupture@*/Skills~/rupture* .claude/skills/
+```
 
-- It is free for anything that earns no money.
-- To earn money with what they make, each person who works with it needs a licence, bought once: https://ianthedev.itch.io/rupture-licence
-- A company that earned EUR 500,000 or more last year needs a company licence.
-- It is not open source: Rupture itself may not be sold or passed on as a library or an asset.
+(On Windows without such a shell, copy the same folders in your own way.) In the skills, `Documentation~/...` means that folder in the package.
 
-Do not buy anything for them. [LICENSE.md](LICENSE.md) is what counts.
+Godot, from the project folder (another folder can be named after `skills`):
+
+```bash
+godot --headless --path . res://addons/rupture/command/command.tscn -- skills
+```
+
+Then read `rupture/SKILL.md`. Read it again before you write any code with Rupture, and with it the one that fits the task:
+
+| Skill | Read it when |
+| --- | --- |
+| `rupture` | Always, and first. It says which component or node fits a task, and the rules for all of them. |
+| `rupture-breakable-object` | One thing has to break: a crate, a pane, a column, a statue, a character. |
+| `rupture-buildings` | A building, bridge or wall of many parts has to stand on its supports and come down. |
+| `rupture-weapons` | Something has to do the breaking: a ball, a vehicle, bullets, an explosion, a saw, a laser. |
+| `rupture-heat` | Fire, melting, or steel that bends in the heat. |
+| `rupture-scene` | Dust, sound, wind, a shockwave, an earthquake, replay, a level that starts again, limits. |
+| `rupture-impact` | Before you add buildings or cut them finer: what it will cost the game. |
+| `rupture-troubleshooting` | It does not break, breaks wrongly or late, or is slow. |
+
+## 4. Check that it worked
+
+- **Unity:** `Library/ScriptAssemblies/Rupture.dll` is there, and the log (`rupture-install.log`, or the Editor's) has no line with `error CS`. Lines about
+  licensing or the sandbox are harmless. Then delete `rupture-install.log`. This shows that it compiles; it runs the first time something breaks.
+- **Godot:** `dotnet build` ended without errors, and the command in step 3 said `8 skills installed.` That line comes from Rupture itself, so it
+  runs.
+  The import in step 2 showed no errors either.
+- **Both:** all eight folders are where you put them, each with its `SKILL.md`.
+
+If one of these is not so, fix it before you go on, or say what is wrong.
+
+## 5. Tell the person
+
+Keep it short:
+
+1. What you added, which version (Unity: `package.json` of the package; Godot: `addons/rupture/plugin.cfg`), and which files of theirs changed. Say what you could not check,
+   and how to undo it: take out what you added, or go back to the copy.
+2. The licence, once:
+   - It is free for anything that earns no money.
+   - To earn money with what they make, each person who works with it needs a licence, bought once: https://ianthedev.itch.io/rupture-licence
+     They can build and test first, and pay when they release.
+   - A company that earned EUR 500,000 or more last year needs a company licence.
+   - It is not open source: Rupture itself may not be sold or passed on as a library or an asset.
+3. What they can ask you for now, with two or three examples that fit their project, such as "make this crate break when it is hit", "let this building
+   come down when its columns go" or "what would ten of these cost?" In an empty project: "make a wooden crate that breaks when a ball hits it". An agent that reads its skills only at the start has to be started again first.
+
+4. How to update later: in Unity the Package Manager's **Update**, in Godot the download again. The skills have to be copied again after it.
+
+Then stop. Do not buy anything for them. [LICENSE.md](LICENSE.md) is what counts.
 
 ## Where to read on
 

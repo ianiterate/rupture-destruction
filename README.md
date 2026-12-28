@@ -14,14 +14,12 @@ Free for anything that earns no money, [€15 once](https://ianthedev.itch.io/ru
 Open your project in your coding agent (Claude Code, Codex, Cursor or another that can edit files) and paste this:
 
 ```text
-Add Rupture to this project, so things in my game can break with real physics.
-Read https://raw.githubusercontent.com/ianiterate/rupture-destruction/main/FOR-AGENTS.md first and follow it.
-Before you change anything, ask me what should break and what should break it.
-Start with one thing, test it while the game runs, and show me a picture of it breaking.
-Tell me what it costs in frame time, and whether I need a licence.
+Install Rupture, a destruction library, in this project.
+Read https://raw.githubusercontent.com/ianiterate/rupture-destruction/main/FOR-AGENTS.md and follow every step, also the one that installs its skills.
+Don't make anything breakable yet. When you are done, tell me what I can ask you for.
 ```
 
-It works in Unity and in Godot. The page it reads is [FOR-AGENTS.md](FOR-AGENTS.md), so you can see beforehand what your agent is told.
+It works in Unity and in Godot. Your agent installs Rupture and eight skills that tell it how to use it. After that, say what should break. The page it reads is [FOR-AGENTS.md](FOR-AGENTS.md), so you can see beforehand what your agent is told.
 
 ## Install it yourself
 
