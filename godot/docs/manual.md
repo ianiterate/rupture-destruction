@@ -19,20 +19,58 @@ a pane of glass breaks with one node and no baking.
 An AI coding agent learns to work with Rupture from eight skills that come with the addon: **Rupture > Install AI Skills** above the 3D view
 copies them to `.claude/skills` in your project. See [skills](../addons/rupture/skills/README.md).
 
-**On this page:** [what it needs](#what-it-needs), [the first building](#the-first-building), [bake](#bake),
+**On this page:** [what it needs](#what-it-needs), [using GDScript](#using-gdscript), [the first building](#the-first-building), [bake](#bake),
 [what it is made of](#what-it-is-made-of), [what each part carries](#what-each-part-carries), [decoration](#decoration),
 [making it fall as you want](#making-it-fall-as-you-want), [the Rupture menu and the scene check](#the-rupture-menu-and-the-scene-check),
 [what it does not do](#what-it-does-not-do).
 
 ## What it needs
 
-- Godot 4.8 in its **.NET edition**. The standard edition cannot run C# code, and Rupture is C#. Your own game may be GDScript.
+- Godot 4.8 in its **.NET edition**. The standard edition cannot run C# code, and Rupture is C#. Your own game may be
+  [GDScript](#using-gdscript).
 - The .NET 10 SDK.
 - Jolt as the 3D physics engine, which is Godot's default (Project Settings, Physics, 3D).
 - Windows, macOS or Linux. Godot does not export C# projects to the web yet, and to phones only as an experiment.
 
 Put the folder `addons/rupture` in your project, build once (the hammer at the top right; Godot makes the C# project the first
 time you ask it to), and switch Rupture on under Project Settings, Plugins.
+
+## Using GDScript
+
+You write no C#. Rupture's nodes are used from GDScript as Godot's own are. What is different from a project without Rupture:
+
+1. Open your project in the .NET edition of Godot 4.8, with the .NET 10 SDK installed. Your scenes and scripts stay as they are.
+2. Put `addons/rupture` in the project and press the hammer at the top right. Godot makes a `.csproj` and a `.sln` file: keep both in
+   version control. Until this build is done, GDScript does not know `RuptureObject` and the others.
+3. Switch Rupture on under Project Settings, Plugins.
+
+Build again after you update Rupture. Changing your own GDScript needs no build. To try it, put this on a Node3D in an empty scene:
+
+```gdscript
+extends Node3D
+
+func _ready() -> void:
+	var block := RuptureObject.new()
+	block.Matter = load("res://addons/rupture/matter/concrete.tres")
+	block.set("pieces", 20)
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = BoxMesh.new()
+	block.add_child(mesh)
+	add_child(block)
+	block.Broken.connect(func(at): print("Broken at ", at))
+	while not block.IsReady:
+		await get_tree().physics_frame
+	block.Break(Vector3.ZERO, Vector3(0, 0, -4))
+```
+
+It prints `Broken at (0.0, 0.0, 0.0)`. Good to know:
+
+- Methods and signals are written as in C#: `house.Collapse()`, `house.Broke.connect(...)`. Most settings are written as in GDScript: `house.ragged_break`.
+- With a typed variable (`var block := RuptureObject.new()`) write those settings with `block.set("pieces", 20)`. With an untyped one `block.pieces = 20` works.
+- A GDScript class cannot extend a Rupture node, because Godot does not let GDScript inherit from C#. Put your script on a parent or a child of it.
+- A game with Rupture in it cannot be exported to the web, also when the rest is GDScript.
+
+All calls and signals, with GDScript examples: [from a script](scripting.md).
 
 ## The first building
 

@@ -6,6 +6,7 @@ All notable changes to the Godot version. What changes in the shared code is in 
 ## [0.1.0] - Unreleased
 
 ### Added
+- The manual says how to use Rupture from a game in GDScript, with an example.
 - Buildings whose materials show vertex colours (Vertex Color > Use as Albedo) are drawn merged like any other; they were drawn piece by piece. Twelve coloured blocks coming down: 2 draws in place of 70, and
   the same picture. A baked file holds such colours in four bytes in place of sixteen; files baked before are read as they are.
 - Rupture Check says how many parts of a building with Merge Draws on cannot be merged because their material is a shader of your own. Below the setting the inspector says it too, with what is see-through.

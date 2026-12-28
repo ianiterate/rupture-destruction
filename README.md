@@ -31,6 +31,9 @@ It works in Unity and in Godot. The page it reads is [FOR-AGENTS.md](FOR-AGENTS.
 | How | Package Manager, **+ > Install package from git URL**: `https://github.com/ianiterate/rupture-destruction.git?path=/unity` | [Download the addon](https://github.com/ianiterate/rupture-destruction/archive/refs/heads/godot-addon.zip), put its `addons/rupture` in your project, build it once, then switch it on under Project Settings > Plugins |
 | Then | [Getting started](unity/Documentation~/getting-started.md) | [The manual](godot/docs/manual.md) |
 
+**Your Godot game can be GDScript.** Rupture itself is C#, so it needs the .NET edition of Godot, but you write no C#:
+[using GDScript](godot/docs/manual.md#using-gdscript).
+
 Both run the same C# code. It is tested on macOS. The Windows builds have not been tried on a PC yet: if you do, please tell how it went.
 
 ## What it does
