@@ -17,12 +17,26 @@ nothing is cut while the game runs.
 - **What breaks them**: wrecking balls, vehicles, bullets, explosions, saws, lasers, fire, earthquakes
 - **What shows before it breaks**: bullet marks, cracks, cracked glass, dents, steel that bends
 - **Rewind and replay**, dust, sound, wind, and a forecast of what a building will cost to run
-- **Skills for AI agents**, so yours can set up a building and test it
+- **Skills for AI agents**, so yours can set up a building and test it: [there is a prompt for that](#let-your-ai-do-it)
 
 Try it before you install anything: [the testing hall on itch.io](https://ianthedev.itch.io/rupture-testing-hall), fourteen chapters
 with every option to turn while it plays.
 
-## Install
+## Let your AI do it
+
+Open your project in your coding agent (Claude Code, Codex, Cursor or another that can edit files) and paste this:
+
+```text
+Add Rupture to this project, so things in my game can break with real physics.
+Read https://raw.githubusercontent.com/ianiterate/rupture-destruction/main/FOR-AGENTS.md first and follow it.
+Before you change anything, ask me what should break and what should break it.
+Start with one thing, test it while the game runs, and show me a picture of it breaking.
+Tell me what it costs in frame time, and whether I need a licence.
+```
+
+It works in Unity and in Godot. The page it reads is [FOR-AGENTS.md](FOR-AGENTS.md), so you can see beforehand what your agent is told.
+
+## Install it yourself
 
 | | Unity | Godot |
 | --- | --- | --- |
