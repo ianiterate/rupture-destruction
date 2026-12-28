@@ -1,0 +1,46 @@
+using System;
+using System.Globalization;
+using System.Linq;
+using Rupture;
+using Rupture.Baked;
+using UnityEngine;
+
+/// <summary>The program of tools/bench.sh: runs Rupture's own benchmark as its command line says (-objects 10,100, or -buildings 1,4 with -marks 500, -standby 9 and -with strain=True,safety=1.5; and -report file), and quits.</summary>
+public sealed class BenchPlayer : MonoBehaviour
+{
+    [SerializeField] BakedBuilding building;
+
+    /// <summary>What is brought down with -buildings.</summary>
+    public BakedBuilding Building { set => building = value; }
+
+    void Start()
+    {
+        string objects = Given("-objects"), buildings = Given("-buildings");
+        // (The building is a prefab of the program: what is set here holds until it ends.)
+        foreach (string one in (Given("-with") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] both = one.Split('=');
+            var field = typeof(BakedBuilding).GetField(both[0]);
+            field.SetValue(building, Convert.ChangeType(both[1], field.FieldType, CultureInfo.InvariantCulture));
+        }
+
+        var bench = buildings == null ? RuptureBenchmark.Run() : RuptureBenchmark.Run(building);
+        // (It begins in its own Start, a frame from now.)
+        if (objects != null) bench.counts = Whole(objects);
+        if (buildings != null) bench.buildingCounts = Whole(buildings);
+        bench.marks = int.Parse(Given("-marks") ?? "0", CultureInfo.InvariantCulture);
+        bench.standBy = int.Parse(Given("-standby") ?? "0", CultureInfo.InvariantCulture);
+        bench.rubble = new[] { new BenchmarkRubble(1f, 1f) };
+        bench.reportFile = Given("-report");
+        bench.quitWhenDone = true;
+    }
+
+    static int[] Whole(string value) => value.Split(',').Select(one => int.Parse(one, CultureInfo.InvariantCulture)).ToArray();
+
+    static string Given(string word)
+    {
+        string[] all = Environment.GetCommandLineArgs();
+        int at = Array.IndexOf(all, word);
+        return at >= 0 && at + 1 < all.Length ? all[at + 1] : null;
+    }
+}

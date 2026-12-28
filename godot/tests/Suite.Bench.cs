@@ -11,9 +11,11 @@ public partial class Suite
 {
     static string BenchFile => OwnFile("rupture-benchmark-test.txt");
 
-    RuptureBench Bench(PackedScene of, params int[] counts)
+    RuptureBench Bench(PackedScene of, params int[] counts) => Bench(of, 0, [], counts);
+
+    RuptureBench Bench(PackedScene of, int marks, Godot.Collections.Dictionary with, int[] counts)
     {
-        var bench = new RuptureBench { Name = "Bench", Template = of, Counts = counts, BuildingCounts = counts, Rubble = [new(1f, 1f)], Pieces = 12, Seconds = 1f, ReportFile = BenchFile };
+        var bench = new RuptureBench { Marks = marks, With = with, Name = "Bench", Template = of, Counts = counts, BuildingCounts = counts, Rubble = [new(1f, 1f)], Pieces = 12, Seconds = 1f, ReportFile = BenchFile };
         AddChild(bench);
         return bench;
     }
@@ -68,6 +70,39 @@ public partial class Suite
             else Check(sum == first && bench.Comparison.Contains("  yes") && !bench.Comparison.Contains("  NO"), $"the pieces end where they did: {first:x8}, {sum:x8}\n{bench.Comparison}");
             bench.Free();
         }
+    }
+
+    /// <summary>Bullet marks change nothing of a fall and leave with the building; settings are given to the copies alone.</summary>
+    [Test]
+    public async Task BenchmarkMarksAndSetsItsBuildings()
+    {
+        var house = RuptureSamples.Building();
+        house.Structure = house.BakeParts();
+        var copied = BenchScene.Of(house);
+        house.Free();
+        var sums = new uint[3];
+        for (int run = 0; run < 3; run++)
+        {
+            File.Delete(Path.ChangeExtension(BenchFile, ".csv"));
+            var bench = Bench(copied, run == 1 ? 40 : 0, run == 2 ? new() { ["strain"] = true, ["safety"] = 1.05f } : [], [1]);
+            int most = 0;
+            for (double until = Godot.Time.GetTicksMsec() + 60000.0; bench.IsRunning && Godot.Time.GetTicksMsec() < until;)
+            {
+                most = Mathf.Max(most, RuptureMarks.Count);
+                await Frames(1);
+            }
+
+            await Measured(bench);
+            sums[run] = bench.Results[0].checksum;
+            Check(run == 1 ? most > 10 : most == 0, $"marks only where they are asked for: {most}");
+            Check(bench.Report.Contains("40 bullet marks") == (run == 1) && bench.Report.Contains("strain") == (run == 2), $"the report says what was asked:\n{bench.Report}");
+            bench.Free();
+            Check(RuptureMarks.Count == 0, $"they left with the building: {RuptureMarks.Count}");
+        }
+
+        Check(sums[0] == sums[1], $"every piece ends where it did without marks: {sums[0]:x8}, {sums[1]:x8}");
+        File.Delete(BenchFile);
+        File.Delete(Path.ChangeExtension(BenchFile, ".csv"));
     }
 
     /// <summary>What is chosen in the editor is measured as it is set, with what the scene keeps under it.</summary>

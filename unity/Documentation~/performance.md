@@ -78,6 +78,9 @@ finer, bigger or more rubble costs beside the collapse itself. To measure your o
 **Building** of a Rupture Benchmark, or call `RuptureBenchmark.Run(building)`. The report is
 `rupture-benchmark-buildings.txt`.
 
+**Stand By** puts more copies beside them that stay up, for what a whole street costs while part of it falls. **Marks** gives each one that
+falls so many bullet marks first.
+
 Every run gets new physics with nothing in it but the stage, so the buildings of every chunk setting fall in exactly
 the same way (their checksums are the same): what differs between two of them is the rubble alone.
 
@@ -132,30 +135,37 @@ Result: no slower than the earlier run.
 
 ## One machine's numbers
 
-Measured with Rupture 0.1.0 in a release build of an empty Universal Render Pipeline project, Unity
-6000.7, Metal, 1920 x 1080, on an Apple M5 Pro: a fast machine. The block of 30 pieces, shadows on.
+A release build of an empty project, Metal, 1920 x 1080, shadows on, each line a fresh start of the program. An M5 Pro is a fast machine.
 
-| objects | pieces | ready s | break ms | mean ms | fps | 1% worst ms | worst ms | GPU ms | draws |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 30 | 0.06 | 3.2 | 0.60 | 1666 | 0.6 | 4.1 | 1.3 | 126 |
-| 10 | 300 | 0.13 | 2.2 | 0.67 | 1490 | 0.9 | 3.8 | 0.7 | 1,165 |
-| 25 | 750 | 0.38 | 5.5 | 1.20 | 830 | 1.7 | 8.7 | 0.9 | 2,898 |
-| 50 | 1,500 | 0.77 | 11.3 | 2.25 | 444 | 2.9 | 16.7 | 1.3 | 5,786 |
-| 100 | 3,000 | 1.51 | 23.0 | 4.66 | 214 | 5.8 | 33.9 | 2.9 | 11,563 |
-| 200 | 6,000 | 2.92 | 44.9 | 9.50 | 105 | 12.0 | 68.3 | 6.3 | 23,118 |
+<!-- unity -->
+Unity 6.7 with its Universal Render Pipeline, on an Apple M5 Pro, 28 December 2026, the quickest of 5 runs, in ms:
 
-(The run with one object comes first and also pays for what runs only once, which is why its break reads
-higher than the break of ten.)
+| What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 blocks of concrete | 300 | 0.2 | 0.6 | 0.9 | 9.9 | 0.3 |
+| 100 blocks | 3,000 | 0.2 | 4.3 | 5.2 | 34 | 1.2 |
+| 200 blocks | 6,000 | 0.3 | 8.1 | 9.9 | 65 | 2.3 |
+| A tower of 12 storeys | 4,796 | 0.2 | 2.9 | 6.2 | 8.7 | 1.1 |
+| Four towers | 19,184 | 0.3 | 5.1 | 11.7 | 16.8 | 1.7 |
+| A tower, 24 more standing by | 4,796 | 0.6 | 3.7 | 7.0 | 8.2 | 1.5 |
+| A tower with 500 bullet marks | 4,796 | 0.6 | 3.3 | 6.7 | 7.8 | 1.2 |
+| An overloaded tower | 4,796 | 0.3 | 5.2 | 9.9 | 10.9 | 1.5 |
+| Four overloaded towers | 19,184 | 0.3 | 8.6 | 21 | 29 | 1.9 |
+<!-- /unity -->
+
+(The blocks are of 30 pieces each and all break in one frame. The overloaded towers have **Strain** with Safety 1.5, **Bending** and **Large To Small**
+on. The tables themselves, with every column of the report, are in `Documentation~/benchmarks`.) Before a change goes into Rupture it is measured
+against these numbers, and does not go in when it is slower.
 
 What these say, on this machine:
 
 - **Loose pieces** cost about 1.2 to 1.5 ms a frame for each thousand, with one physics step in every
   frame, shared between the main thread, the render thread and the graphics card.
 - **The break itself** costs about 0.2 ms for a 30-piece object, 7 microseconds a piece, all in one frame.
-  200 objects at once make a frame of 68 ms: one visible stutter.
+  200 objects at once make a frame of about 65 ms: one visible stutter.
 - **Cutting ahead** takes about 15 ms an object, on worker threads, as the scene starts.
 - **Draw calls:** a piece is drawn with up to two materials (its surface and its inside) in every pass,
-  so 6,000 pieces made 23,000 draw calls.
+  so 6,000 pieces made 11,600 draw calls.
 - **Shadows** were about a third of the graphics card's time at 6,000 pieces.
 - **Memory** (read in a development build): about 0.7 MB for each 30-piece block standing ready and 1 MB
   once it is broken, most of it the pieces' meshes.

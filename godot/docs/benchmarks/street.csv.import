@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c51llet2litio"
+
+[deps]
+
+files=["res://docs/benchmarks/street.pieces.translation", "res://docs/benchmarks/street.ready.translation", "res://docs/benchmarks/street.standing.translation", "res://docs/benchmarks/street.break.translation", "res://docs/benchmarks/street.mean.translation", "res://docs/benchmarks/street.fps.translation", "res://docs/benchmarks/street.median.translation", "res://docs/benchmarks/street.one.translation", "res://docs/benchmarks/street.worst.translation", "res://docs/benchmarks/street.gpu.translation", "res://docs/benchmarks/street.gpu.translation", "res://docs/benchmarks/street.main.translation", "res://docs/benchmarks/street.render.translation", "res://docs/benchmarks/street.physics.translation", "res://docs/benchmarks/street.draw.translation", "res://docs/benchmarks/street.batches.translation", "res://docs/benchmarks/street.set.translation", "res://docs/benchmarks/street.triangles.translation", "res://docs/benchmarks/street.shadow.translation", "res://docs/benchmarks/street.moving.translation", "res://docs/benchmarks/street.standing.translation", "res://docs/benchmarks/street.broken.translation", "res://docs/benchmarks/street.ms.translation", "res://docs/benchmarks/street.checksum.translation", "res://docs/benchmarks/street.chunk.translation", "res://docs/benchmarks/street.chunk.translation", "res://docs/benchmarks/street.debris.translation"]
+
+source_file="res://docs/benchmarks/street.csv"
+dest_files=["res://docs/benchmarks/street.pieces.translation", "res://docs/benchmarks/street.ready.translation", "res://docs/benchmarks/street.standing.translation", "res://docs/benchmarks/street.break.translation", "res://docs/benchmarks/street.mean.translation", "res://docs/benchmarks/street.fps.translation", "res://docs/benchmarks/street.median.translation", "res://docs/benchmarks/street.one.translation", "res://docs/benchmarks/street.worst.translation", "res://docs/benchmarks/street.gpu.translation", "res://docs/benchmarks/street.gpu.translation", "res://docs/benchmarks/street.main.translation", "res://docs/benchmarks/street.render.translation", "res://docs/benchmarks/street.physics.translation", "res://docs/benchmarks/street.draw.translation", "res://docs/benchmarks/street.batches.translation", "res://docs/benchmarks/street.set.translation", "res://docs/benchmarks/street.triangles.translation", "res://docs/benchmarks/street.shadow.translation", "res://docs/benchmarks/street.moving.translation", "res://docs/benchmarks/street.standing.translation", "res://docs/benchmarks/street.broken.translation", "res://docs/benchmarks/street.ms.translation", "res://docs/benchmarks/street.checksum.translation", "res://docs/benchmarks/street.chunk.translation", "res://docs/benchmarks/street.chunk.translation", "res://docs/benchmarks/street.debris.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

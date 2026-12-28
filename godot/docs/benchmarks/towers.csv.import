@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://x75mblaltftu"
+
+[deps]
+
+files=["res://docs/benchmarks/towers.pieces.translation", "res://docs/benchmarks/towers.ready.translation", "res://docs/benchmarks/towers.standing.translation", "res://docs/benchmarks/towers.break.translation", "res://docs/benchmarks/towers.mean.translation", "res://docs/benchmarks/towers.fps.translation", "res://docs/benchmarks/towers.median.translation", "res://docs/benchmarks/towers.one.translation", "res://docs/benchmarks/towers.worst.translation", "res://docs/benchmarks/towers.gpu.translation", "res://docs/benchmarks/towers.gpu.translation", "res://docs/benchmarks/towers.main.translation", "res://docs/benchmarks/towers.render.translation", "res://docs/benchmarks/towers.physics.translation", "res://docs/benchmarks/towers.draw.translation", "res://docs/benchmarks/towers.batches.translation", "res://docs/benchmarks/towers.set.translation", "res://docs/benchmarks/towers.triangles.translation", "res://docs/benchmarks/towers.shadow.translation", "res://docs/benchmarks/towers.moving.translation", "res://docs/benchmarks/towers.standing.translation", "res://docs/benchmarks/towers.broken.translation", "res://docs/benchmarks/towers.ms.translation", "res://docs/benchmarks/towers.checksum.translation", "res://docs/benchmarks/towers.chunk.translation", "res://docs/benchmarks/towers.chunk.translation", "res://docs/benchmarks/towers.debris.translation"]
+
+source_file="res://docs/benchmarks/towers.csv"
+dest_files=["res://docs/benchmarks/towers.pieces.translation", "res://docs/benchmarks/towers.ready.translation", "res://docs/benchmarks/towers.standing.translation", "res://docs/benchmarks/towers.break.translation", "res://docs/benchmarks/towers.mean.translation", "res://docs/benchmarks/towers.fps.translation", "res://docs/benchmarks/towers.median.translation", "res://docs/benchmarks/towers.one.translation", "res://docs/benchmarks/towers.worst.translation", "res://docs/benchmarks/towers.gpu.translation", "res://docs/benchmarks/towers.gpu.translation", "res://docs/benchmarks/towers.main.translation", "res://docs/benchmarks/towers.render.translation", "res://docs/benchmarks/towers.physics.translation", "res://docs/benchmarks/towers.draw.translation", "res://docs/benchmarks/towers.batches.translation", "res://docs/benchmarks/towers.set.translation", "res://docs/benchmarks/towers.triangles.translation", "res://docs/benchmarks/towers.shadow.translation", "res://docs/benchmarks/towers.moving.translation", "res://docs/benchmarks/towers.standing.translation", "res://docs/benchmarks/towers.broken.translation", "res://docs/benchmarks/towers.ms.translation", "res://docs/benchmarks/towers.checksum.translation", "res://docs/benchmarks/towers.chunk.translation", "res://docs/benchmarks/towers.chunk.translation", "res://docs/benchmarks/towers.debris.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

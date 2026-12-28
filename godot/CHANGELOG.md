@@ -6,6 +6,8 @@ All notable changes to the Godot version. What changes in the shared code is in 
 ## [0.1.0] - Unreleased
 
 ### Added
+- The benchmark can give the buildings bullet marks (`RuptureBench.Marks`, `--marks 500`) and settings of their own (`With`, `--with strain=true,safety=1.3`), to see what those cost.
+- The benchmark's numbers are kept in `docs/benchmarks`, measured in an exported release, and each change to Rupture is measured against them before it goes in. `docs/performance.md` shows them.
 - The manual says how to use Rupture from a game in GDScript, with an example.
 - Buildings whose materials show vertex colours (Vertex Color > Use as Albedo) are drawn merged like any other; they were drawn piece by piece. Twelve coloured blocks coming down: 2 draws in place of 70, and
   the same picture. A baked file holds such colours in four bytes in place of sixteen; files baked before are read as they are.

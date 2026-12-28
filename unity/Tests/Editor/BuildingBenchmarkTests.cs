@@ -123,6 +123,39 @@ namespace Rupture.Tests
             yield return new ExitPlayMode();
         }
 
+        /// <summary>Bullet marks are a look: a tower that has them falls as one that has none does, and they leave with it.</summary>
+        [UnityTest]
+        public IEnumerator MarksOnATowerChangeNothingOfItsFall()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            BreakableBuildingBaker.Bake(SampleTower.Create(Vector3.zero, 3, 2, 2), Asset);
+            yield return new EnterPlayMode();
+            var tower = Object.FindAnyObjectByType<BakedBuilding>();
+            var ends = new uint[2];
+            for (int run = 0; run < ends.Length; run++)
+            {
+                int scenes = SceneManager.sceneCount, most = 0;
+                var benchmark = Small(tower);
+                benchmark.marks = run * 40;
+                for (float until = Time.realtimeSinceStartup + 120f; benchmark.Report.Length == 0 && Time.realtimeSinceStartup < until;)
+                {
+                    most = Mathf.Max(most, RuptureMarks.Count);
+                    yield return null;
+                }
+
+                Assert.That(benchmark.Results.Count, Is.EqualTo(1), "the benchmark ends");
+                ends[run] = benchmark.Results[0].checksum;
+                Assert.That(most, run == 0 ? Is.Zero : Is.GreaterThan(20), "marks where they are asked for, on all but the openings");
+                Assert.That(benchmark.Report.Contains("40 bullet marks"), Is.EqualTo(run == 1), "the report says so");
+                Assert.That(RuptureMarks.Count, Is.Zero, "they left with the tower");
+                Object.Destroy(benchmark.gameObject);
+                yield return UntilOnly(scenes);
+            }
+
+            Assert.That(ends[1], Is.EqualTo(ends[0]), "every piece ends where it did");
+            yield return new ExitPlayMode();
+        }
+
         // Unity takes a scene away beside the game: a computer that is busy needs more than a few frames for it.
         static IEnumerator UntilOnly(int scenes)
         {

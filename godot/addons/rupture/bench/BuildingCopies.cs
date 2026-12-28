@@ -18,10 +18,18 @@ sealed class BuildingCopies(PackedScene template, int[] counts, Vector2[] rubble
     readonly List<RuptureBuilding> standing = new();
     readonly RuptureBuilding model = template?.InstantiateOrNull<RuptureBuilding>() ?? new RuptureBuilding { Name = "Tower", Structure = tower ??= Samples.RuptureSamples.Tower().BakeParts() };
 
+    /// <summary>How many bullet marks each that falls is given.</summary>
+    internal int Marks { get; init; }
+
+    /// <summary>Settings of the building for this benchmark, by their names; null for as it is.</summary>
+    internal Godot.Collections.Dictionary With { get; init; }
+
     int PieceCount => model.Structure?.Read()?.pieceCount ?? 0;
 
     /// <inheritdoc />
-    internal override string Broken => $"{model.Name}, a baked building of {PieceCount.ToString(CultureInfo.InvariantCulture)} pieces, brought down whole";
+    internal override string Broken => $"{model.Name}, a baked building of {PieceCount.ToString(CultureInfo.InvariantCulture)} pieces, brought down whole{(Marks > 0 ? $", with {Marks} bullet marks on each" : string.Empty)}{Asked}";
+
+    string Asked => With is { Count: > 0 } ? $" ({string.Join(", ", With.Select(one => $"{one.Key} {one.Value}"))})" : string.Empty;
 
     /// <inheritdoc />
     internal override IEnumerable<RuptureBenchmarkResult> Runs() =>
@@ -49,6 +57,7 @@ sealed class BuildingCopies(PackedScene template, int[] counts, Vector2[] rubble
             var one = (RuptureBuilding)model.Duplicate();
             one.Set(Settings.NameOf(nameof(Baked.BakedBuilding.chunkSize)), run.chunkSize);
             one.Set(Settings.NameOf(nameof(Baked.BakedBuilding.chunkAmount)), run.chunkAmount);
+            if (With != null) foreach (var (name, value) in With) one.Set(name.AsStringName(), value);
             one.Position = at + Vector3.Down * box.min.y;
             stage.Row.AddChild(one);
             standing.Add(one);
@@ -57,6 +66,12 @@ sealed class BuildingCopies(PackedScene template, int[] counts, Vector2[] rubble
         run.pieces = run.objects * PieceCount;
         float reach = half + apart;
         stage.Look(new Vector3(reach * 0.5f, box.size.y * 0.6f, reach * 1.3f + box.size.y), Vector3.Up * (box.size.y * 0.35f));
+    }
+
+    /// <inheritdoc />
+    internal override void Ready(RuptureBenchmarkResult run)
+    {
+        for (int i = 0; i < run.objects; i++) if (standing[i].Live) BenchmarkMarks.Leave(standing[i].Live, Marks);
     }
 
     /// <inheritdoc />
@@ -81,5 +96,9 @@ sealed class BuildingCopies(PackedScene template, int[] counts, Vector2[] rubble
     }
 
     /// <inheritdoc />
-    public void Dispose() => model.Free();
+    public void Dispose()
+    {
+        if (Marks > 0) RuptureMarks.Clear();
+        model.Free();
+    }
 }

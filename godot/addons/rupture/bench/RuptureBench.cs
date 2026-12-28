@@ -44,8 +44,14 @@ public partial class RuptureBench : Node3D
     /// <summary>How many more copies of the building stand beside them and stay up: what a street of buildings costs while only some of them fall.</summary>
     [Export(PropertyHint.Range, "0,20,1,or_greater")] public int StandBy { get; set; }
 
+    /// <summary>How many bullet marks each building that falls gets before it is measured, spread over its sides: what marks cost. A scene keeps 500 at most, unless a RuptureBulletMarks in it says more.</summary>
+    [Export(PropertyHint.Range, "0,2000,1,or_greater")] public int Marks { get; set; }
+
     /// <summary>The chunks the buildings crumble into, one run for each: X their size, Y how many, 1 being the usual.</summary>
     [Export] public Vector2[] Rubble { get; set; } = [new(1f, 0f), new(1f, 1f), new(0.5f, 1f), new(2.5f, 1f), new(4f, 1f), new(1f, 2f), new(1f, 4f)];
+
+    /// <summary>Settings to give the buildings for this benchmark, by name: {"strain": true, "large_to_small": true}. What is not named stays as the building has it.</summary>
+    [Export] public Godot.Collections.Dictionary With { get; set; } = [];
 
     /// <summary>How long the frames are measured after each break, seconds of the game's time: one frame for each physics step in it. 0: five for objects, eight for buildings, which take three to come down.</summary>
     [ExportGroup("Measuring")]

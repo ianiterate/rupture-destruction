@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bcekpltt8bpda"
+
+[deps]
+
+files=["res://docs/benchmarks/loaded.pieces.translation", "res://docs/benchmarks/loaded.ready.translation", "res://docs/benchmarks/loaded.standing.translation", "res://docs/benchmarks/loaded.break.translation", "res://docs/benchmarks/loaded.mean.translation", "res://docs/benchmarks/loaded.fps.translation", "res://docs/benchmarks/loaded.median.translation", "res://docs/benchmarks/loaded.one.translation", "res://docs/benchmarks/loaded.worst.translation", "res://docs/benchmarks/loaded.gpu.translation", "res://docs/benchmarks/loaded.gpu.translation", "res://docs/benchmarks/loaded.main.translation", "res://docs/benchmarks/loaded.render.translation", "res://docs/benchmarks/loaded.physics.translation", "res://docs/benchmarks/loaded.draw.translation", "res://docs/benchmarks/loaded.batches.translation", "res://docs/benchmarks/loaded.set.translation", "res://docs/benchmarks/loaded.triangles.translation", "res://docs/benchmarks/loaded.shadow.translation", "res://docs/benchmarks/loaded.moving.translation", "res://docs/benchmarks/loaded.standing.translation", "res://docs/benchmarks/loaded.broken.translation", "res://docs/benchmarks/loaded.ms.translation", "res://docs/benchmarks/loaded.checksum.translation", "res://docs/benchmarks/loaded.chunk.translation", "res://docs/benchmarks/loaded.chunk.translation", "res://docs/benchmarks/loaded.debris.translation"]
+
+source_file="res://docs/benchmarks/loaded.csv"
+dest_files=["res://docs/benchmarks/loaded.pieces.translation", "res://docs/benchmarks/loaded.ready.translation", "res://docs/benchmarks/loaded.standing.translation", "res://docs/benchmarks/loaded.break.translation", "res://docs/benchmarks/loaded.mean.translation", "res://docs/benchmarks/loaded.fps.translation", "res://docs/benchmarks/loaded.median.translation", "res://docs/benchmarks/loaded.one.translation", "res://docs/benchmarks/loaded.worst.translation", "res://docs/benchmarks/loaded.gpu.translation", "res://docs/benchmarks/loaded.gpu.translation", "res://docs/benchmarks/loaded.main.translation", "res://docs/benchmarks/loaded.render.translation", "res://docs/benchmarks/loaded.physics.translation", "res://docs/benchmarks/loaded.draw.translation", "res://docs/benchmarks/loaded.batches.translation", "res://docs/benchmarks/loaded.set.translation", "res://docs/benchmarks/loaded.triangles.translation", "res://docs/benchmarks/loaded.shadow.translation", "res://docs/benchmarks/loaded.moving.translation", "res://docs/benchmarks/loaded.standing.translation", "res://docs/benchmarks/loaded.broken.translation", "res://docs/benchmarks/loaded.ms.translation", "res://docs/benchmarks/loaded.checksum.translation", "res://docs/benchmarks/loaded.chunk.translation", "res://docs/benchmarks/loaded.chunk.translation", "res://docs/benchmarks/loaded.debris.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

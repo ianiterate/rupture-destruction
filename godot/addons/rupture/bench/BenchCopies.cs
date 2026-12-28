@@ -25,6 +25,10 @@ abstract class BenchCopies
     /// <summary>How long they are to stand before they are measured, by the clock, s.</summary>
     internal virtual float StandFor => 0f;
 
+    /// <summary>What is done to them once they stand, before they are measured.</summary>
+    /// <param name="run">The run.</param>
+    internal virtual void Ready(RuptureBenchmarkResult run) { }
+
     /// <summary>Breaks them all, now.</summary>
     internal abstract void Break(RuptureBenchmarkResult run);
 

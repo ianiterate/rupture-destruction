@@ -47,6 +47,21 @@ nothing is cut while the game runs.
 - **Rewind and replay**, dust, sound, wind, and a forecast of what a building will cost to run
 - **Skills for AI agents**, so yours can set up a building and test it: [there is a prompt for that](#let-your-ai-do-it)
 
+## Benchmarks
+
+<!-- short -->
+A frame while it falls, on an Apple M5 Pro at 1920 x 1080, average and slowest 1 in 100, in ms:
+
+| | Unity | Godot |
+| --- | ---: | ---: |
+| A tower of 12 storeys, some 4,700 pieces | 2.9 / 6.2 | 3.5 / 14.0 |
+| Four such towers at once | 5.1 / 11.7 | 4.5 / 13.7 |
+| One tower, with 24 more that stay up | 3.7 / 7.0 | 3.7 / 14.9 |
+| 100 blocks of concrete, 3,000 pieces | 4.3 / 5.2 | 12.7 / 19.6 |
+<!-- /short -->
+
+[All the numbers](BENCHMARKS.md), how they are measured, and what keeps a new version from being slower than the last.
+
 ## Licence
 
 **Free for anything that earns no money. [$15 once](https://ianthedev.itch.io/rupture-licence) when you earn money with it**, for all your
@@ -58,7 +73,7 @@ You may fork it and change it, as long as the fork is free and keeps this licenc
 ## Good to know
 
 - This is version 0.1. Things can still change between versions; the changelogs say what did.
-- Large breaks cost time. The manual has the measured numbers and the settings that limit it.
+- Large breaks cost time: see the [benchmarks](BENCHMARKS.md). The manual has the settings that limit it.
 - In a browser the Unity version works, with fewer pieces. The Godot version can't be exported to the web, because Godot can't do that with C# yet.
 - Much of this was written with AI, directed and tested by one person.
 

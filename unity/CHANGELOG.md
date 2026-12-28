@@ -5,6 +5,9 @@ All notable changes to this package are listed here. The format follows [Keep a 
 ## [0.1.0] - Unreleased
 
 ### Added
+- Benchmark: `RuptureBenchmark.marks` gives each building that falls so many bullet marks first, spread over its sides, to see what marks cost.
+- The benchmark's numbers are kept in `Documentation~/benchmarks`, and each change to Rupture is measured against them before it goes in: blocks, towers, a street, a tower with 500
+  bullet marks and overloaded towers. `Documentation~/performance.md` shows them.
 - The sample **Testing Hall**: fourteen chapters with everything Rupture does, and every option of every component to turn while it plays. The last is a
   shooting range to walk through in the first person, with a rifle, a cannon and grenades. For Unity 6.7 with the Universal Render Pipeline; a window
   installs what a project lacks at one click. See `Documentation~/demos.md`.
@@ -83,7 +86,7 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - Benchmark: a `RuptureBenchmark` component (**Window > Rupture > Benchmark**, or `RuptureBenchmark.Run()`) stands 1 to 200 objects, breaks them in the same frame, and reports the break time, frame times, frame rate, the graphics card's time, draw calls, triangles and memory, on screen and as a text and a .csv file. A Performance page in the manual shows one machine's numbers and how to stay inside a frame.
 - The benchmark is deterministic and comparable: one physics step a frame, a fixed number of frames and seeded cuts, a checksum of where the pieces ended on every line, and a comparison with an earlier run (`compareWith`, `tolerance`, `Comparison`, `IsSlower`).
 - `BreakableObject.IsReady`: whether its pieces are cut and their colliders made, so a level can wait for it.
-- Licence: free for what earns no money, $15 once for one person who earns money with it, a company licence above EUR 500,000 a year (see `LICENSE.md`).
+- Licence: free for what earns no money, EUR 15 once for one person who earns money with it, a company licence above EUR 500,000 a year (see `LICENSE.md`).
 - Skills for AI coding agents: seven `SKILL.md` files in `Skills~` (where to start, breakable objects, buildings, weapons, the scene, impact, troubleshooting). **Window > Rupture > Install AI Skills** or `RuptureSkills.Install()` copies them to `.claude/skills` in the project.
 - Demo: a `Rupture Demos` scene that lists every demo and opens one at a click or a number key, Esc in a demo to come back, H to hide the key box, and the frame time on screen. A `9 Tower` scene: ten storeys, a wrecking ball and a collapse on command. The manual says how to make a build of the demos and what they cost in one.
 - Demo: five more scenes. `10 Patterns` (twelve patterns side by side), `11 Wind and vortex`, `12 Damage` (blows that add up, pieces that break again, piece endings), `13 Bridge` (foundations, a break region) and `14 Activator`.

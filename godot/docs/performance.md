@@ -98,6 +98,8 @@ godot --path . res://addons/rupture/bench/bench.tscn -- --buildings 1,4 --templa
 | `--template scene` | What to break: a scene whose root is a RuptureObject or a baked RuptureBuilding. Without it a block of concrete, or a sample tower. |
 | `--pieces 30` | How many pieces the block is cut into. |
 | `--stand-by 9` | How many more stand beside those that fall. |
+| `--marks 500` | How many bullet marks each building that falls gets first. |
+| `--with strain=true,safety=1.3` | Settings for the buildings of this run, by their names. The scene they come from stays as it is. |
 | `--rubble 1:1,2.5:4` | For buildings: chunk size and chunk amount, one run for each. |
 | `--seconds 5`, `--no-shadows` | How long to measure; without shadows. |
 | `--report file`, `--compare file` | Where to write the report; the `.csv` of an earlier run to compare with. |
@@ -134,25 +136,34 @@ Under the table stands what Rupture's own steps took, the largest first.
 
 ## One computer's numbers
 
-Apple M5 Pro, a fast computer; Godot 4.8, Metal, 1920 x 1080, shadows on, a game run from the editor. Other programs were at work beside it, so
-read these as an upper limit.
+An exported release, Metal, 1920 x 1080, shadows on, each line a fresh start of the program. An M5 Pro is a fast computer.
 
-**Blocks of concrete, 30 pieces each, all broken in the same frame:**
+<!-- godot -->
+Godot 4.8 with Forward+, on an Apple M5 Pro, 28 December 2026, the quickest of 5 runs, in ms:
 
-| Objects | Pieces | Break ms | Mean ms | 1% worst ms | Worst ms | GPU ms | Physics ms |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 30 | 0.4 | 0.9 | 1.7 | 1.7 | 0.9 | 0.2 |
-| 10 | 300 | 2.8 | 1.8 | 3.5 | 6.7 | 1.1 | 0.6 |
-| 25 | 750 | 6.2 | 3.3 | 4.9 | 15 | 1.4 | 1.0 |
-| 50 | 1,500 | 8.6 | 7.2 | 13 | 26 | 3.2 | 1.8 |
-| 100 | 3,000 | 16 | 16 | 22 | 63 | 5.2 | 3.4 |
-| 200 | 6,000 | 78 | 35 | 54 | 193 | 6.9 | 6.9 |
+| What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 blocks of concrete | 300 | 0.9 | 1.6 | 2.4 | 5.4 | 1.0 |
+| 100 blocks | 3,000 | 0.9 | 12.7 | 19.6 | 58 | 4.6 |
+| 200 blocks | 6,000 | 1.3 | 27 | 43 | 121 | 5.2 |
+| A tower of 12 storeys | 4,692 | 0.8 | 3.5 | 14.0 | 28 | 1.6 |
+| Four towers | 18,768 | 0.9 | 4.5 | 13.7 | 27 | 2.3 |
+| A tower, 24 more standing by | 4,692 | 1.2 | 3.7 | 14.9 | 29 | 2.1 |
+| A tower with 500 bullet marks | 4,692 | 1.7 | 4.8 | 14.0 | 21 | 2.0 |
+| An overloaded tower | 4,692 | 0.8 | 6.2 | 14.7 | 27 | 2.4 |
+| Four overloaded towers | 18,768 | 0.9 | 8.1 | 22 | 25 | 2.8 |
+<!-- /godot -->
+
+(The blocks are of 30 pieces each and all break in one frame. The overloaded towers have `strain` with a `safety` of 1.5, `bending` and
+`large_to_small` on. The tables themselves, with every column of the report, are in `docs/benchmarks`.) Before a change goes into Rupture it is measured
+against these numbers, and does not go in when it is slower.
 
 - Loose pieces of single objects cost about 4 to 6 ms a frame for each thousand. Most of that is Godot drawing every piece by itself, so keep
   their number down: `pieces`, `piece_life`, `max_loose_pieces`.
 - Breaking 100 of them in one frame makes one visible stutter. `break_budget` spreads it over more frames.
 
-**The sample tower, 12 storeys, 4,692 pieces, brought down whole:**
+**What the small debris costs**, the same tower brought down whole. This was measured earlier, in a game run from the editor with other programs at work,
+so read the difference and not the numbers:
 
 | | Mean ms | 1% worst ms | Worst ms | GPU ms |
 | --- | ---: | ---: | ---: | ---: |

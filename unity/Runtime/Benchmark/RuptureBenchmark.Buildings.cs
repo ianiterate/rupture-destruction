@@ -48,6 +48,7 @@ namespace Rupture
             Time.timeScale = 0f;
             while (Time.realtimeSinceStartup - made < StandFor) yield return null;
             Time.timeScale = 1f;
+            for (int i = 0; i < result.objects; i++) BenchmarkMarks.Leave(buildings[i], marks);
 
             Say(null);
             result.standingMb = Megabytes(InUse() - emptyBytes);
@@ -113,6 +114,7 @@ namespace Rupture
         {
             if (buildings.Count == 0) return;
             buildings.Clear();
+            if (marks > 0) RuptureMarks.Clear();
             RubbleField.Clear();
             RuptureDebris.Clear();
         }

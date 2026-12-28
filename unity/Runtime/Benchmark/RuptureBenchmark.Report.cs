@@ -16,7 +16,7 @@ namespace Rupture
         {
             get
             {
-                if (building) return $"{building.name}, a baked building of {building.PieceCount} pieces, brought down whole";
+                if (building) return $"{building.name}, a baked building of {building.PieceCount} pieces, brought down whole{(marks > 0 ? $", with {marks} bullet marks on each" : string.Empty)}";
                 if (template) return $"{template.name}, {template.pieces} pieces asked";
                 return $"a concrete block of 1 x 2 x 1 m, {pieces} pieces asked";
             }

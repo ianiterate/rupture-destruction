@@ -41,6 +41,9 @@ namespace Rupture
         /// <summary>How many more copies of the building stand beside them and stay up: what a street of buildings costs while only some of them fall.</summary>
         [Min(0), Tooltip("How many more copies of the building stand beside them and stay up: what a street of buildings costs while only some of them fall.")]
         public int standBy;
+        /// <summary>How many bullet marks each building that falls gets before it is measured, spread over its sides: what marks cost. A scene keeps 500 at most, unless a <see cref="RuptureMarks"/> in it says more.</summary>
+        [Min(0), Tooltip("How many bullet marks each building that falls gets before it is measured, spread over its sides: what marks cost. A scene keeps 500 at most, unless a Rupture Marks in it says more.")]
+        public int marks;
         /// <summary>The chunk sizes and amounts the buildings crumble into, one run for each: how the rubble's look changes what a collapse costs.</summary>
         [Tooltip("The chunk sizes and amounts the buildings crumble into, one run for each: how the rubble's look changes what a collapse costs.")]
         public BenchmarkRubble[] rubble = { new(1f, 0f), new(1f, 1f), new(0.5f, 1f), new(2.5f, 1f), new(4f, 1f), new(1f, 2f), new(1f, 4f) };

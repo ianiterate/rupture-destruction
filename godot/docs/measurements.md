@@ -33,18 +33,20 @@ Apple M5 Pro, 1280 x 720 window, one physics step a frame, the 550 steps after t
 
 ## The benchmark in both
 
-The same benchmark, which breaks the same things in both, on an Apple M5 Pro at 1920 x 1080. Unity ran as a release build with nothing beside it, Godot
-as a game that is run from the editor with other programs at work, so part of the difference is not Godot's.
+The same benchmark, which breaks the same things in both, each a release program. [What it costs](performance.md#one-computers-numbers) has the rest.
 
-| | Godot: mean / worst ms | Unity: mean / worst ms |
-| --- | --- | --- |
-| 10 blocks of 30 pieces | 1.8 / 7 | 0.7 / 4 |
-| 100 blocks | 16 / 63 | 4.7 / 34 |
-| 200 blocks | 35 / 193 | 9.5 / 68 |
-| One sample tower | 3.7 / 32 | 3.0 / 9 |
-| Four sample towers | 4.6 / 32 | 6.9 / 26 |
+<!-- short -->
+A frame while it falls, on an Apple M5 Pro at 1920 x 1080, average and slowest 1 in 100, in ms:
 
-Buildings cost about the same. Loose pieces of single objects cost three to four times as much in Godot: each is a node's worth of drawing and a body that
+| | Unity | Godot |
+| --- | ---: | ---: |
+| A tower of 12 storeys, some 4,700 pieces | 2.9 / 6.2 | 3.5 / 14.0 |
+| Four such towers at once | 5.1 / 11.7 | 4.5 / 13.7 |
+| One tower, with 24 more that stay up | 3.7 / 7.0 | 3.7 / 14.9 |
+| 100 blocks of concrete, 3,000 pieces | 4.3 / 5.2 | 12.7 / 19.6 |
+<!-- /short -->
+
+The average frame of a collapse is not far apart; the slowest frames are longer in Godot. Loose pieces of single objects cost three to four times as much in Godot: each is a node's worth of drawing and a body that
 tells of its contacts, and Godot takes longer for both.
 
 ## Not the same as Unity

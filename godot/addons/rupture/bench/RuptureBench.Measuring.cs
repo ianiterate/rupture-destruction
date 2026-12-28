@@ -78,7 +78,7 @@ public partial class RuptureBench : IBenchmarkRun
     {
         results.Clear();
         Report = Comparison = string.Empty;
-        copies = OfBuildings ? new BuildingCopies(Template, BuildingCounts, Rubble, Math.Max(0, StandBy)) : new ObjectCopies(Template, Counts, Pieces, Spacing);
+        copies = OfBuildings ? new BuildingCopies(Template, BuildingCounts, Rubble, Math.Max(0, StandBy)) { Marks = Marks, With = With } : new ObjectCopies(Template, Counts, Pieces, Spacing);
         measured = RupturePerf.Enabled;
         RupturePerf.Enabled = true;
         stage?.Dispose();
@@ -126,6 +126,7 @@ public partial class RuptureBench : IBenchmarkRun
         BenchClock.Hold();
         while (Since(made) < copies.StandFor) await Frame();
         BenchClock.Go();
+        copies.Ready(run);
 
         stage.Say(null);
         run.standingMb = Megabytes(InUse() - emptyBytes);
