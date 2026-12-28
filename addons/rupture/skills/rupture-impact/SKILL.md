@@ -82,5 +82,6 @@ godot --path . res://addons/rupture/bench/bench.tscn -- --buildings 1,4 --templa
 ```
 
 `--template` is a scene whose root is the RuptureBuilding or RuptureObject; without it a sample tower or a block is used. `--objects 1,10,100` for single objects. It writes a report and a `.csv`,
-and compares with the run before it (`--compare other.csv`). For the person: **Rupture > Benchmark Selected**. For numbers to rely on, do it in an exported game on the
+and compares with the run before it (`--compare other.csv`). `--marks 500` puts bullet marks on what falls, `--with strain=true,safety=1.3` gives the buildings settings for this run only, so that you can
+measure what a setting costs. Other programs make a run slower and never faster, so take the quickest of three. For the person: **Rupture > Benchmark Selected**. For numbers to rely on, do it in an exported game on the
 computer the game is for.
