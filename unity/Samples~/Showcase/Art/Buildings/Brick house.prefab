@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8850694650174176196
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5068932963199959829}
+  - component: {fileID: 1199253359503509912}
+  m_Layer: 0
+  m_Name: Brick house
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5068932963199959829
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8850694650174176196}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1199253359503509912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8850694650174176196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb05ab04442c343418487a28df13a0ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Rupture::Rupture.Baked.BakedBuilding
+  bending: 0
+  bendingSafety: 2
+  rubbleCarries: 10
+  collapseBelow: 0
+  collapseTime: 3
+  collapseOrder: 1
+  giveWayTime: 0.5
+  raggedBreak: 0.8
+  splitAbove: 1.5
+  largeToSmall: 1
+  crushAbove: 5
+  crushDepth: 1.5
+  landingCrackReach: 4
+  shatterReach: 1.2
+  crushedBelow: 500
+  debrisPerBreak: 160
+  debrisMost: 2500
+  bodiesPerBreak: 48
+  proppedAbove: 3
+  burstAtRest: 0
+  shedAbove: 3
+  shedRate: 8
+  shedFor: 2.5
+  snapAbove: 0
+  snapTipSpeed: 12
+  toppleTilt: 8
+  toppleTurn: 0.1
+  toppleLanding: 10
+  snapEvery: 1.2
+  mergeSettledAfter: 1.5
+  mergeBatch: 12
+  mergeBelowMass: 1500
+  impactsPerStep: 3
+  pieceLife: 0
+  pieceLifeBelow: 50
+  lifeFromRest: 0
+  pieceEnd: 2
+  endTime: 1.5
+  pushShare: 1
+  strain: 0
+  strainTime: 0.4
+  uneven: 0.08
+  minStrikeSpeed: 4
+  strikeCarry: 0.12
+  strikeCarryCost: 1
+  strikeLift: 0
+  strikeSpread: 0
+  maxStrikeReach: 1.6
+  strikeEnergyCost: 1
+  bluntAbove: 1.5
+  bluntReach: 1
+  bluntMinSpeed: 1
+  bluntEnergyCost: 4
+  structure: {fileID: 11400000, guid: d0d58123316b54205b6c7aae84ea924b, type: 2}
+  breakSpeed: 3
+  breakReach: 0.25
+  debrisBelow: 5
+  chunkSize: 1
+  chunkAmount: 1
+  crunch: 30
+  layer: 0
+  boxesApart: 24
+  freezeAfterLife: 2.1
+  freezeAfterStill: 0.8
+  stillSpeed: 0.15
+  mergeDraws: 1
+  mergeOnGpu: 1
+  shadows: 1
+  pieceShadowDistance: 38
+  pieceShadowMass: 50
+  safety: 3
+  tippingMargin: 0.5
+  coolTime: 25
+  heatGlow: 1
+  showCracks: 1
+  showDents: 1
+  levelHeight: 1.5

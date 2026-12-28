@@ -1,0 +1,9 @@
+{
+    "name": "Rupture",
+    "rootNamespace": "Rupture",
+    "references": [
+        "Unity.Burst"
+    ],
+    "autoReferenced": true,
+    "allowUnsafeCode": true
+}

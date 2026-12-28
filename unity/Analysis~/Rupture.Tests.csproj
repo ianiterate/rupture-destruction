@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Rupture.Tests.Editor</AssemblyName>
+    <ExtraDefines>UNITY_EDITOR;UNITY_EDITOR_OSX;UNITY_INCLUDE_TESTS</ExtraDefines>
+    <!-- Test methods are documented by their names. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- (Those of the testing hall need the hall itself: Rupture.Tests.Showcase.) -->
+    <Compile Include="$(PackageRoot)Tests/**/*.cs" Exclude="$(PackageRoot)Tests/Showcase/**" />
+    <ProjectReference Include="Rupture.csproj" />
+    <ProjectReference Include="Rupture.Editor.csproj" />
+    <Reference Include="$(UnityManaged)UnityEditor.dll" Private="false" />
+    <Reference Include="$(UnityProjectPath)Library/ScriptAssemblies/UnityEngine.TestRunner.dll" Private="false" />
+    <Reference Include="$(UnityProjectPath)Library/ScriptAssemblies/UnityEditor.TestRunner.dll" Private="false" />
+    <Reference Include="$([System.IO.Directory]::GetFiles('$(UnityProjectPath)Library/PackageCache', 'nunit.framework.dll', System.IO.SearchOption.AllDirectories)[0])" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,1391 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/samples/RealBox.cs" id="e0"]
+[ext_resource type="Material" path="res://demo/kit/gravel.tres" id="e1"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureBuilding.cs" id="e2"]
+[ext_resource type="Resource" path="res://demo/carpark_Frame_baked.res" id="e3"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/broken.tres" id="e4"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureDustCloud.cs" id="e5"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/concrete.tres" id="e6"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureElement.cs" id="e7"]
+[ext_resource type="Script" path="res://demo/CarParkDemo.cs" id="e8"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_look"]
+sky_top_color = Color(0.30, 0.46, 0.68, 1)
+sky_horizon_color = Color(0.74, 0.79, 0.83, 1)
+ground_bottom_color = Color(0.42, 0.40, 0.37, 1)
+ground_horizon_color = Color(0.74, 0.79, 0.83, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_look")
+
+[sub_resource type="Environment" id="air"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 3
+tonemap_white = 4.0
+ambient_light_source = 3
+ambient_light_energy = 0.8
+ssao_enabled = true
+ssao_radius = 1.2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.77, 0.81, 1)
+fog_density = 0.0012
+fog_sky_affect = 0.0
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(400, 1, 400)
+
+[sub_resource type="PrimitiveMesh" id="b0"]
+script = ExtResource("e0")
+Size = Vector3(400, 1, 400)
+From = Vector3(0, -0.5, 0)
+material = ExtResource("e1")
+
+[sub_resource type="PrimitiveMesh" id="b1"]
+script = ExtResource("e0")
+Size = Vector3(26, 0.2, 11)
+From = Vector3(0, 0.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b2"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-12.5, 1.55, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b3"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-7.5, 1.55, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b4"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-2.5, 1.55, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b5"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(2.5, 1.55, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b6"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(7.5, 1.55, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b7"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(12.5, 1.55, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b8"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(-10.0875, 3.1, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b9"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(-5, 3.1, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b10"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(0, 3.1, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b11"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(5, 3.1, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b12"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(10.0875, 3.1, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b13"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-12.5, 1.55, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b14"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-7.5, 1.55, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b15"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-2.5, 1.55, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b16"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(2.5, 1.55, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b17"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(7.5, 1.55, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b18"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(12.5, 1.55, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b19"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(-10.0875, 3.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b20"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(-5, 3.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b21"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(0, 3.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b22"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(5, 3.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b23"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(10.0875, 3.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b24"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-12.5, 1.55, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b25"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-7.5, 1.55, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b26"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-2.5, 1.55, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b27"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(2.5, 1.55, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b28"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(7.5, 1.55, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b29"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(12.5, 1.55, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b30"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(-10.0875, 3.1, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b31"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(-5, 3.1, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b32"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(0, 3.1, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b33"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(5, 3.1, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b34"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(10.0875, 3.1, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b35"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(-10.2, 3.4, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b36"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(-10.2, 3.4, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b37"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(-5, 3.4, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b38"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(-5, 3.4, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b39"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(0, 3.4, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b40"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(0, 3.4, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b41"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(5, 3.4, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b42"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(5, 3.4, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b43"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(10.2, 3.4, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b44"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(10.2, 3.4, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b45"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-12.5, 4.85, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b46"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-7.5, 4.85, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b47"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-2.5, 4.85, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b48"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(2.5, 4.85, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b49"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(7.5, 4.85, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b50"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(12.5, 4.85, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b51"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(-10.0875, 6.4, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b52"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(-5, 6.4, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b53"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(0, 6.4, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b54"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(5, 6.4, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b55"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(10.0875, 6.4, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b56"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-12.5, 4.85, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b57"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-7.5, 4.85, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b58"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-2.5, 4.85, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b59"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(2.5, 4.85, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b60"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(7.5, 4.85, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b61"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(12.5, 4.85, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b62"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(-10.0875, 6.4, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b63"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(-5, 6.4, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b64"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(0, 6.4, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b65"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(5, 6.4, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b66"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(10.0875, 6.4, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b67"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-12.5, 4.85, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b68"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-7.5, 4.85, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b69"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-2.5, 4.85, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b70"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(2.5, 4.85, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b71"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(7.5, 4.85, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b72"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(12.5, 4.85, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b73"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(-10.0875, 6.4, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b74"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(-5, 6.4, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b75"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(0, 6.4, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b76"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(5, 6.4, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b77"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(10.0875, 6.4, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b78"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(-10.2, 6.7, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b79"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(-10.2, 6.7, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b80"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(-5, 6.7, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b81"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(-5, 6.7, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b82"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(0, 6.7, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b83"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(0, 6.7, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b84"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(5, 6.7, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b85"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(5, 6.7, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b86"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(10.2, 6.7, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b87"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(10.2, 6.7, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b88"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-12.5, 8.15, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b89"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-7.5, 8.15, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b90"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-2.5, 8.15, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b91"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(2.5, 8.15, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b92"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(7.5, 8.15, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b93"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(12.5, 8.15, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b94"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(-10.0875, 9.7, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b95"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(-5, 9.7, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b96"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(0, 9.7, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b97"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(5, 9.7, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b98"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(10.0875, 9.7, -5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b99"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-12.5, 8.15, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b100"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-7.5, 8.15, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b101"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-2.5, 8.15, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b102"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(2.5, 8.15, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b103"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(7.5, 8.15, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b104"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(12.5, 8.15, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b105"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(-10.0875, 9.7, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b106"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(-5, 9.7, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b107"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(0, 9.7, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b108"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(5, 9.7, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b109"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(10.0875, 9.7, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b110"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-12.5, 8.15, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b111"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-7.5, 8.15, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b112"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(-2.5, 8.15, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b113"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(2.5, 8.15, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b114"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(7.5, 8.15, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b115"]
+script = ExtResource("e0")
+Size = Vector3(0.35, 2.7, 0.35)
+From = Vector3(12.5, 8.15, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b116"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(-10.0875, 9.7, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b117"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(-5, 9.7, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b118"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(0, 9.7, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b119"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.4, 0.35)
+From = Vector3(5, 9.7, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b120"]
+script = ExtResource("e0")
+Size = Vector3(5.175, 0.4, 0.35)
+From = Vector3(10.0875, 9.7, 5)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b121"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(-10.2, 10, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b122"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(-10.2, 10, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b123"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(-5, 10, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b124"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(-5, 10, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b125"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(0, 10, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b126"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(0, 10, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b127"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(5, 10, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b128"]
+script = ExtResource("e0")
+Size = Vector3(5, 0.2, 5.4)
+From = Vector3(5, 10, 2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b129"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(10.2, 10, -2.7)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b130"]
+script = ExtResource("e0")
+Size = Vector3(5.4, 0.2, 5.4)
+From = Vector3(10.2, 10, 2.7)
+material = ExtResource("e6")
+
+[node name="CarPark" type="Node3D"]
+script = ExtResource("e8")
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("air")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7986, 0.3856, -0.4621, 0, 0.7678, 0.6407, 0.6018, -0.5117, 0.6132, 0, 20, 0)
+light_color = Color(1, 0.955, 0.88, 1)
+light_energy = 1.7
+shadow_enabled = true
+shadow_blur = 0.8
+directional_shadow_max_distance = 90.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("ground_shape")
+
+[node name="Look" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("b0")
+
+[node name="Frame" type="Node3D" parent="."]
+script = ExtResource("e2")
+Structure = ExtResource("e3")
+Inside = ExtResource("e4")
+ShowLoads = true
+strain = true
+bending = true
+safety = 2.0
+ragged_break = 0.8
+landing_crack_reach = 4.0
+
+[node name="Dust" type="Node3D" parent="."]
+script = ExtResource("e5")
+
+[node name="Footing" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("b1")
+
+[node name="Element" type="Node" parent="Frame/Footing"]
+script = ExtResource("e7")
+Inside = ExtResource("e4")
+
+[node name="Storey1" type="Node3D" parent="Frame"]
+
+[node name="Column00" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 1.55, -5)
+mesh = SubResource("b2")
+
+[node name="Column10" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.55, -5)
+mesh = SubResource("b3")
+
+[node name="Column20" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.55, -5)
+mesh = SubResource("b4")
+
+[node name="Column30" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.55, -5)
+mesh = SubResource("b5")
+
+[node name="Column40" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.55, -5)
+mesh = SubResource("b6")
+
+[node name="Column50" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.55, -5)
+mesh = SubResource("b7")
+
+[node name="Beam00" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0875, 3.1, -5)
+mesh = SubResource("b8")
+
+[node name="Beam10" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.1, -5)
+mesh = SubResource("b9")
+
+[node name="Beam20" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -5)
+mesh = SubResource("b10")
+
+[node name="Beam30" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.1, -5)
+mesh = SubResource("b11")
+
+[node name="Beam40" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0875, 3.1, -5)
+mesh = SubResource("b12")
+
+[node name="Column01" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 1.55, 0)
+mesh = SubResource("b13")
+
+[node name="Column11" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.55, 0)
+mesh = SubResource("b14")
+
+[node name="Column21" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.55, 0)
+mesh = SubResource("b15")
+
+[node name="Column31" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.55, 0)
+mesh = SubResource("b16")
+
+[node name="Column41" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.55, 0)
+mesh = SubResource("b17")
+
+[node name="Column51" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.55, 0)
+mesh = SubResource("b18")
+
+[node name="Beam01" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0875, 3.1, 0)
+mesh = SubResource("b19")
+
+[node name="Beam11" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.1, 0)
+mesh = SubResource("b20")
+
+[node name="Beam21" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+mesh = SubResource("b21")
+
+[node name="Beam31" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.1, 0)
+mesh = SubResource("b22")
+
+[node name="Beam41" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0875, 3.1, 0)
+mesh = SubResource("b23")
+
+[node name="Column02" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 1.55, 5)
+mesh = SubResource("b24")
+
+[node name="Column12" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.55, 5)
+mesh = SubResource("b25")
+
+[node name="Column22" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.55, 5)
+mesh = SubResource("b26")
+
+[node name="Column32" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.55, 5)
+mesh = SubResource("b27")
+
+[node name="Column42" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.55, 5)
+mesh = SubResource("b28")
+
+[node name="Column52" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 1.55, 5)
+mesh = SubResource("b29")
+
+[node name="Beam02" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0875, 3.1, 5)
+mesh = SubResource("b30")
+
+[node name="Beam12" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.1, 5)
+mesh = SubResource("b31")
+
+[node name="Beam22" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 5)
+mesh = SubResource("b32")
+
+[node name="Beam32" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.1, 5)
+mesh = SubResource("b33")
+
+[node name="Beam42" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0875, 3.1, 5)
+mesh = SubResource("b34")
+
+[node name="Floor00" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 3.4, -2.7)
+mesh = SubResource("b35")
+
+[node name="Floor01" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 3.4, 2.7)
+mesh = SubResource("b36")
+
+[node name="Floor10" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.4, -2.7)
+mesh = SubResource("b37")
+
+[node name="Floor11" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.4, 2.7)
+mesh = SubResource("b38")
+
+[node name="Floor20" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -2.7)
+mesh = SubResource("b39")
+
+[node name="Floor21" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 2.7)
+mesh = SubResource("b40")
+
+[node name="Floor30" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.4, -2.7)
+mesh = SubResource("b41")
+
+[node name="Floor31" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.4, 2.7)
+mesh = SubResource("b42")
+
+[node name="Floor40" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 3.4, -2.7)
+mesh = SubResource("b43")
+
+[node name="Floor41" type="MeshInstance3D" parent="Frame/Storey1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 3.4, 2.7)
+mesh = SubResource("b44")
+
+[node name="Storey2" type="Node3D" parent="Frame"]
+
+[node name="Column00" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 4.85, -5)
+mesh = SubResource("b45")
+
+[node name="Column10" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 4.85, -5)
+mesh = SubResource("b46")
+
+[node name="Column20" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.85, -5)
+mesh = SubResource("b47")
+
+[node name="Column30" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 4.85, -5)
+mesh = SubResource("b48")
+
+[node name="Column40" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 4.85, -5)
+mesh = SubResource("b49")
+
+[node name="Column50" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 4.85, -5)
+mesh = SubResource("b50")
+
+[node name="Beam00" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0875, 6.4, -5)
+mesh = SubResource("b51")
+
+[node name="Beam10" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 6.4, -5)
+mesh = SubResource("b52")
+
+[node name="Beam20" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.4, -5)
+mesh = SubResource("b53")
+
+[node name="Beam30" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.4, -5)
+mesh = SubResource("b54")
+
+[node name="Beam40" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0875, 6.4, -5)
+mesh = SubResource("b55")
+
+[node name="Column01" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 4.85, 0)
+mesh = SubResource("b56")
+
+[node name="Column11" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 4.85, 0)
+mesh = SubResource("b57")
+
+[node name="Column21" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.85, 0)
+mesh = SubResource("b58")
+
+[node name="Column31" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 4.85, 0)
+mesh = SubResource("b59")
+
+[node name="Column41" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 4.85, 0)
+mesh = SubResource("b60")
+
+[node name="Column51" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 4.85, 0)
+mesh = SubResource("b61")
+
+[node name="Beam01" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0875, 6.4, 0)
+mesh = SubResource("b62")
+
+[node name="Beam11" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 6.4, 0)
+mesh = SubResource("b63")
+
+[node name="Beam21" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.4, 0)
+mesh = SubResource("b64")
+
+[node name="Beam31" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.4, 0)
+mesh = SubResource("b65")
+
+[node name="Beam41" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0875, 6.4, 0)
+mesh = SubResource("b66")
+
+[node name="Column02" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 4.85, 5)
+mesh = SubResource("b67")
+
+[node name="Column12" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 4.85, 5)
+mesh = SubResource("b68")
+
+[node name="Column22" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.85, 5)
+mesh = SubResource("b69")
+
+[node name="Column32" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 4.85, 5)
+mesh = SubResource("b70")
+
+[node name="Column42" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 4.85, 5)
+mesh = SubResource("b71")
+
+[node name="Column52" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 4.85, 5)
+mesh = SubResource("b72")
+
+[node name="Beam02" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0875, 6.4, 5)
+mesh = SubResource("b73")
+
+[node name="Beam12" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 6.4, 5)
+mesh = SubResource("b74")
+
+[node name="Beam22" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.4, 5)
+mesh = SubResource("b75")
+
+[node name="Beam32" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.4, 5)
+mesh = SubResource("b76")
+
+[node name="Beam42" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0875, 6.4, 5)
+mesh = SubResource("b77")
+
+[node name="Floor00" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 6.7, -2.7)
+mesh = SubResource("b78")
+
+[node name="Floor01" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 6.7, 2.7)
+mesh = SubResource("b79")
+
+[node name="Floor10" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 6.7, -2.7)
+mesh = SubResource("b80")
+
+[node name="Floor11" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 6.7, 2.7)
+mesh = SubResource("b81")
+
+[node name="Floor20" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.7, -2.7)
+mesh = SubResource("b82")
+
+[node name="Floor21" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.7, 2.7)
+mesh = SubResource("b83")
+
+[node name="Floor30" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.7, -2.7)
+mesh = SubResource("b84")
+
+[node name="Floor31" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.7, 2.7)
+mesh = SubResource("b85")
+
+[node name="Floor40" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 6.7, -2.7)
+mesh = SubResource("b86")
+
+[node name="Floor41" type="MeshInstance3D" parent="Frame/Storey2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 6.7, 2.7)
+mesh = SubResource("b87")
+
+[node name="Storey3" type="Node3D" parent="Frame"]
+
+[node name="Column00" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 8.15, -5)
+mesh = SubResource("b88")
+
+[node name="Column10" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 8.15, -5)
+mesh = SubResource("b89")
+
+[node name="Column20" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 8.15, -5)
+mesh = SubResource("b90")
+
+[node name="Column30" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 8.15, -5)
+mesh = SubResource("b91")
+
+[node name="Column40" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 8.15, -5)
+mesh = SubResource("b92")
+
+[node name="Column50" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 8.15, -5)
+mesh = SubResource("b93")
+
+[node name="Beam00" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0875, 9.7, -5)
+mesh = SubResource("b94")
+
+[node name="Beam10" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 9.7, -5)
+mesh = SubResource("b95")
+
+[node name="Beam20" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.7, -5)
+mesh = SubResource("b96")
+
+[node name="Beam30" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 9.7, -5)
+mesh = SubResource("b97")
+
+[node name="Beam40" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0875, 9.7, -5)
+mesh = SubResource("b98")
+
+[node name="Column01" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 8.15, 0)
+mesh = SubResource("b99")
+
+[node name="Column11" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 8.15, 0)
+mesh = SubResource("b100")
+
+[node name="Column21" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 8.15, 0)
+mesh = SubResource("b101")
+
+[node name="Column31" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 8.15, 0)
+mesh = SubResource("b102")
+
+[node name="Column41" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 8.15, 0)
+mesh = SubResource("b103")
+
+[node name="Column51" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 8.15, 0)
+mesh = SubResource("b104")
+
+[node name="Beam01" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0875, 9.7, 0)
+mesh = SubResource("b105")
+
+[node name="Beam11" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 9.7, 0)
+mesh = SubResource("b106")
+
+[node name="Beam21" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.7, 0)
+mesh = SubResource("b107")
+
+[node name="Beam31" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 9.7, 0)
+mesh = SubResource("b108")
+
+[node name="Beam41" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0875, 9.7, 0)
+mesh = SubResource("b109")
+
+[node name="Column02" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 8.15, 5)
+mesh = SubResource("b110")
+
+[node name="Column12" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 8.15, 5)
+mesh = SubResource("b111")
+
+[node name="Column22" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 8.15, 5)
+mesh = SubResource("b112")
+
+[node name="Column32" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 8.15, 5)
+mesh = SubResource("b113")
+
+[node name="Column42" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 8.15, 5)
+mesh = SubResource("b114")
+
+[node name="Column52" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 8.15, 5)
+mesh = SubResource("b115")
+
+[node name="Beam02" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0875, 9.7, 5)
+mesh = SubResource("b116")
+
+[node name="Beam12" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 9.7, 5)
+mesh = SubResource("b117")
+
+[node name="Beam22" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.7, 5)
+mesh = SubResource("b118")
+
+[node name="Beam32" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 9.7, 5)
+mesh = SubResource("b119")
+
+[node name="Beam42" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0875, 9.7, 5)
+mesh = SubResource("b120")
+
+[node name="Floor00" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 10, -2.7)
+mesh = SubResource("b121")
+
+[node name="Floor01" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 10, 2.7)
+mesh = SubResource("b122")
+
+[node name="Floor10" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 10, -2.7)
+mesh = SubResource("b123")
+
+[node name="Floor11" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 10, 2.7)
+mesh = SubResource("b124")
+
+[node name="Floor20" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -2.7)
+mesh = SubResource("b125")
+
+[node name="Floor21" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 2.7)
+mesh = SubResource("b126")
+
+[node name="Floor30" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 10, -2.7)
+mesh = SubResource("b127")
+
+[node name="Floor31" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 10, 2.7)
+mesh = SubResource("b128")
+
+[node name="Floor40" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 10, -2.7)
+mesh = SubResource("b129")
+
+[node name="Floor41" type="MeshInstance3D" parent="Frame/Storey3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 10, 2.7)
+mesh = SubResource("b130")

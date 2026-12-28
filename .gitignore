@@ -1,0 +1,9 @@
+.DS_Store
+/unity-project/*
+!/unity-project/Assets/
+!/unity-project/Packages/
+!/unity-project/ProjectSettings/
+/unity-project/Assets/Rupture*
+/unity-project/Assets/Samples/
+/unity-project/Assets/Samples.meta
+/tools/.godot-app/

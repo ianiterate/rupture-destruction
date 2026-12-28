@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Rupture.Editor</AssemblyName>
+    <ExtraDefines>UNITY_EDITOR;UNITY_EDITOR_OSX</ExtraDefines>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(PackageRoot)Editor/**/*.cs" />
+    <ProjectReference Include="Rupture.csproj" />
+    <Reference Include="$(UnityManaged)UnityEditor.dll" Private="false" />
+  </ItemGroup>
+</Project>

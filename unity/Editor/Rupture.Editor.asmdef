@@ -1,0 +1,7 @@
+{
+    "name": "Rupture.Editor",
+    "rootNamespace": "Rupture.Editor",
+    "references": ["Rupture"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

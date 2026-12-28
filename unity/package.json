@@ -1,0 +1,42 @@
+{
+  "name": "com.ianiterate.rupture",
+  "version": "0.1.0",
+  "displayName": "Rupture",
+  "description": "Destruction for Unity: buildings pre-cut in the Editor into closed, capped pieces, then broken by real physics as they lose support, with pooled bodies, cheap visual debris and merged rubble. Game-agnostic.",
+  "unity": "6000.5",
+  "dependencies": {
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.burst": "1.8.30"
+  },
+  "samples": [
+    {
+      "displayName": "Testing Hall",
+      "description": "One large demo with everything Rupture does: a hall of fourteen chapters, from a single column to a brick house, loads, fire, an earthquake and a shooting range you walk through, with every option of every component to turn while it plays. Needs the Universal Render Pipeline and the Input System: a window installs what is missing at one click.",
+      "path": "Samples~/Showcase"
+    },
+    {
+      "displayName": "Demo",
+      "description": "Eighteen scenes with a short script each, and a list that opens them: a baked building with a wrecking ball, a gun and explosions, and one scene each for a column, glass, a collapse on command, a blade, a bomb, a replay, carving with a shape, an animated mesh, a ten-storey tower, the fracture patterns, wind and vortex, damage, foundations, an activator, heat, a shockwave and an earthquake. Materials for the Built-in, Universal and High Definition pipelines.",
+      "path": "Samples~/Demo"
+    }
+  ],
+  "keywords": [
+    "destruction",
+    "fracture",
+    "physics",
+    "voronoi",
+    "demolition",
+    "debris"
+  ],
+  "author": {
+    "name": "ianiterate",
+    "url": "https://github.com/ianiterate"
+  },
+  "documentationUrl": "https://github.com/ianiterate/rupture-destruction/blob/main/unity/Documentation~/index.md",
+  "changelogUrl": "https://github.com/ianiterate/rupture-destruction/blob/main/unity/CHANGELOG.md"
+}

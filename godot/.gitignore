@@ -1,0 +1,11 @@
+.DS_Store
+.godot/
+.mono/
+bin/
+obj/
+*.translation
+/android/
+# The addon as a game gets it (../tools/godot-release.sh).
+/build/
+/analysis/reports/
+/analysis/.godot/

@@ -1,0 +1,181 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/samples/RealBox.cs" id="e0"]
+[ext_resource type="Material" path="res://demo/kit/gravel.tres" id="e1"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureDustCloud.cs" id="e2"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/stone.tres" id="e3"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureFoundationBox.cs" id="e4"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureObject.cs" id="e5"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/concrete.tres" id="e6"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/broken.tres" id="e7"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/concrete.tres" id="e8"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/stone_inside.tres" id="e9"]
+[ext_resource type="Script" path="res://demo/scripts/BreakDemo.cs" id="e10"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_look"]
+sky_top_color = Color(0.30, 0.46, 0.68, 1)
+sky_horizon_color = Color(0.74, 0.79, 0.83, 1)
+ground_bottom_color = Color(0.42, 0.40, 0.37, 1)
+ground_horizon_color = Color(0.74, 0.79, 0.83, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_look")
+
+[sub_resource type="Environment" id="air"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 3
+tonemap_white = 4.0
+ambient_light_source = 3
+ambient_light_energy = 0.8
+ssao_enabled = true
+ssao_radius = 1.2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.77, 0.81, 1)
+fog_density = 0.0012
+fog_sky_affect = 0.0
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(400, 1, 400)
+
+[sub_resource type="PrimitiveMesh" id="b0"]
+script = ExtResource("e0")
+Size = Vector3(400, 1, 400)
+From = Vector3(0, -0.5, 0)
+material = ExtResource("e1")
+
+[sub_resource type="BoxShape3D" id="solid1"]
+size = Vector3(1.4, 3, 1.8)
+
+[sub_resource type="PrimitiveMesh" id="b2"]
+script = ExtResource("e0")
+Size = Vector3(1.4, 3, 1.8)
+From = Vector3(0, 0, 0)
+material = ExtResource("e3")
+
+[sub_resource type="BoxShape3D" id="solid3"]
+size = Vector3(1.4, 3, 1.8)
+
+[sub_resource type="PrimitiveMesh" id="b4"]
+script = ExtResource("e0")
+Size = Vector3(1.4, 3, 1.8)
+From = Vector3(0, 0, 0)
+material = ExtResource("e3")
+
+[sub_resource type="PrimitiveMesh" id="b5"]
+script = ExtResource("e0")
+Size = Vector3(10, 0.8, 1.4)
+From = Vector3(0, 0.4, 0)
+material = ExtResource("e8")
+
+[sub_resource type="PrimitiveMesh" id="b6"]
+script = ExtResource("e0")
+Size = Vector3(5, 3.5, 0.5)
+From = Vector3(0, 1.75, 0)
+material = ExtResource("e3")
+
+[node name="Bridge" type="Node3D"]
+script = ExtResource("e10")
+Title = "Bridge: what holds a thing up, and where it may break"
+LookAtPoint = Vector3(1, 2.4, 0)
+Distance = 19
+Yaw = 22
+Pitch = 12
+About = "Left: a beam that holds together, fixed where it lies in a RuptureFoundationBox.\nRight: a wall with a break region, so only its middle is cut."
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("air")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7986, 0.3856, -0.4621, 0, 0.7678, 0.6407, 0.6018, -0.5117, 0.6132, 0, 20, 0)
+light_color = Color(1, 0.955, 0.88, 1)
+light_energy = 1.7
+shadow_enabled = true
+shadow_blur = 0.8
+directional_shadow_max_distance = 90.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("ground_shape")
+
+[node name="Look" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("b0")
+
+[node name="Dust" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("e2")
+
+[node name="PierLeft" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.4, 1.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="PierLeft"]
+shape = SubResource("solid1")
+
+[node name="Look" type="MeshInstance3D" parent="PierLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b2")
+
+[node name="FoundationLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.4, 3.4, 0)
+script = ExtResource("e4")
+size = Vector3(1.4, 1.2, 1.8)
+
+[node name="PierRight" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 1.4, 1.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="PierRight"]
+shape = SubResource("solid3")
+
+[node name="Look" type="MeshInstance3D" parent="PierRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b4")
+
+[node name="FoundationRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 1.4, 3.4, 0)
+script = ExtResource("e4")
+size = Vector3(1.4, 1.2, 1.8)
+
+[node name="Beam" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3, 0)
+script = ExtResource("e5")
+Matter = ExtResource("e6")
+Inside = ExtResource("e7")
+pieces = 90
+
+[node name="Block" type="MeshInstance3D" parent="Beam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("b5")
+
+[node name="Wall" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 0)
+script = ExtResource("e5")
+Matter = ExtResource("e6")
+Inside = ExtResource("e9")
+pieces = 60
+hold_together = false
+toughness = 0.2
+use_break_region = true
+break_region = AABB(-1, 0.875, -0.5, 2, 1.75, 1)
+
+[node name="Block" type="MeshInstance3D" parent="Wall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+mesh = SubResource("b6")
+
+[node name="Label16" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -3, 0.5, 1.6)
+text = "Held up by a foundation box at each end:\nwhat is cut off from both falls"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Label17" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 6.5, 0.5, 1.6)
+text = "Breaks only inside a box:\nthe rest stays one piece"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005

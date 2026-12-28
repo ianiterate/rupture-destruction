@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Rupture.Samples</AssemblyName>
+    <ExtraDefines>UNITY_EDITOR;UNITY_EDITOR_OSX;ENABLE_LEGACY_INPUT_MANAGER</ExtraDefines>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(PackageRoot)Samples~/**/*.cs" Exclude="$(PackageRoot)Samples~/Showcase/**" />
+    <ProjectReference Include="Rupture.csproj" />
+    <Reference Include="$(UnityManaged)UnityEditor.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+{
+    "name": "Rupture.Showcase.Setup",
+    "rootNamespace": "Rupture.Showcase.Setup",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false
+}

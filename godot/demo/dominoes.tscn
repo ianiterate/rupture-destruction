@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/samples/RealBox.cs" id="e0"]
+[ext_resource type="Material" path="res://demo/kit/gravel.tres" id="e1"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureDustCloud.cs" id="e2"]
+[ext_resource type="PackedScene" path="res://demo/kit/sample_domino.tscn" id="e3"]
+[ext_resource type="Script" path="res://demo/scripts/DominoDemo.cs" id="e4"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_look"]
+sky_top_color = Color(0.30, 0.46, 0.68, 1)
+sky_horizon_color = Color(0.74, 0.79, 0.83, 1)
+ground_bottom_color = Color(0.42, 0.40, 0.37, 1)
+ground_horizon_color = Color(0.74, 0.79, 0.83, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_look")
+
+[sub_resource type="Environment" id="air"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 3
+tonemap_white = 4.0
+ambient_light_source = 3
+ambient_light_energy = 0.8
+ssao_enabled = true
+ssao_radius = 1.2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.77, 0.81, 1)
+fog_density = 0.0012
+fog_sky_affect = 0.0
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(400, 1, 400)
+
+[sub_resource type="PrimitiveMesh" id="b0"]
+script = ExtResource("e0")
+Size = Vector3(400, 1, 400)
+From = Vector3(0, -0.5, 0)
+material = ExtResource("e1")
+
+[node name="Dominoes" type="Node3D"]
+script = ExtResource("e4")
+Title = "Dominoes: one tower knocks over the next"
+LookAtPoint = Vector3(28, 8, 0)
+Distance = 56
+Yaw = 24
+Pitch = 7
+Apart = 8.1
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("air")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7986, 0.3856, -0.4621, 0, 0.7678, 0.6407, 0.6018, -0.5117, 0.6132, 0, 20, 0)
+light_color = Color(1, 0.955, 0.88, 1)
+light_energy = 1.7
+shadow_enabled = true
+shadow_blur = 0.8
+directional_shadow_max_distance = 90.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("ground_shape")
+
+[node name="Look" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("b0")
+
+[node name="Dust" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("e2")
+
+[node name="Tower" parent="." instance=ExtResource("e3")]

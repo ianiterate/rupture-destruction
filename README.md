@@ -1,0 +1,42 @@
+# Rupture
+
+Buildings that come down by their own weight, for **Unity** and **Godot**.
+
+![The testing hall](unity/Documentation~/images/hall_house.jpg)
+
+**Free for anything that earns no money. [€15 once](https://ianthedev.itch.io/rupture-licence) when you earn money with it**, for all your
+projects, in both engines, with every update that is released. Companies that earn €500,000 a year or more: write to ian.deherdt@it-erate.be.
+The [licence](LICENSE.md) is one page.
+
+You mark a building made of ordinary meshes and bake it. From then on real physics decides: take out a column and its load moves to
+the ones next to it, and when they can't carry it, that part of the building falls and breaks where it lands. No animation, and
+nothing is cut while the game runs.
+
+- **Buildings** of concrete, brick, glass, timber and steel, each breaking in its own way
+- **Single things** (a vase, a pane, a column, a character) break without baking
+- **What breaks them**: wrecking balls, vehicles, bullets, explosions, saws, lasers, fire, earthquakes
+- **What shows before it breaks**: bullet marks, cracks, cracked glass, dents, steel that bends
+- **Rewind and replay**, dust, sound, wind, and a forecast of what a building will cost to run
+- **Skills for AI agents**, so yours can set up a building and test it
+
+Try it before you install anything: [the testing hall on itch.io](https://ianthedev.itch.io/rupture-testing-hall), fourteen chapters
+with every option to turn while it plays.
+
+## Install
+
+| | Unity | Godot |
+| --- | --- | --- |
+| Needs | Unity 6.5 or newer, any render pipeline | Godot 4.8, the .NET edition, with the .NET 10 SDK |
+| How | Package Manager, **+ > Install package from git URL**: `https://github.com/ianiterate/rupture-destruction.git?path=/unity` | [Download the addon](https://github.com/ianiterate/rupture-destruction/archive/refs/heads/godot-addon.zip), put its `addons/rupture` in your project, build it once, then switch it on under Project Settings > Plugins |
+| Then | [Getting started](unity/Documentation~/getting-started.md) | [The manual](godot/docs/manual.md) |
+
+Both run the same C# code. It is tested on macOS. The Windows builds have not been tried on a PC yet: if you do, please tell how it went.
+
+## Good to know
+
+- This is version 0.1. Things can still change between versions; the changelogs say what did.
+- Large breaks cost time. The manual has the measured numbers and the settings that limit it.
+- In a browser the Unity version works, with fewer pieces. The Godot version can't be exported to the web, because Godot can't do that with C# yet.
+- Much of this was written with AI, directed and tested by one person.
+
+Found something wrong? Open an [issue](https://github.com/ianiterate/rupture-destruction/issues), with the engine version and what you did.

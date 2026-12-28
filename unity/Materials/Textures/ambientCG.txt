@@ -1,0 +1,1 @@
+These textures are from ambientCG (https://ambientcg.com), released under CC0 1.0: Concrete049 (BrokenInside) and Plaster002 (SampleStone), scaled to 512 pixels.

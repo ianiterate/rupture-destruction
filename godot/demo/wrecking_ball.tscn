@@ -1,0 +1,310 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/samples/RealBox.cs" id="e0"]
+[ext_resource type="Material" path="res://demo/kit/gravel.tres" id="e1"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureDustCloud.cs" id="e2"]
+[ext_resource type="PackedScene" path="res://demo/kit/sample_building.tscn" id="e3"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureObject.cs" id="e4"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/timber.tres" id="e5"]
+[ext_resource type="Material" path="res://demo/kit/timber.tres" id="e6"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/steel.tres" id="e7"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/glass.tres" id="e8"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/glass.tres" id="e9"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/concrete.tres" id="e10"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/paint.tres" id="e11"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureStriker.cs" id="e12"]
+[ext_resource type="Script" path="res://demo/scripts/RuptureDemo.cs" id="e13"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_look"]
+sky_top_color = Color(0.30, 0.46, 0.68, 1)
+sky_horizon_color = Color(0.74, 0.79, 0.83, 1)
+ground_bottom_color = Color(0.42, 0.40, 0.37, 1)
+ground_horizon_color = Color(0.74, 0.79, 0.83, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_look")
+
+[sub_resource type="Environment" id="air"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 3
+tonemap_white = 4.0
+ambient_light_source = 3
+ambient_light_energy = 0.8
+ssao_enabled = true
+ssao_radius = 1.2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.77, 0.81, 1)
+fog_density = 0.0012
+fog_sky_affect = 0.0
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(400, 1, 400)
+
+[sub_resource type="PrimitiveMesh" id="b0"]
+script = ExtResource("e0")
+Size = Vector3(400, 1, 400)
+From = Vector3(0, -0.5, 0)
+material = ExtResource("e1")
+
+[sub_resource type="PrimitiveMesh" id="b1"]
+script = ExtResource("e0")
+Size = Vector3(1, 1, 1)
+From = Vector3(0, 0, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b2"]
+script = ExtResource("e0")
+Size = Vector3(1, 1, 1)
+From = Vector3(0, 0, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b3"]
+script = ExtResource("e0")
+Size = Vector3(1, 1, 1)
+From = Vector3(0, 0, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b4"]
+script = ExtResource("e0")
+Size = Vector3(1, 1, 1)
+From = Vector3(0, 0, 0)
+material = ExtResource("e6")
+
+[sub_resource type="BoxShape3D" id="solid5"]
+size = Vector3(2.6, 0.1, 0.2)
+
+[sub_resource type="PrimitiveMesh" id="b6"]
+script = ExtResource("e0")
+Size = Vector3(2.6, 0.1, 0.2)
+From = Vector3(0, 0, 0)
+material = ExtResource("e7")
+
+[sub_resource type="PrimitiveMesh" id="b7"]
+script = ExtResource("e0")
+Size = Vector3(2.4, 2.4, 0.03)
+From = Vector3(0, 1.2, 0)
+material = ExtResource("e9")
+
+[sub_resource type="BoxShape3D" id="solid8"]
+size = Vector3(3, 0.8, 3)
+
+[sub_resource type="PrimitiveMesh" id="b9"]
+script = ExtResource("e0")
+Size = Vector3(3, 0.8, 3)
+From = Vector3(0, 0, 0)
+material = ExtResource("e10")
+
+[sub_resource type="BoxShape3D" id="solid10"]
+size = Vector3(0.8, 15, 0.8)
+
+[sub_resource type="PrimitiveMesh" id="b11"]
+script = ExtResource("e0")
+Size = Vector3(0.8, 15, 0.8)
+From = Vector3(0, 0, 0)
+material = ExtResource("e11")
+
+[sub_resource type="BoxShape3D" id="solid12"]
+size = Vector3(0.6, 0.6, 14)
+
+[sub_resource type="PrimitiveMesh" id="b13"]
+script = ExtResource("e0")
+Size = Vector3(0.6, 0.6, 14)
+From = Vector3(0, 0, 0)
+material = ExtResource("e11")
+
+[sub_resource type="BoxShape3D" id="solid14"]
+size = Vector3(1.6, 1.4, 2.2)
+
+[sub_resource type="PrimitiveMesh" id="b15"]
+script = ExtResource("e0")
+Size = Vector3(1.6, 1.4, 2.2)
+From = Vector3(0, 0, 0)
+material = ExtResource("e10")
+
+[sub_resource type="SphereShape3D" id="ball"]
+radius = 0.8
+
+[sub_resource type="SphereMesh" id="plain17"]
+material = ExtResource("e7")
+radius = 0.8
+height = 1.6
+
+[sub_resource type="CylinderMesh" id="plain18"]
+material = ExtResource("e7")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 1
+radial_segments = 48
+rings = 1
+
+[node name="WreckingBall" type="Node3D"]
+script = ExtResource("e13")
+Title = "Rupture demo"
+LookAtPoint = Vector3(0, 4.5, 3)
+Distance = 30
+Yaw = 42
+Pitch = 12
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("air")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7986, 0.3856, -0.4621, 0, 0.7678, 0.6407, 0.6018, -0.5117, 0.6132, 0, 20, 0)
+light_color = Color(1, 0.955, 0.88, 1)
+light_energy = 1.7
+shadow_enabled = true
+shadow_blur = 0.8
+directional_shadow_max_distance = 90.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("ground_shape")
+
+[node name="Look" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("b0")
+
+[node name="Dust" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("e2")
+
+[node name="SampleBuilding" parent="." instance=ExtResource("e3")]
+
+[node name="Crate1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.5, 4.5)
+script = ExtResource("e4")
+Matter = ExtResource("e5")
+Inside = ExtResource("e6")
+Moves = true
+pieces = 16
+
+[node name="Box" type="MeshInstance3D" parent="Crate1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b1")
+
+[node name="Crate2" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.15, 0.5, 6.2)
+script = ExtResource("e4")
+Matter = ExtResource("e5")
+Inside = ExtResource("e6")
+Moves = true
+pieces = 16
+
+[node name="Box" type="MeshInstance3D" parent="Crate2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b2")
+
+[node name="Crate3" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 1.5, 6.1)
+script = ExtResource("e4")
+Matter = ExtResource("e5")
+Inside = ExtResource("e6")
+Moves = true
+pieces = 16
+
+[node name="Box" type="MeshInstance3D" parent="Crate3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b3")
+
+[node name="Crate4" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.5, 6)
+script = ExtResource("e4")
+Matter = ExtResource("e5")
+Inside = ExtResource("e6")
+Moves = true
+pieces = 16
+
+[node name="Box" type="MeshInstance3D" parent="Crate4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b4")
+
+[node name="Sill" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -8, 0.05, 6)
+
+[node name="Shape" type="CollisionShape3D" parent="Sill"]
+shape = SubResource("solid5")
+
+[node name="Look" type="MeshInstance3D" parent="Sill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b6")
+
+[node name="Pane" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.1, 6)
+script = ExtResource("e4")
+Matter = ExtResource("e8")
+Inside = ExtResource("e9")
+pieces = 40
+
+[node name="Glass" type="MeshInstance3D" parent="Pane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("b7")
+
+[node name="Crane" type="Node3D" parent="."]
+
+[node name="Base" type="StaticBody3D" parent="Crane"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2, 0.4, 15)
+
+[node name="Shape" type="CollisionShape3D" parent="Crane/Base"]
+shape = SubResource("solid8")
+
+[node name="Look" type="MeshInstance3D" parent="Crane/Base"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b9")
+
+[node name="Mast" type="StaticBody3D" parent="Crane"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2, 7.5, 15)
+
+[node name="Shape" type="CollisionShape3D" parent="Crane/Mast"]
+shape = SubResource("solid10")
+
+[node name="Look" type="MeshInstance3D" parent="Crane/Mast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b11")
+
+[node name="Jib" type="StaticBody3D" parent="Crane"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2, 13, 8.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Crane/Jib"]
+shape = SubResource("solid12")
+
+[node name="Look" type="MeshInstance3D" parent="Crane/Jib"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b13")
+
+[node name="Counterweight" type="StaticBody3D" parent="Crane"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2, 12.6, 16.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Crane/Counterweight"]
+shape = SubResource("solid14")
+
+[node name="Look" type="MeshInstance3D" parent="Crane/Counterweight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b15")
+
+[node name="Hook" type="StaticBody3D" parent="Crane"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2, 12.5, 2.4)
+
+[node name="WreckingBall" type="RigidBody3D" parent="Crane"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2, 11.759, 10.868)
+mass = 8000
+freeze = true
+
+[node name="Shape" type="CollisionShape3D" parent="Crane/WreckingBall"]
+shape = SubResource("ball")
+
+[node name="Look" type="MeshInstance3D" parent="Crane/WreckingBall"]
+mesh = SubResource("plain17")
+
+[node name="Striker" type="Node" parent="Crane/WreckingBall"]
+script = ExtResource("e12")
+
+[node name="Pin" type="PinJoint3D" parent="Crane"]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -2, 12.5, 2.4)
+node_a = NodePath("../Hook")
+node_b = NodePath("../WreckingBall")
+
+[node name="Chain" type="MeshInstance3D" parent="Crane"]
+mesh = SubResource("plain18")

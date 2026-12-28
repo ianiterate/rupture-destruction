@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Rupture.Tests.Showcase</AssemblyName>
+    <ExtraDefines>UNITY_EDITOR;UNITY_EDITOR_OSX;UNITY_INCLUDE_TESTS</ExtraDefines>
+    <!-- Test methods are documented by their names. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- (With what readies a project for the hall: it needs nothing of the hall.) -->
+    <Compile Include="$(PackageRoot)Tests/Showcase/**/*.cs;$(PackageRoot)Samples~/Showcase/Editor/Setup/**/*.cs" />
+    <ProjectReference Include="Rupture.csproj" />
+    <ProjectReference Include="Rupture.Showcase.csproj" />
+    <Reference Include="$(UnityManaged)UnityEditor.dll" Private="false" />
+    <Reference Include="$(ShowcaseProjectPath)Library/ScriptAssemblies/Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(UnityProjectPath)Library/ScriptAssemblies/UnityEngine.TestRunner.dll" Private="false" />
+    <Reference Include="$(UnityProjectPath)Library/ScriptAssemblies/UnityEditor.TestRunner.dll" Private="false" />
+    <Reference Include="$([System.IO.Directory]::GetFiles('$(UnityProjectPath)Library/PackageCache', 'nunit.framework.dll', System.IO.SearchOption.AllDirectories)[0])" Private="false" />
+  </ItemGroup>
+</Project>

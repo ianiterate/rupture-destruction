@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://demo/stage/DemoMenu.cs" id="menu"]
+
+[node name="Demos" type="Control"]
+script = ExtResource("menu")

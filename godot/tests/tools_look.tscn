@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureCharge.cs" id="1"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureFlame.cs" id="2"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureWindBox.cs" id="3"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureTwister.cs" id="4"]
+
+[node name="Tools" type="Node3D"]
+
+[node name="Charge" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2, 0)
+script = ExtResource("1")
+energy = 8000000.0
+
+[node name="Flame" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -5, 2, 6)
+script = ExtResource("2")
+range = 6.0
+
+[node name="Wind" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 3, -4)
+script = ExtResource("3")
+
+[node name="Twister" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 0)
+script = ExtResource("4")

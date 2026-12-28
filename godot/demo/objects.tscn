@@ -1,0 +1,329 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/samples/RealBox.cs" id="e0"]
+[ext_resource type="Material" path="res://demo/kit/gravel.tres" id="e1"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/concrete.tres" id="e2"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureObject.cs" id="e3"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/concrete.tres" id="e4"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/stone_inside.tres" id="e5"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/stone.tres" id="e6"]
+[ext_resource type="Script" path="res://addons/rupture/samples/Turned.cs" id="e7"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/glass.tres" id="e8"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/glass.tres" id="e9"]
+[ext_resource type="Material" path="res://demo/kit/timber.tres" id="e10"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/timber.tres" id="e11"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureSaw.cs" id="e12"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureDustCloud.cs" id="e13"]
+[ext_resource type="Script" path="res://demo/ObjectsDemo.cs" id="e14"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_look"]
+sky_top_color = Color(0.30, 0.46, 0.68, 1)
+sky_horizon_color = Color(0.74, 0.79, 0.83, 1)
+ground_bottom_color = Color(0.42, 0.40, 0.37, 1)
+ground_horizon_color = Color(0.74, 0.79, 0.83, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_look")
+
+[sub_resource type="Environment" id="air"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 3
+tonemap_white = 4.0
+ambient_light_source = 3
+ambient_light_energy = 0.8
+ssao_enabled = true
+ssao_radius = 1.2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.77, 0.81, 1)
+fog_density = 0.0012
+fog_sky_affect = 0.0
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(400, 1, 400)
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(14, 0.2, 7)
+
+[sub_resource type="BoxShape3D" id="plinth_shape"]
+size = Vector3(0.6, 0.9, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="glaze"]
+albedo_color = Color(0.09, 0.22, 0.36, 1)
+roughness = 0.12
+metallic_specular = 0.7
+clearcoat_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="clay"]
+albedo_color = Color(0.62, 0.40, 0.29, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.62, 0.63, 0.65, 1)
+metallic = 0.9
+roughness = 0.32
+
+[sub_resource type="PrimitiveMesh" id="b0"]
+script = ExtResource("e0")
+Size = Vector3(400, 1, 400)
+From = Vector3(0, -0.5, 0)
+material = ExtResource("e1")
+
+[sub_resource type="PrimitiveMesh" id="b1"]
+script = ExtResource("e0")
+Size = Vector3(14, 0.2, 7)
+From = Vector3(0, 0.1, 0)
+material = ExtResource("e2")
+
+[sub_resource type="PrimitiveMesh" id="b2"]
+script = ExtResource("e7")
+Profile = PackedVector3Array(0, 0, 1, 0, 0.55, 1, 0.22, 0.55, 1, 0.22, 0.5, 0, 0.245, 0.515, 0, 0.27, 0.52, 0, 0.295, 0.515, 0, 0.32, 0.5, 0, 0.32, 0.46, 0, 0.4, 0.46, 0, 0.4, 0.42, 2, 1.5, 0.415, 2, 2.5, 0.395, 2, 3.45, 0.36, 2, 3.45, 0.38, 0, 3.52, 0.4, 0, 3.6, 0.46, 0, 3.68, 0.52, 0, 3.68, 0.58, 1, 3.85, 0.58, 1, 3.85, 0, 1)
+Around = 80
+Flutes = 20
+Deep = 0.035
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b3"]
+script = ExtResource("e7")
+Profile = PackedVector3Array(0, 0, 1, 0, 0.55, 1, 0.22, 0.55, 1, 0.22, 0.5, 0, 0.245, 0.515, 0, 0.27, 0.52, 0, 0.295, 0.515, 0, 0.32, 0.5, 0, 0.32, 0.46, 0, 0.4, 0.46, 0, 0.4, 0.42, 2, 1.5, 0.415, 2, 2.5, 0.395, 2, 3.45, 0.36, 2, 3.45, 0.38, 0, 3.52, 0.4, 0, 3.6, 0.46, 0, 3.68, 0.52, 0, 3.68, 0.58, 1, 3.85, 0.58, 1, 3.85, 0, 1)
+Around = 80
+Flutes = 20
+Deep = 0.035
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b4"]
+script = ExtResource("e0")
+Size = Vector3(0.6, 0.9, 0.6)
+From = Vector3(0.6, 0.65, 0)
+material = ExtResource("e2")
+
+[sub_resource type="PrimitiveMesh" id="b5"]
+script = ExtResource("e7")
+Profile = PackedVector3Array(0, 0, 0, 0, 0.1, 0, 0.02, 0.11, 0, 0.05, 0.1, 0, 0.12, 0.14, 0, 0.22, 0.19, 0, 0.32, 0.205, 0, 0.42, 0.185, 0, 0.5, 0.135, 0, 0.56, 0.095, 0, 0.62, 0.09, 0, 0.67, 0.115, 0, 0.685, 0.13, 0, 0.69, 0.12, 0, 0.67, 0.1, 0, 0.62, 0.073, 0, 0.56, 0.078, 0, 0.5, 0.118, 0, 0.42, 0.167, 0, 0.32, 0.187, 0, 0.22, 0.172, 0, 0.12, 0.12, 0, 0.06, 0.06, 0, 0.05, 0, 0)
+Around = 48
+Flutes = 20
+Deep = 0.035
+material = SubResource("glaze")
+
+[sub_resource type="PrimitiveMesh" id="b6"]
+script = ExtResource("e0")
+Size = Vector3(1.9, 2.3, 0.02)
+From = Vector3(0, 1.25, 0)
+material = ExtResource("e9")
+
+[sub_resource type="PrimitiveMesh" id="b7"]
+script = ExtResource("e0")
+Size = Vector3(0.1, 2.5, 0.12)
+From = Vector3(2, 1.35, 0)
+material = ExtResource("e10")
+
+[sub_resource type="PrimitiveMesh" id="b8"]
+script = ExtResource("e0")
+Size = Vector3(0.1, 2.5, 0.12)
+From = Vector3(4, 1.35, 0)
+material = ExtResource("e10")
+
+[sub_resource type="PrimitiveMesh" id="b9"]
+script = ExtResource("e0")
+Size = Vector3(2.1, 0.1, 0.12)
+From = Vector3(3, 2.65, 0)
+material = ExtResource("e10")
+
+[sub_resource type="PrimitiveMesh" id="b10"]
+script = ExtResource("e0")
+Size = Vector3(1, 1, 0.025)
+From = Vector3(0, 0, 0.4875)
+material = ExtResource("e10")
+
+[sub_resource type="PrimitiveMesh" id="b11"]
+script = ExtResource("e0")
+Size = Vector3(1, 1, 0.025)
+From = Vector3(0, 0, -0.4875)
+material = ExtResource("e10")
+
+[sub_resource type="PrimitiveMesh" id="b12"]
+script = ExtResource("e0")
+Size = Vector3(0.025, 1, 0.95)
+From = Vector3(-0.4875, 0, 0)
+material = ExtResource("e10")
+
+[sub_resource type="PrimitiveMesh" id="b13"]
+script = ExtResource("e0")
+Size = Vector3(0.025, 1, 0.95)
+From = Vector3(0.4875, 0, 0)
+material = ExtResource("e10")
+
+[sub_resource type="PrimitiveMesh" id="b14"]
+script = ExtResource("e0")
+Size = Vector3(0.95, 0.025, 0.95)
+From = Vector3(0, 0.4875, 0)
+material = ExtResource("e10")
+
+[sub_resource type="PrimitiveMesh" id="b15"]
+script = ExtResource("e0")
+Size = Vector3(0.95, 0.025, 0.95)
+From = Vector3(0, -0.4875, 0)
+material = ExtResource("e10")
+
+[sub_resource type="PrimitiveMesh" id="b16"]
+script = ExtResource("e7")
+Profile = PackedVector3Array(-0.012, 0, 0, -0.012, 0.12, 0, -0.006, 0.13, 0, -0.006, 0.9, 2, 0.006, 0.9, 2, 0.006, 0.13, 0, 0.012, 0.12, 0, 0.012, 0, 0)
+Around = 288
+Flutes = 36
+Deep = 0.05
+material = SubResource("steel")
+
+[node name="ObjectsDemo" type="Node3D"]
+script = ExtResource("e14")
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("air")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7986, 0.3856, -0.4621, 0, 0.7678, 0.6407, 0.6018, -0.5117, 0.6132, 0, 20, 0)
+light_color = Color(1, 0.955, 0.88, 1)
+light_energy = 1.7
+shadow_enabled = true
+shadow_blur = 0.8
+directional_shadow_max_distance = 90.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("ground_shape")
+
+[node name="Look" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("b0")
+
+[node name="Floor" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("b1")
+
+[node name="FloorShape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("floor_shape")
+
+[node name="ColumnLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.2, 0)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 150
+own_style = true
+pattern = 7
+damage_adds_up = true
+seed = 3
+
+[node name="Shaft" type="MeshInstance3D" parent="ColumnLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b2")
+
+[node name="ColumnRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.2, 0)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 150
+own_style = true
+pattern = 7
+damage_adds_up = true
+seed = 4
+
+[node name="Shaft" type="MeshInstance3D" parent="ColumnRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b3")
+
+[node name="Plinth" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.65, 0)
+mesh = SubResource("b4")
+
+[node name="PlinthShape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.65, 0)
+shape = SubResource("plinth_shape")
+
+[node name="Vase" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.1, 0)
+script = ExtResource("e3")
+Matter = ExtResource("e8")
+Moves = true
+pieces = 60
+hold_together = false
+own_style = true
+pattern = 0
+Inside = SubResource("clay")
+
+[node name="Pot" type="MeshInstance3D" parent="Vase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b5")
+
+[node name="Pane" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.2, 0)
+script = ExtResource("e3")
+Matter = ExtResource("e8")
+
+[node name="Glass" type="MeshInstance3D" parent="Pane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+mesh = SubResource("b6")
+
+[node name="PostLeft" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.35, 0)
+mesh = SubResource("b7")
+
+[node name="PostRight" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.35, 0)
+mesh = SubResource("b8")
+
+[node name="Head" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.65, 0)
+mesh = SubResource("b9")
+
+[node name="Crate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.7, 0)
+script = ExtResource("e3")
+Matter = ExtResource("e11")
+Inside = ExtResource("e10")
+Moves = true
+pieces = 90
+own_style = true
+pattern = 1
+
+[node name="Front" type="MeshInstance3D" parent="Crate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.4875)
+mesh = SubResource("b10")
+
+[node name="Back" type="MeshInstance3D" parent="Crate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4875)
+mesh = SubResource("b11")
+
+[node name="Left" type="MeshInstance3D" parent="Crate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4875, 0, 0)
+mesh = SubResource("b12")
+
+[node name="Right" type="MeshInstance3D" parent="Crate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4875, 0, 0)
+mesh = SubResource("b13")
+
+[node name="Lid" type="MeshInstance3D" parent="Crate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4875, 0)
+mesh = SubResource("b14")
+
+[node name="Bottom" type="MeshInstance3D" parent="Crate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4875, 0)
+mesh = SubResource("b15")
+
+[node name="Saw" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.7986, -0.6018, 0, 0.6018, 0.7986, -7.5, 1.9, 0)
+script = ExtResource("e12")
+Size = Vector3(1.7, 0.03, 1.7)
+plane_axis = 1
+push_apart = 0.8
+
+[node name="Blade" type="MeshInstance3D" parent="Saw"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b16")
+
+[node name="Dust" type="Node3D" parent="."]
+script = ExtResource("e13")
+chips_per_cubic_metre = 0.0

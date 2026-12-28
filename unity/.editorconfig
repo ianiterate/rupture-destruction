@@ -1,0 +1,141 @@
+# Rupture's code style and analyzer settings. Read by the analysis build (Analysis~/analyze.sh) and by
+# editors (Rider, Visual Studio, VS Code).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+max_line_length = 140
+
+# Layout as the code is written: Allman braces, usings outside the namespace, var where the type is plain.
+csharp_new_line_before_open_brace = all
+csharp_prefer_braces = when_multiline:suggestion
+csharp_using_directive_placement = outside_namespace:warning
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_namespace_declarations = block_scoped:warning
+dotnet_sort_system_directives_first = true
+
+# Naming: types and members PascalCase, private fields camelCase without prefix.
+dotnet_naming_rule.types_pascal.symbols = types
+dotnet_naming_rule.types_pascal.style = pascal
+dotnet_naming_rule.types_pascal.severity = warning
+dotnet_naming_symbols.types.applicable_kinds = class, struct, interface, enum, delegate
+dotnet_naming_style.pascal.capitalization = pascal_case
+
+# Documentation: every public type and member is documented (Rupture is a product).
+dotnet_diagnostic.CS1591.severity = warning
+
+# ---- Unity analyzers: all on, as warnings.
+dotnet_analyzer_diagnostic.category-Correctness.severity = warning
+dotnet_analyzer_diagnostic.category-Performance.severity = warning
+
+# ---- StyleCop: keep the rules that catch real mistakes; turn off the ones that fight this code's style.
+dotnet_diagnostic.SA0001.severity = none   # XML comment analysis disabled (we generate docs)
+dotnet_diagnostic.SA1101.severity = none   # prefix local calls with this
+dotnet_diagnostic.SA1108.severity = none   # block statements must not contain embedded comments
+dotnet_diagnostic.SA1116.severity = none   # parameters on the next line
+dotnet_diagnostic.SA1117.severity = none   # parameters on one line or each on its own
+dotnet_diagnostic.SA1118.severity = none   # parameter spans multiple lines
+dotnet_diagnostic.SA1119.severity = none   # unnecessary parentheses (kept for clarity in maths)
+dotnet_diagnostic.SA1121.severity = none   # use built-in type alias
+dotnet_diagnostic.SA1122.severity = none   # use string.Empty
+dotnet_diagnostic.SA1124.severity = none   # do not use regions
+dotnet_diagnostic.SA1128.severity = none   # constructor initializer on its own line
+dotnet_diagnostic.SA1131.severity = none   # constant values on the right
+dotnet_diagnostic.SA1132.severity = none   # each field declared on its own line
+dotnet_diagnostic.SA1133.severity = none   # each attribute in its own brackets
+dotnet_diagnostic.SA1134.severity = none   # attribute on its own line
+dotnet_diagnostic.SA1200.severity = none   # usings inside namespace (we keep them outside)
+dotnet_diagnostic.SA1201.severity = none   # element order by kind
+dotnet_diagnostic.SA1202.severity = none   # public before private
+dotnet_diagnostic.SA1203.severity = none   # constants first
+dotnet_diagnostic.SA1204.severity = none   # static before instance
+dotnet_diagnostic.SA1214.severity = none   # readonly fields first
+dotnet_diagnostic.SA1300.severity = none   # element must begin with an upper-case letter (Unity's own message methods are fine; fields are camelCase)
+dotnet_diagnostic.SA1303.severity = none   # const fields upper case
+dotnet_diagnostic.SA1306.severity = none   # field names lower case (public Unity fields are camelCase)
+dotnet_diagnostic.SA1307.severity = none   # accessible fields upper case (Unity serialized fields are camelCase)
+dotnet_diagnostic.SA1309.severity = none   # no underscore prefix
+dotnet_diagnostic.SA1310.severity = none   # no underscores in field names
+dotnet_diagnostic.SA1311.severity = none   # static readonly fields upper case
+dotnet_diagnostic.SA1312.severity = none   # variables lower case
+dotnet_diagnostic.SA1313.severity = none   # parameters lower case (discards)
+dotnet_diagnostic.SA1401.severity = none   # fields private (Unity serializes public fields)
+dotnet_diagnostic.SA1402.severity = none   # one type per file (non-MonoBehaviour helpers may share a file)
+dotnet_diagnostic.SA1407.severity = none   # arithmetic precedence parentheses
+dotnet_diagnostic.SA1408.severity = none   # conditional precedence parentheses
+dotnet_diagnostic.SA1413.severity = none   # trailing commas
+dotnet_diagnostic.SA1500.severity = none   # braces on their own lines (one-line blocks are used)
+dotnet_diagnostic.SA1501.severity = none   # statement on a single line
+dotnet_diagnostic.SA1502.severity = none   # element on a single line
+dotnet_diagnostic.SA1503.severity = none   # braces must not be omitted
+dotnet_diagnostic.SA1512.severity = none   # single-line comments followed by blank line
+dotnet_diagnostic.SA1513.severity = none   # closing brace followed by blank line
+dotnet_diagnostic.SA1515.severity = none   # single-line comment preceded by blank line
+dotnet_diagnostic.SA1516.severity = none   # elements separated by blank line
+dotnet_diagnostic.SA1600.severity = none   # covered by CS1591 for public members; private ones need no XML docs
+dotnet_diagnostic.SA1601.severity = none
+dotnet_diagnostic.SA1602.severity = none
+dotnet_diagnostic.SA1611.severity = none   # every parameter documented (summaries name them in prose)
+dotnet_diagnostic.SA1615.severity = none   # return value documented
+dotnet_diagnostic.SA1623.severity = none   # property summary must start with Gets
+dotnet_diagnostic.SA1629.severity = none   # documentation text ends with a period
+dotnet_diagnostic.SA1633.severity = none   # file header
+dotnet_diagnostic.SA1649.severity = none   # file name matches first type (partial files)
+
+# ---- Sonar: Unity patterns it misreads.
+dotnet_diagnostic.S1104.severity = none    # public fields (Unity serialization)
+dotnet_diagnostic.S2325.severity = none    # make method static (Unity message methods)
+dotnet_diagnostic.S1144.severity = suggestion  # unused private members (Unity calls messages by name)
+dotnet_diagnostic.S3963.severity = none    # static fields initialised inline
+
+# ---- .NET analyzers: Unity-specific false positives.
+dotnet_diagnostic.CA1051.severity = none   # visible instance fields (Unity serialization)
+dotnet_diagnostic.CA1707.severity = none   # underscores in identifiers
+dotnet_diagnostic.CA1716.severity = none   # identifiers that are keywords in other languages
+dotnet_diagnostic.CA1805.severity = none   # explicit default initialisation (shown in the Inspector)
+dotnet_diagnostic.CA1062.severity = none   # validate public arguments (Unity null semantics)
+dotnet_diagnostic.CA1303.severity = none   # localise literal strings
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA2007.severity = none   # ConfigureAwait (no synchronization context concerns here)
+
+# ---- Roslynator: Unity's fake null makes ?. and ?? wrong on UnityEngine.Object.
+dotnet_diagnostic.RCS1146.severity = none  # use conditional access
+dotnet_diagnostic.RCS1084.severity = none  # use coalesce expression
+dotnet_diagnostic.IDE0029.severity = none
+dotnet_diagnostic.IDE0031.severity = none
+dotnet_diagnostic.IDE0041.severity = none
+dotnet_diagnostic.IDE0270.severity = none
+
+# ---- Turned off after the first run: the code's settled layout (dense maths on one line, implicit private),
+# not mistakes.
+dotnet_diagnostic.SA1025.severity = none   # multiple spaces (aligned columns)
+dotnet_diagnostic.SA1107.severity = none   # several statements on one line
+dotnet_diagnostic.SA1136.severity = none   # enum values on separate lines
+dotnet_diagnostic.SA1316.severity = none   # tuple element names casing
+dotnet_diagnostic.SA1400.severity = none   # access modifier must be written (private is implicit)
+dotnet_diagnostic.SA1414.severity = none   # tuple types in signatures must name their elements
+dotnet_diagnostic.SA1514.severity = none   # documentation header preceded by blank line
+dotnet_diagnostic.SA1519.severity = none   # braces on multi-line statements (S2681 catches the real danger)
+dotnet_diagnostic.SA1520.severity = none
+dotnet_diagnostic.S3358.severity = suggestion  # nested ternaries (used for short value picks)
+dotnet_diagnostic.S3267.severity = none    # loops that could be LINQ (LINQ allocates in hot paths)
+dotnet_diagnostic.S2245.severity = none    # System.Random is not for security (it is for fracture seeds)
+dotnet_diagnostic.CA5394.severity = none   # same
+# S2681 flags a braced one-line block holding an unbraced if, e.g. "{ if (a) b(); return; }". All were checked
+# (2026-12-19) and mean what they say; kept visible as a suggestion.
+dotnet_diagnostic.S2681.severity = suggestion
+
+# Unity idiom: a serialized field and the property that reads it differ only by case (rubbleLayer / RubbleLayer).
+# Renaming the fields would lose every saved setting in users' scenes.
+dotnet_diagnostic.CA1708.severity = none
+# Unity idiom: a component sets its type's single instance (and editors their shared foldout state) from
+# instance methods such as OnEnable and OnDestroy.
+dotnet_diagnostic.S2696.severity = none

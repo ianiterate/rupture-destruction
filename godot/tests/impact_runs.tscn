@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/ImpactRuns.cs" id="1"]
+
+[node name="ImpactRuns" type="Node"]
+script = ExtResource("1")

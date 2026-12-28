@@ -1,0 +1,23 @@
+{
+    "name": "Rupture.Tests.Showcase",
+    "rootNamespace": "Rupture.Tests",
+    "references": [
+        "Rupture",
+        "Rupture.Showcase",
+        "Unity.InputSystem",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "overrideReferences": true,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "RUPTURE_SHOWCASE"
+    ],
+    "autoReferenced": false
+}

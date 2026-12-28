@@ -1,0 +1,6 @@
+<Project>
+  <Target Name="CheckUnity" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(UnityManaged)UnityEngine/UnityEngine.CoreModule.dll')" Text="No Unity found at '$(UnityEditorPath)'. Pass -p:UnityEditorPath=/Applications/Unity/Hub/Editor/&lt;version&gt;." />
+    <Error Condition="!Exists('$(UnityProjectPath)Library/ScriptAssemblies/Unity.Burst.dll')" Text="No compiled Unity project at '$(UnityProjectPath)'. Open a project with Rupture in Unity once, or pass -p:UnityProjectPath=&lt;project&gt;/." />
+  </Target>
+</Project>

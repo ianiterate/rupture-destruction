@@ -1,0 +1,178 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/samples/RealBox.cs" id="e0"]
+[ext_resource type="Material" path="res://demo/kit/brick.tres" id="e1"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureElement.cs" id="e2"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/brick.tres" id="e3"]
+[ext_resource type="Material" path="res://demo/kit/brick_inside.tres" id="e4"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/concrete.tres" id="e5"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/broken.tres" id="e6"]
+[ext_resource type="Material" path="res://demo/kit/timber.tres" id="e7"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/timber.tres" id="e8"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/glass.tres" id="e9"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/glass.tres" id="e10"]
+
+[sub_resource type="PrimitiveMesh" id="b0"]
+script = ExtResource("e0")
+Size = Vector3(3.65, 0.9, 0.25)
+From = Vector3(0, 0.45, 0)
+material = ExtResource("e1")
+
+[sub_resource type="PrimitiveMesh" id="b1"]
+script = ExtResource("e0")
+Size = Vector3(0.875, 1.55, 0.25)
+From = Vector3(-1.3875, 1.675, 0)
+material = ExtResource("e1")
+
+[sub_resource type="PrimitiveMesh" id="b2"]
+script = ExtResource("e0")
+Size = Vector3(0.875, 1.55, 0.25)
+From = Vector3(1.3875, 1.675, 0)
+material = ExtResource("e1")
+
+[sub_resource type="PrimitiveMesh" id="b3"]
+script = ExtResource("e0")
+Size = Vector3(3.65, 0.55, 0.25)
+From = Vector3(0, 2.725, 0)
+material = ExtResource("e1")
+
+[sub_resource type="PrimitiveMesh" id="b4"]
+script = ExtResource("e0")
+Size = Vector3(1.9, 0.08, 0.36)
+From = Vector3(0, 0.94, 0.06)
+material = ExtResource("e5")
+
+[sub_resource type="PrimitiveMesh" id="b5"]
+script = ExtResource("e0")
+Size = Vector3(1.9, 0.07, 0.1)
+From = Vector3(0, 2.415, 0)
+material = ExtResource("e7")
+
+[sub_resource type="PrimitiveMesh" id="b6"]
+script = ExtResource("e0")
+Size = Vector3(0.07, 1.4, 0.1)
+From = Vector3(-0.915, 1.68, 0)
+material = ExtResource("e7")
+
+[sub_resource type="PrimitiveMesh" id="b7"]
+script = ExtResource("e0")
+Size = Vector3(0.07, 1.4, 0.1)
+From = Vector3(0, 1.68, 0)
+material = ExtResource("e7")
+
+[sub_resource type="PrimitiveMesh" id="b8"]
+script = ExtResource("e0")
+Size = Vector3(0.07, 1.4, 0.1)
+From = Vector3(0.915, 1.68, 0)
+material = ExtResource("e7")
+
+[sub_resource type="PrimitiveMesh" id="b9"]
+script = ExtResource("e0")
+Size = Vector3(0.845, 1.4, 0.02)
+From = Vector3(-0.4575, 1.68, 0)
+material = ExtResource("e9")
+
+[sub_resource type="PrimitiveMesh" id="b10"]
+script = ExtResource("e0")
+Size = Vector3(0.845, 1.4, 0.02)
+From = Vector3(0.4575, 1.68, 0)
+material = ExtResource("e9")
+
+[node name="WindowBay" type="Node3D"]
+
+[node name="Below" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("b0")
+
+[node name="Element" type="Node" parent="Below"]
+script = ExtResource("e2")
+Matter = ExtResource("e3")
+Inside = ExtResource("e4")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3875, 1.675, 0)
+mesh = SubResource("b1")
+
+[node name="Element" type="Node" parent="Left"]
+script = ExtResource("e2")
+Matter = ExtResource("e3")
+Inside = ExtResource("e4")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3875, 1.675, 0)
+mesh = SubResource("b2")
+
+[node name="Element" type="Node" parent="Right"]
+script = ExtResource("e2")
+Matter = ExtResource("e3")
+Inside = ExtResource("e4")
+
+[node name="Above" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.725, 0)
+mesh = SubResource("b3")
+
+[node name="Element" type="Node" parent="Above"]
+script = ExtResource("e2")
+Matter = ExtResource("e3")
+Inside = ExtResource("e4")
+
+[node name="Sill" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, 0.06)
+mesh = SubResource("b4")
+
+[node name="Element" type="Node" parent="Sill"]
+script = ExtResource("e2")
+Inside = ExtResource("e6")
+Cut = 2
+
+[node name="FrameTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.415, 0)
+mesh = SubResource("b5")
+
+[node name="Element" type="Node" parent="FrameTop"]
+script = ExtResource("e2")
+Matter = ExtResource("e8")
+Cut = 2
+
+[node name="FrameLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.915, 1.68, 0)
+mesh = SubResource("b6")
+
+[node name="Element" type="Node" parent="FrameLeft"]
+script = ExtResource("e2")
+Matter = ExtResource("e8")
+Cut = 2
+
+[node name="FrameMiddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.68, 0)
+mesh = SubResource("b7")
+
+[node name="Element" type="Node" parent="FrameMiddle"]
+script = ExtResource("e2")
+Matter = ExtResource("e8")
+Cut = 2
+
+[node name="FrameRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.915, 1.68, 0)
+mesh = SubResource("b8")
+
+[node name="Element" type="Node" parent="FrameRight"]
+script = ExtResource("e2")
+Matter = ExtResource("e8")
+Cut = 2
+
+[node name="PaneLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4575, 1.68, 0)
+mesh = SubResource("b9")
+
+[node name="Element" type="Node" parent="PaneLeft"]
+script = ExtResource("e2")
+Matter = ExtResource("e10")
+
+[node name="PaneRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4575, 1.68, 0)
+mesh = SubResource("b10")
+
+[node name="Element" type="Node" parent="PaneRight"]
+script = ExtResource("e2")
+Matter = ExtResource("e10")

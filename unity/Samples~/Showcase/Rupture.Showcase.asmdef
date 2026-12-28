@@ -1,0 +1,45 @@
+{
+    "name": "Rupture.Showcase",
+    "rootNamespace": "Rupture.Showcase",
+    "references": [
+        "Rupture",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "SHOWCASE_URP",
+        "SHOWCASE_INPUT",
+        "SHOWCASE_VEHICLES",
+        "SHOWCASE_SCREEN"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "17.7.0",
+            "define": "SHOWCASE_URP"
+        },
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.11.0",
+            "define": "SHOWCASE_INPUT"
+        },
+        {
+            "name": "com.unity.modules.vehicles",
+            "expression": "",
+            "define": "SHOWCASE_VEHICLES"
+        },
+        {
+            "name": "com.unity.modules.uielements",
+            "expression": "",
+            "define": "SHOWCASE_SCREEN"
+        }
+    ],
+    "noEngineReferences": false
+}

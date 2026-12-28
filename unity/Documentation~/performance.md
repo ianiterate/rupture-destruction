@@ -1,0 +1,341 @@
+# Performance
+
+What breaking costs depends on the machine, the render pipeline and what you break. Rupture ships a
+benchmark that measures it where your game runs, so you can set your limits from numbers and not from a
+guess.
+
+## Ask what a change will cost
+
+**Window > Rupture > Impact** says what buildings would cost before you put them in, baked or not. Pick a building,
+say how many the level holds and how many come down at once, try smaller pieces or another pattern, and press
+**Forecast**. It answers with a verdict (smooth, fits, stutters, too heavy), what the collapse adds to an average and to
+the slowest frame, how many can fall at once, memory, file size and bake time, and what to do about it. Nothing in the
+scene changes. A baked building shows the same in a line of its Inspector.
+
+![The Impact window: ten towers, three falling at once, as they are and with smaller pieces](images/impact.jpg)
+
+- **Target frame rate** and **Frame time now** decide how much room there is. If you do not know what a frame of your
+  game takes, half of it is kept for the game.
+- **Machine, times slower:** the forecast was measured on an Apple M5 Pro. Set how much slower the machine is that you
+  make the game for. To find it, run the building benchmark there in a release build, and give its `.csv` to
+  `RuptureImpact.MachineFrom(csv, bakedStructure)`.
+- **Measure for real** brings that many down in an empty scene.
+- **From code** (Editor only): `RuptureImpact.Forecast(new ImpactPlan { building = tower, copies = 10, falling = 3,
+  pieceMass = 100f })`, then read `Summary`. The `rupture-impact` skill has an AI agent do this, and tell you, before it
+  makes such a change.
+
+How far to trust it: it is fitted to 60 runs of 15 buildings. Four other buildings, with 1, 3 and 8 falling at once, were
+then forecast and measured:
+
+| 10 in the level | falling | average frame: forecast | measured | slowest 1 in 100: forecast | measured |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 8 storeys, hexagons of 200 kg | 1 | 1.7 | 1.2 | 4.3 | 3.4 |
+| | 3 | 3.2 | 2.2 | 8.6 | 6.5 |
+| | 8 | 5.8 | 4.5 | 16.0 | 14.0 |
+| 16 storeys, tets of 400 kg | 1 | 2.2 | 4.1 | 6.0 | 8.5 |
+| | 3 | 4.3 | 5.5 | 11.9 | 13.6 |
+| | 8 | 7.7 | 7.4 | 22.0 | 22.5 |
+| 6 storeys, slabs of 120 kg | 1 | 2.0 | 1.7 | 8.1 | 7.5 |
+| | 3 | 3.8 | 3.0 | 16.1 | 17.4 |
+| | 8 | 6.9 | 5.9 | 29.8 | 30.6 |
+| 4 storeys of brick, 150 kg | 1 | 0.6 | 0.5 | 2.7 | 1.9 |
+| | 3 | 1.2 | 1.2 | 5.3 | 4.3 |
+| | 8 | 2.2 | 2.7 | 9.8 | 6.8 |
+
+(ms added to a frame, release build.) That is a fifth to a quarter off on average and half off at worst: good enough to
+choose a plan by, not a replacement for measuring it. More than ten falling at once was never measured.
+
+## Run the benchmark
+
+**Window > Rupture > Benchmark** opens an empty scene and presses Play. For each number of objects (1, 10,
+25, 50, 100 and 200 unless you change **Counts**) the [Rupture Benchmark](components/RuptureBenchmark.md)
+stands that many objects on a stage of its own, waits until they are cut, breaks them all in the same
+frame, and measures the frames of the five seconds that follow. The report is shown on screen, logged, and
+written as `rupture-benchmark.txt` with a `rupture-benchmark.csv` beside it, in the game's data folder
+(`Application.persistentDataPath`) unless **Report File** names another.
+
+- **Your own object.** Drag a prefab or a scene object with a Breakable Object into **Template**. Empty,
+  it breaks a concrete block of 1 x 2 x 1 m into 30 pieces.
+- **In a build.** Numbers from the Editor are higher than a player's and are only good for comparing two
+  settings. For numbers to rely on, put a Rupture Benchmark on an object in an empty scene, make that scene
+  the first of a build, and run the build on your slowest target machine. Tick **Quit When Done** to run
+  it from a script.
+- **The graphics card's time:** if its column shows a dash in a release build, tick **Frame Timing Stats**
+  in the Player settings. Physics time and memory are read in development builds and the Editor only; a
+  release build shows a dash there.
+- **From code:** `RuptureBenchmark.Run()` in a scene that is playing, then read `Results` when `Finished`
+  is raised.
+
+While it measures, the frame rate is uncapped and the scene's other cameras are switched off; both are
+put back when it ends.
+
+### Whole buildings, and what their rubble costs
+
+**Window > Rupture > Benchmark Buildings** bakes a Sample Tower, stands copies of it (one, then four, unless
+you change **Building Counts**) and brings them down whole. It does that once for each entry of **Rubble**,
+a chunk size and a chunk amount as on the [Baked Building](components/BakedBuilding.md), so you can read what
+finer, bigger or more rubble costs beside the collapse itself. To measure your own, drag a baked building into
+**Building** of a Rupture Benchmark, or call `RuptureBenchmark.Run(building)`. The report is
+`rupture-benchmark-buildings.txt`.
+
+Every run gets new physics with nothing in it but the stage, so the buildings of every chunk setting fall in exactly
+the same way (their checksums are the same): what differs between two of them is the rubble alone.
+
+## The same work every time, and a comparison
+
+A benchmark is only worth comparing if two runs do the same work. While it runs, the game's time moves
+exactly one physics step each frame and a fixed number of frames is measured, whatever the machine's
+speed, and every object is cut from the same seed. Two runs of the same build then break the same pieces,
+which fall the same way; only the time it took differs. Each line of the report ends in a **checksum** of
+where every piece was at the end, as the proof.
+
+When a report from an earlier run is found, the new report ends with a comparison: each number of objects
+with its break, mean, median and graphics card time now and then, and the change.
+
+```
+ objects       break      was   change        mean      was   change  ...  same work
+     100       22.97    22.01      +4%        4.66     4.68       0%  ...  yes
+     200       44.90    44.16      +2%        9.50     9.46      +0%  ...  yes
+Result: no slower than the earlier run.
+```
+
+- The earlier run is the `.csv` the new report is about to replace, or the file named in **Compare With**.
+  Keep a copy of a run's `.csv` as your baseline and name it there.
+- A time counts as slower when it is more than **Tolerance** (a tenth unless you change it) and half a
+  millisecond above the earlier one. `IsSlower` says so in code, for a build script that must fail when
+  breaking got slower. Two runs of the same build on this page's machine stayed within 5 in 100 of each
+  other, the graphics card's time within 17.
+- **same work** says whether the checksums match. They do between runs of the same build on the same
+  machine. They do not after a change to Rupture that moves a piece, with other
+  settings, or on another machine or engine version: the times then tell you about different work. A
+  second run started in the same Play session ends as the first did. For times to compare, still start Play
+  again, so that both begin with the same things in memory.
+
+## Reading the report
+
+| Column | What it is |
+| --- | --- |
+| objects, pieces | How many objects were broken at once, and the loose pieces that made. |
+| ready s | How long cutting the objects took after they were made, in the background. A level with that many Cut Ahead objects needs this long before every one of them breaks with no pause. Saved cuts make it nothing. |
+| standing | A frame with all of them whole, ms. |
+| break | The calls that broke them, ms, all in one frame. This is the stutter at the moment of the break. |
+| mean, fps, median | The frames after the break. |
+| 1% worst, worst | The frame time 99 in 100 frames stayed under, and the slowest frame, which is usually the frame of the break. |
+| GPU, GPU worst | The graphics card's time for a frame, ms. At very high frame rates it can read above the frame time, since the card then works on several frames at once. |
+| physics | The physics engine's time in a frame, ms. |
+| draws, triangles | Draw calls and triangles in a frame. (Chunks drawn in one call are not in the triangle count.) |
+| moving | Pieces not yet at rest when measuring ended. |
+| size, amount, debris | For buildings: the chunk settings of the run, and the most chunks in the scene at once. |
+| MB whole, MB broken | Memory in use over the empty stage with the objects standing ready, and with every piece loose. |
+| per 1000 | The frame time each thousand loose pieces added over the empty stage, ms. |
+| checksum | Where every piece was when measuring ended, as one number: the same for two runs that did the same work. |
+
+## One machine's numbers
+
+Measured with Rupture 0.1.0 in a release build of an empty Universal Render Pipeline project, Unity
+6000.7, Metal, 1920 x 1080, on an Apple M5 Pro: a fast machine. The block of 30 pieces, shadows on.
+
+| objects | pieces | ready s | break ms | mean ms | fps | 1% worst ms | worst ms | GPU ms | draws |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 30 | 0.06 | 3.2 | 0.60 | 1666 | 0.6 | 4.1 | 1.3 | 126 |
+| 10 | 300 | 0.13 | 2.2 | 0.67 | 1490 | 0.9 | 3.8 | 0.7 | 1,165 |
+| 25 | 750 | 0.38 | 5.5 | 1.20 | 830 | 1.7 | 8.7 | 0.9 | 2,898 |
+| 50 | 1,500 | 0.77 | 11.3 | 2.25 | 444 | 2.9 | 16.7 | 1.3 | 5,786 |
+| 100 | 3,000 | 1.51 | 23.0 | 4.66 | 214 | 5.8 | 33.9 | 2.9 | 11,563 |
+| 200 | 6,000 | 2.92 | 44.9 | 9.50 | 105 | 12.0 | 68.3 | 6.3 | 23,118 |
+
+(The run with one object comes first and also pays for what runs only once, which is why its break reads
+higher than the break of ten.)
+
+What these say, on this machine:
+
+- **Loose pieces** cost about 1.2 to 1.5 ms a frame for each thousand, with one physics step in every
+  frame, shared between the main thread, the render thread and the graphics card.
+- **The break itself** costs about 0.2 ms for a 30-piece object, 7 microseconds a piece, all in one frame.
+  200 objects at once make a frame of 68 ms: one visible stutter.
+- **Cutting ahead** takes about 15 ms an object, on worker threads, as the scene starts.
+- **Draw calls:** a piece is drawn with up to two materials (its surface and its inside) in every pass,
+  so 6,000 pieces made 23,000 draw calls.
+- **Shadows** were about a third of the graphics card's time at 6,000 pieces.
+- **Memory** (read in a development build): about 0.7 MB for each 30-piece block standing ready and 1 MB
+  once it is broken, most of it the pieces' meshes.
+
+### A tower coming down
+
+The Sample Tower, 12 storeys and 4,795 pieces, brought down whole; the same machine, a release build, the
+middle one of three runs, each run a fresh start of the game. The checksum was the same for every setting:
+chunk settings change the picture and not the collapse.
+
+| chunk size | chunk amount | 1 tower: mean ms | GPU ms | worst ms | 4 towers: mean ms | GPU ms | worst ms |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| any | 0 (none) | 2.52 | 1.10 | 8.5 | 6.40 | 2.19 | 25.6 |
+| 0.5 | 1 | 2.97 | 1.24 | 8.9 | 6.88 | 2.43 | 26.1 |
+| 1 | 1 | 2.96 | 1.26 | 9.2 | 6.89 | 2.54 | 26.2 |
+| 2.5 | 1 | 2.88 | 1.21 | 8.4 | 6.97 | 2.61 | 25.6 |
+| 4 | 1 | 2.79 | 1.18 | 8.8 | 6.93 | 2.45 | 25.8 |
+| 1 | 2 | 3.02 | 1.26 | 8.5 | 6.91 | 2.46 | 26.7 |
+| 1 | 4 | 2.98 | 1.25 | 9.0 | 7.01 | 2.55 | 28.3 |
+
+- **All the rubble together** costs about 0.4 ms a frame. Its size makes no difference worth planning for.
+- **More chunks cost nothing extra here because there is no room for them**: the scene's
+  [debris](components/RuptureDebris.md) holds 8,000 (**Capacity**), one tower at the usual amount already
+  fills that, and past it the oldest chunks go to make room. To see more rubble stay, raise Capacity as well:
+
+| one tower | chunks at once | mean ms | GPU ms |
+| --- | ---: | ---: | ---: |
+| amount 1, capacity 8,000 | 7,998 | 2.97 | 1.23 |
+| amount 1, capacity 40,000 | 28,769 | 3.85 | 1.73 |
+| size 2.5, amount 4, capacity 40,000 | 31,126 | 3.92 | 1.78 |
+| amount 4, capacity 40,000 | 39,998 | 4.32 | 1.96 |
+
+That is about 0.04 ms a frame for each thousand chunks.
+
+**Rubble that leaves.** With **Piece Life** on a [Baked Building](components/BakedBuilding.md) its small pieces and its chunks
+go after a while. Use it for the look, or to keep a road clear, and not for speed: what lies still costs so little that a
+game does not get faster without it. All 8,000 chunks of a full scene come to about 0.3 ms a frame, and that is what you get back.
+
+**Who does the work.** The graphics card puts the loose pieces in their places (**Merge On Gpu** on the
+[Baked Building](components/BakedBuilding.md)). Against the version before it, in turns on the same machine (measured
+before storeys gave way bit by bit and before copies shared their shapes, so read the difference and not the numbers):
+
+| | mean ms | median ms | 1% worst ms | worst ms | GPU ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 tower, processor | 3.66 | 3.71 | 8.1 | 10.3 | 1.59 |
+| 1 tower, graphics card | 2.58 | 2.02 | 6.2 | 11.1 | 1.18 |
+| 4 towers, processor | 9.20 | 6.49 | 22.5 | 28.7 | 3.00 |
+| 4 towers, graphics card | 7.42 | 3.62 | 22.1 | 38.9 | 2.28 |
+
+The slowest single frame was longer then; since copies share their shapes it is 26 ms with four towers. What decides
+the collapse (which pieces hold, the physics, where a chunk meets the ground) stays on the processor. So does
+moving the chunks, which takes 0.03 ms a frame.
+
+A weaker machine multiplies all of it. Run the benchmark there before you settle on how much may break.
+
+### Strain
+
+The same Sample Tower and the same ball in a release build, 8 seconds, the middle of three runs, ms a frame:
+
+| | Average | Slowest frame |
+| --- | --- | --- |
+| One tower, Strain off | 2.85 | 7.8 |
+| One tower, Strain on (Safety 1.3) | 2.86 | 10.5 |
+| Four towers, Strain off | 6.61 | 24.9 |
+| Four towers, Strain on | 6.56 | 19.0 |
+
+The loads are worked out beside the main thread, only while something changes. The two collapses are not the same one,
+so part of the difference is what falls and when.
+
+### Bending and Rupture World
+
+The same tower with Strain on (Safety 1.5), with and without Bending, the average of three runs each, ms a frame:
+
+| | Strain only | Strain and Bending |
+| --- | --- | --- |
+| One tower | 2.89 | 2.93 |
+| Four towers | 6.84 | 6.94 |
+
+A [Rupture World](components/RuptureWorld.md) adds nothing to a frame that could be measured (1.86 ms with it, 1.85 ms
+without, in a small game that brings an office building down). A new physics world takes about 0.4 ms at each restart.
+
+### Marks, cracks and dents
+
+A look only: with **Show Cracks** and **Show Dents** on or off the collapse was the same to the last piece. A tower brought
+down whole in a release build, 1280 x 720, the middle of four runs of each in turns, ms a frame over the 500 frames after the
+blow, off and on:
+
+| | mean | 1% worst | worst |
+| --- | --- | --- | --- |
+| Tower of concrete, cracks | 2.42, 2.50 | 7.3, 7.2 | 9.2, 13.6 |
+| The same with Strain on | 3.61, 3.88 | 8.6, 8.4 | 17.7, 22.9 |
+| Steel frame with Strain on, cracks and bending steel | 3.83, 4.57 | 8.8, 10.6 | 20.6, 27.5 |
+| Tower with 500 bullet marks on it | 2.62, 2.83 | 7.9, 7.8 | 14.0, 9.8 |
+| Tower with panes of 20 pieces | 2.63, 2.77 | 7.8, 8.4 | 13.7, 13.6 |
+
+(Other programs ran on the machine: read the difference. The slowest single frame differs that much between two runs of the
+same.) A building that stands and that nothing touches costs the same with them, 0.11 ms. Leaving a mark takes about 0.055 ms.
+At most two shapes' cracks are looked for at a time, beside the main thread, and at most one beam a frame gets a mesh of its
+own to bend: in a fast collapse some show their cracks or their bend a few frames late, and no frame waits for it.
+
+### From large to small
+
+The Sample Tower with its ground floor taken away, so that all of it lands, in a release build, 1280 x 720, with **Large To Small** off and
+on. The middle of five runs of each in turns, over the 700 frames after the blow, ms a frame:
+
+| | mean | 1% worst | worst | moving at most |
+| --- | --- | --- | --- | --- |
+| One tower, the whole floor | 2.6, 4.1 | 6.1, 8.1 | 17, 18 | 788, 1,062 |
+| One tower, six tenths of the floor, along one side | 2.1, 3.0 | 6.7, 8.9 | 18, 19 | 794, 1,101 |
+| Four towers, the whole floor | 5.8, 9.0 | 13, 22 | 26, 34 | 787, 1,200 |
+| Four towers, six tenths of the floor | 6.7, 10.5 | 17, 26 | 37, 54 | 772, 1,200 |
+
+(Other programs ran on the machine, more of them while the four towers fell: read the difference.) More of the rubble is real loose parts, up
+to the limit on how many may move (1,200 here), and that is what costs: a lower limit costs less. With it off, a collapse is the same to the
+last piece as before there was such a setting.
+
+### The limit on moving parts
+
+At most so many parts of baked buildings move at once: **Max Bodies** on the
+[Rupture Manager](components/RuptureManager.md), and **Max Bodies Web And Phones** on WebGL, iOS and Android. Past it the
+smallest go on as visual debris, which costs no physics. Four Sample Towers of twelve storeys falling together on an Apple
+M5 Pro, one physics step while the limit was full, ms (measured in the Editor):
+
+| Limit | One thread | 14 worker threads |
+| ---: | ---: | ---: |
+| 75 | 0.20 | 0.27 |
+| 150 | 0.32 | 0.37 |
+| 300 | 0.63 | 0.56 |
+| 600 | 1.31 | 0.91 |
+| 1,200 | 2.98 | 1.58 |
+
+All four came down with every limit. A web build has one thread, and WebAssembly is slower than native code on top of that,
+so there the limit is 300 unless you change it. The Impact window has a row for it, **On one thread**.
+
+Do not know the machine? Tick **Adapt Bodies**: the limit then goes down in steps while the physics takes more than
+**Physics Share** of a frame, or while parts are loose and the whole frame is longer than **Frame Rate To Keep** allows. A loose
+part costs drawing as well as physics, and on the web drawing is often the larger half. The limit goes no lower than
+**Fewest Bodies**. It takes about a second of long frames before it moves, so one hitch does nothing, and it waits at least three
+seconds with frames that fit before it goes up, longer each time that was too soon. When it is at its lowest and
+frames are still too long, settled rubble is merged into the ground after 0.3 seconds in place of **Merge Settled After**,
+because each settled piece is drawn by itself until then. In play the Inspector shows both costs: the physics and the drawing in a
+frame, and how many draws the loose parts take. What moves already is left alone. In a
+level with a [Rupture World](components/RuptureWorld.md) it does nothing, because its rounds have to be the same.
+
+### A camera that does not look back
+
+In a runner, a flight or a side-scroller what the player has passed need not be simulated. Tick **Freeze Behind** on the
+[Rupture Manager](components/RuptureManager.md) and give it the camera. Loose pieces that have been out of its view for
+**Behind Time** (0.7 s), and are **Behind Distance** (6 m) outside it, stop where they are. If the camera does come near again
+they go on as they went. With **Remove Behind** they are taken away instead, settled ones too. `Restore` brings everything back
+either way.
+
+- Left alone are pieces that something rests on which stays (a vehicle, a crate), and pieces whose fall may bring them to a
+  building in view.
+- A wall between the camera and a piece does not count: out of view is outside what the camera covers.
+- Parts of buildings do not stay bodies for ever. What lay still is merged into the rubble field like other settled rubble.
+  What hung in mid-fall for 5 s is put down on the ground below it and merged too, and does not fall on after that.
+- Three kinds do stay bodies, up to **Max Settled**: parts above something that can still go (often their own building's ground
+  floor, which is still standing), parts heavier than **Merge Below Mass**, and everything while **Merge Settled After** is 0.
+  Stopped pieces of breakable objects stay objects as well.
+- With a low **Max Bodies** it frees no time: the places of what is stopped are taken by pieces in view, which would have been
+  visual debris otherwise. You see more of the collapse for the same cost.
+- Rubble that was already merged into the [Rubble Field](components/RubbleField.md) stays. It has no bodies.
+- In a level with a [Rupture World](components/RuptureWorld.md), move the camera in `FixedUpdate` and the same way every
+  round. What is stopped depends on where it looks.
+
+Four collapsing Sample Towers with about 950 moving pieces, left behind all at once, on an Apple M5 Pro in the Editor: the
+step in which they all go takes about 4 ms, once. Watching takes 0.3 ms a step, and nothing moves after it.
+
+## Staying inside a frame
+
+| To lower | Do this |
+| --- | --- |
+| The stutter when many objects break in one frame | Set **Break Budget** on the [Rupture Manager](components/RuptureManager.md), in ms: objects struck after a frame has spent it break in the next frame. |
+| The cost of loose pieces | Fewer **Pieces**. A **Piece Life** with a **Piece End**, so rubble leaves or stops being simulated. **Max Loose Pieces** on the Rupture Manager. **Hold Together**, so a blow frees only what it reaches. |
+| The graphics card's time | Turn **Cast Shadows** off on small breakable things: their pieces take the setting over. Fewer pieces in view: see the row above. |
+| The wait as a level starts, and the memory of objects that stand ready | Press **Save Cut** on objects with many pieces, or untick **Cut Ahead** where a pause at the first blow is fine. Objects are cut a few at a time, in the order they were switched on: `CutNext()` puts what the player comes to next in front. |
+| A building's collapse | A lower **Max Bodies** on the Rupture Manager, or **Adapt Bodies**. See *A collapse hitches* in [Troubleshooting](Troubleshooting.md). |
+
+`Rupture.RupturePerf` says where a slow frame's destruction time went, step by step; the report lists
+those steps under its table.
+
+[Back to the manual](index.md)

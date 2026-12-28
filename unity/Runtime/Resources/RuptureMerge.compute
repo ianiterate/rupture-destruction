@@ -1,0 +1,64 @@
+// Puts the loose pieces of a building where they now are in the one mesh they are drawn as (MergedCard.cs).
+// The pieces' shapes are on the graphics card once; each frame only where the moved ones stand is sent.
+#pragma kernel PlaceVertices
+#pragma kernel PlaceColours
+#pragma kernel PlaceIndices
+
+struct Corner { float3 position; float3 normal; float4 tangent; float2 uv; };                     // 48 bytes, as MergedVertex
+struct Placed { float4 a, b, c, at; int4 corners; int4 numbers; };                                // as MergedCard.Placed
+
+StructuredBuffer<Corner> _Pool;
+StructuredBuffer<uint> _PoolColours;      // four bytes for each corner of the pool, where a building has any
+StructuredBuffer<int> _PoolIndices;
+StructuredBuffer<Placed> _Placed;
+StructuredBuffer<int2> _Work;             // for each group of threads: which piece, and from which of its corners on
+RWByteAddressBuffer _Vertices;
+RWByteAddressBuffer _Colours;
+RWByteAddressBuffer _Indices;
+int _FirstWork;
+
+float3 Unit(float3 v) { float l = length(v); return l > 0.0 ? v / l : v; }
+
+// Corners, normals and tangents turned as the graphics card would have turned them in a draw of its own.
+[numthreads(64, 1, 1)]
+void PlaceVertices(uint3 group : SV_GroupID, uint thread : SV_GroupIndex)
+{
+    int2 work = _Work[group.x + _FirstWork];
+    Placed p = _Placed[work.x];
+    int k = work.y + (int)thread;
+    if (k >= p.corners.y) return;
+    Corner v = _Pool[p.corners.x + k];
+    float side = (float)p.corners.w;      // -1: mirrored
+    float3 at = p.a.xyz * v.position.x + p.b.xyz * v.position.y + p.c.xyz * v.position.z + p.at.xyz;
+    float3 n = Unit((cross(p.b.xyz, p.c.xyz) * v.normal.x + cross(p.c.xyz, p.a.xyz) * v.normal.y + cross(p.a.xyz, p.b.xyz) * v.normal.z) * side);
+    float3 t = Unit(p.a.xyz * v.tangent.x + p.b.xyz * v.tangent.y + p.c.xyz * v.tangent.z);
+    uint to = (uint)(p.corners.z + k) * 48u;
+    _Vertices.Store4(to, asuint(float4(at, n.x)));
+    _Vertices.Store4(to + 16u, asuint(float4(n.yz, t.xy)));
+    _Vertices.Store4(to + 32u, asuint(float4(t.z, v.tangent.w * side, v.uv)));
+}
+
+// The colours of the same corners. A piece keeps its own wherever it goes, so this is only for when other pieces are drawn.
+[numthreads(64, 1, 1)]
+void PlaceColours(uint3 group : SV_GroupID, uint thread : SV_GroupIndex)
+{
+    int2 work = _Work[group.x + _FirstWork];
+    Placed p = _Placed[work.x];
+    int k = work.y + (int)thread;
+    if (k >= p.corners.y) return;
+    _Colours.Store((uint)(p.corners.z + k) * 4u, _PoolColours[p.corners.x + k]);
+}
+
+// Corner numbers counted from the piece's place in the mesh. A mirrored piece is wound the other way round.
+[numthreads(32, 1, 1)]
+void PlaceIndices(uint3 group : SV_GroupID, uint thread : SV_GroupIndex)
+{
+    int2 work = _Work[group.x + _FirstWork];
+    Placed p = _Placed[work.x];
+    int k = work.y + (int)thread * 3;
+    if (k >= p.numbers.y) return;
+    int from = p.numbers.x + k, first = p.corners.z;
+    int3 i = int3(_PoolIndices[from], _PoolIndices[from + 1], _PoolIndices[from + 2]) + first;
+    if (p.corners.w < 0) i = i.xzy;
+    _Indices.Store3((uint)(p.numbers.z + k) * 4u, (uint3)i);
+}

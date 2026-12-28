@@ -1,0 +1,9 @@
+# The parts of the rifle; the showcase gives them its own looks.
+newmtl Steel
+Kd 0.5 0.5 0.5
+newmtl Grip
+Kd 0.5 0.5 0.5
+newmtl Paint
+Kd 0.5 0.5 0.5
+newmtl Glass
+Kd 0.5 0.5 0.5

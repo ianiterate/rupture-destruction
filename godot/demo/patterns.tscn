@@ -1,0 +1,457 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/samples/RealBox.cs" id="e0"]
+[ext_resource type="Material" path="res://demo/kit/gravel.tres" id="e1"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureDustCloud.cs" id="e2"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureObject.cs" id="e3"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/concrete.tres" id="e4"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/stone_inside.tres" id="e5"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/stone.tres" id="e6"]
+[ext_resource type="Script" path="res://demo/scripts/BreakDemo.cs" id="e7"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_look"]
+sky_top_color = Color(0.30, 0.46, 0.68, 1)
+sky_horizon_color = Color(0.74, 0.79, 0.83, 1)
+ground_bottom_color = Color(0.42, 0.40, 0.37, 1)
+ground_horizon_color = Color(0.74, 0.79, 0.83, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_look")
+
+[sub_resource type="Environment" id="air"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 3
+tonemap_white = 4.0
+ambient_light_source = 3
+ambient_light_energy = 0.8
+ssao_enabled = true
+ssao_radius = 1.2
+fog_enabled = true
+fog_light_color = Color(0.72, 0.77, 0.81, 1)
+fog_density = 0.0012
+fog_sky_affect = 0.0
+
+[sub_resource type="BoxShape3D" id="ground_shape"]
+size = Vector3(400, 1, 400)
+
+[sub_resource type="PrimitiveMesh" id="b0"]
+script = ExtResource("e0")
+Size = Vector3(400, 1, 400)
+From = Vector3(0, -0.5, 0)
+material = ExtResource("e1")
+
+[sub_resource type="PrimitiveMesh" id="b1"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b2"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b3"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b4"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b5"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b6"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b7"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b8"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b9"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b10"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b11"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[sub_resource type="PrimitiveMesh" id="b12"]
+script = ExtResource("e0")
+Size = Vector3(2, 2.2, 0.5)
+From = Vector3(0, 1.1, 0)
+material = ExtResource("e6")
+
+[node name="Patterns" type="Node3D"]
+script = ExtResource("e7")
+Title = "Patterns: the ways a mesh can be cut"
+LookAtPoint = Vector3(0, 1.2, -2.2)
+Distance = 15
+Yaw = 14
+Pitch = 26
+About = "Twelve slabs of the same size, each cut in another pattern."
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("air")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.7986, 0.3856, -0.4621, 0, 0.7678, 0.6407, 0.6018, -0.5117, 0.6132, 0, 20, 0)
+light_color = Color(1, 0.955, 0.88, 1)
+light_energy = 1.7
+shadow_enabled = true
+shadow_blur = 0.8
+directional_shadow_max_distance = 90.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("ground_shape")
+
+[node name="Look" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("b0")
+
+[node name="Dust" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 0, 0, 0)
+script = ExtResource("e2")
+
+[node name="Voronoi" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 0)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 3
+hold_together = false
+own_style = true
+pattern = 0
+
+[node name="Block" type="MeshInstance3D" parent="Voronoi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b1")
+
+[node name="Label6" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.5, 0.25, 0.7)
+text = "Voronoi\nirregular cells"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Splinters" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 0)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 4
+hold_together = false
+own_style = true
+pattern = 1
+axis = 0
+
+[node name="Block" type="MeshInstance3D" parent="Splinters"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b2")
+
+[node name="Label9" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -4.5, 0.25, 0.7)
+text = "Splinters\nstretched along an axis"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Slabs" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 0)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 5
+hold_together = false
+own_style = true
+pattern = 2
+
+[node name="Block" type="MeshInstance3D" parent="Slabs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b3")
+
+[node name="Label12" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -1.5, 0.25, 0.7)
+text = "Slabs\nflattened across an axis"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Radial" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 6
+hold_together = false
+own_style = true
+pattern = 3
+axis_mode = 1
+
+[node name="Block" type="MeshInstance3D" parent="Radial"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b4")
+
+[node name="Label15" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 1.5, 0.25, 0.7)
+text = "Radial\nrings and rays"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Bricks" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 0)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 7
+hold_together = false
+own_style = true
+pattern = 6
+
+[node name="Block" type="MeshInstance3D" parent="Bricks"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b5")
+
+[node name="Label18" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 4.5, 0.25, 0.7)
+text = "Bricks\nalong mortar joints"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Hexagon" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 0)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 8
+hold_together = false
+own_style = true
+pattern = 9
+axis_mode = 1
+
+[node name="Block" type="MeshInstance3D" parent="Hexagon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b6")
+
+[node name="Label21" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.5, 0.25, 0.7)
+text = "Hexagon\na honeycomb"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Voxels" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -5)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 9
+hold_together = false
+own_style = true
+pattern = 10
+
+[node name="Block" type="MeshInstance3D" parent="Voxels"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b7")
+
+[node name="Label24" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -7.5, 0.25, -4.3)
+text = "Voxels\neven cubes"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Tets" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -5)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 10
+hold_together = false
+own_style = true
+pattern = 5
+
+[node name="Block" type="MeshInstance3D" parent="Tets"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b8")
+
+[node name="Label27" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -4.5, 0.25, -4.3)
+text = "Tets\nsmall chips"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Thickness" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -5)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 11
+hold_together = false
+own_style = true
+pattern = 7
+
+[node name="Block" type="MeshInstance3D" parent="Thickness"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b9")
+
+[node name="Label30" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, -1.5, 0.25, -4.3)
+text = "Thickness\nsmall where it is thin"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Slice" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -5)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 12
+hold_together = false
+own_style = true
+pattern = 4
+
+[node name="Block" type="MeshInstance3D" parent="Slice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b10")
+
+[node name="Label33" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 1.5, 0.25, -4.3)
+text = "Slice\nparallel cuts"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Slices" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -5)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 13
+hold_together = false
+own_style = true
+pattern = 12
+
+[node name="Block" type="MeshInstance3D" parent="Slices"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b11")
+
+[node name="Label36" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 4.5, 0.25, -4.3)
+text = "Slices\nplanes you place"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Custom" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -5)
+script = ExtResource("e3")
+Matter = ExtResource("e4")
+Inside = ExtResource("e5")
+pieces = 40
+seed = 14
+hold_together = false
+own_style = true
+pattern = 8
+
+[node name="Block" type="MeshInstance3D" parent="Custom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("b12")
+
+[node name="Label39" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -0, -0, 0, 1, 7.5, 0.25, -4.3)
+text = "Custom\na piece round each point you place"
+font_size = 48
+outline_size = 14
+billboard = 1
+pixel_size = 0.005
+
+[node name="Plane1" type="Marker3D" parent="Slices"]
+transform = Transform3D(0.9397, -0.3420, 0, 0.3420, 0.9397, 0, 0, 0, 1, 0, 1.54, 0)
+
+[node name="Plane2" type="Marker3D" parent="Slices"]
+transform = Transform3D(0.8660, 0.5000, 0, -0.5000, 0.8660, 0, 0, 0, 1, 0, 0.77, 0)
+
+[node name="Plane3" type="Marker3D" parent="Slices"]
+transform = Transform3D(0.1736, -0.9848, 0, 0.9848, 0.1736, 0, 0, 0, 1, 0.2, 1.1, 0)
+
+[node name="Point1" type="Marker3D" parent="Custom"]
+transform = Transform3D(1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0, 1, -0.6, 1.76, 0)
+
+[node name="Point2" type="Marker3D" parent="Custom"]
+transform = Transform3D(1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0, 1, 0.6, 1.87, 0)
+
+[node name="Point3" type="Marker3D" parent="Custom"]
+transform = Transform3D(1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0, 1, 0, 1.1, 0)
+
+[node name="Point4" type="Marker3D" parent="Custom"]
+transform = Transform3D(1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0, 1, -0.7, 0.44, 0)
+
+[node name="Point5" type="Marker3D" parent="Custom"]
+transform = Transform3D(1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0, 1, 0.6, 0.55, 0)
+
+[node name="Point6" type="Marker3D" parent="Custom"]
+transform = Transform3D(1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0, 1, 0, 0.18, 0)
+
+[node name="Point7" type="Marker3D" parent="Custom"]
+transform = Transform3D(1.0000, -0.0000, 0, 0.0000, 1.0000, 0, 0, 0, 1, 0, 2.02, 0)

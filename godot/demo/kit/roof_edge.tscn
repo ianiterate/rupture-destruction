@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/samples/RealBox.cs" id="e0"]
+[ext_resource type="Material" path="res://demo/kit/brick.tres" id="e1"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureElement.cs" id="e2"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/brick.tres" id="e3"]
+[ext_resource type="Material" path="res://demo/kit/brick_inside.tres" id="e4"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/concrete.tres" id="e5"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/broken.tres" id="e6"]
+
+[sub_resource type="PrimitiveMesh" id="b0"]
+script = ExtResource("e0")
+Size = Vector3(4, 0.6, 0.25)
+From = Vector3(0, 0.3, 0)
+material = ExtResource("e1")
+
+[sub_resource type="PrimitiveMesh" id="b1"]
+script = ExtResource("e0")
+Size = Vector3(4, 0.08, 0.36)
+From = Vector3(0, 0.64, 0)
+material = ExtResource("e5")
+
+[node name="RoofEdge" type="Node3D"]
+
+[node name="Parapet" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("b0")
+
+[node name="Element" type="Node" parent="Parapet"]
+script = ExtResource("e2")
+Matter = ExtResource("e3")
+Inside = ExtResource("e4")
+
+[node name="Coping" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
+mesh = SubResource("b1")
+
+[node name="Element" type="Node" parent="Coping"]
+script = ExtResource("e2")
+Inside = ExtResource("e6")

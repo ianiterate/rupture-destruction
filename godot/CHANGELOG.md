@@ -1,0 +1,105 @@
+# Changelog
+
+All notable changes to the Godot version. What changes in the shared code is in the Unity version's changelog
+(`../unity/CHANGELOG.md`) and holds here too.
+
+## [0.1.0] - Unreleased
+
+### Added
+- Buildings whose materials show vertex colours (Vertex Color > Use as Albedo) are drawn merged like any other; they were drawn piece by piece. Twelve coloured blocks coming down: 2 draws in place of 70, and
+  the same picture. A baked file holds such colours in four bytes in place of sixteen; files baked before are read as they are.
+- Rupture Check says how many parts of a building with Merge Draws on cannot be merged because their material is a shader of your own. Below the setting the inspector says it too, with what is see-through.
+- The licence, the same as for the Unity version (see `LICENSE.md`).
+- The testing hall can be exported as a program: a preset for the Mac, an icon and a solution file. A game build leaves Rupture's own tests out.
+- The testing hall draws no more than about 2.8 million pixels a frame (1.8 at Medium, which it begins with) and makes the rest from them and the frames before, so on a large screen it runs
+  three times as fast: 27 to 88 frames a second at 5120 x 2160 on an M5 Pro. `--picture Medium` on its command line says how fine it is drawn.
+- `RuptureObject.CutNext()` has an object cut before all others that still wait for it, for what the player comes to next.
+- The testing hall (`showcase/`, and what Play opens now): fourteen chapters with everything Rupture does, and every option of every node to
+  turn while it plays. The last is a shooting range to walk through in the first person, with a rifle, a cannon and grenades. See `docs/demos.md`. The small scenes are in `demo/demos.tscn` as before.
+- `RuptureBuilding`: bake a building from the meshes under it, in the editor or in play, and break it with blows, blasts and cuts.
+  What is cut off falls as one part and breaks where it lands.
+- `RuptureElement`, `RuptureMatter` and `RuptureStructure`: what a part is made of and how it is cut, and the baked file.
+- `RuptureStriker`: a rigid body with it breaks what it runs into. Bodies without it lie on the building and on its rubble.
+- `RuptureCharge`, `RuptureFlame`, `RuptureWindBox` and `RuptureTwister`. The editor draws what each of them reaches.
+- `RuptureZone`: a field, a zone that acts on everything in it, or a wave that goes through it. It pushes, pulls, spins, lifts or holds what is loose, and
+  damages, weakens, loads, heats or shakes what stands: a shockwave, an earthquake, a gust, a weak zone. Five ready-made ones are in the Rupture
+  menu. The inspector says in plain words what one does as it is set, a slider shows it before the game runs, and Rupture Check says when a building's Strain is off that needs it.
+  Two demos show it: `shockwave` and `earthquake`.
+- What a wave of a `RuptureZone` breaks goes along with it: a blast in the street drives windows and walls into the building, one inside drives them out.
+  The ready-made Shockwave weakens quicker with distance and pushes harder.
+- `large_to_small` on a `RuptureBuilding`, off by default: what lands comes off as whole floors and room-wide lengths of outside wall, those break
+  into single walls and slabs, and those into small pieces, further the harder it came down. The baked file keeps the storeys and rooms; one from
+  before is read as it was, and Rupture Check asks for a new bake when the setting is on. A tower cut on one side
+  goes over that side, as it does without it.
+- `RuptureObject.Of(hit.rid)` and `RuptureBuilding.Of(hit.rid)` say which object or building a ray met. (What stands of them has no node for
+  `hit.collider`; the manual's example went by it and never found one.)
+- `RuptureDustCloud`: dust and chips. `RuptureLimits`: how much may move and lie at once.
+- `adapt_bodies` on `RuptureLimits` follows the whole frame too, not only the physics, and merges settled rubble sooner when its lowest limit is not
+  enough. The inspector shows in play what the physics and the drawing take.
+- With Godot's Physics Interpolation on (Project Settings, Physics, Common), falling pieces are drawn between the physics steps too, as your own bodies are: smooth on a screen with more frames than there are steps.
+- `RuptureCharge.Explode()` goes off where the charge is at that moment. One that was moved and set off in the same step went off where it had been.
+- An object held up by a `RuptureFoundationBox` keeps hanging there when a blade or a carver goes through it: only what was cut off falls.
+- `RuptureBricks` shows only the settings that count: with a height map the bricks are those in the picture. A large height map is read many times faster.
+- The inspector says what `RuptureSaw.Size` and `RuptureMatter.Sounds` are.
+- A `RuptureCarver` may be given another shape while the game runs: the next cut has it.
+- A body that gets its shapes after it entered the scene, such as a vehicle that puts itself together, is met by what it touches. It used to be nothing to Rupture.
+- `focus` and `break_region` of a `RuptureObject` read back as they were set.
+- The last small rubble no longer stays on screen after everything was put back.
+- `RuptureLimits.RestoreAll()` also takes the dust and chips out of the air.
+- `RuptureMatter.Sounds`: what is heard when something of that matter breaks. Without any it is what `RuptureSounds` has.
+- `RuptureReplay`: a collapse plays forwards and backwards.
+- `RuptureObject`: single things that break without baking, such as a column, a vase, a pane or a crate. They hold together or shatter, take
+  damage that adds up, can be sliced, and can be put back. `RuptureFoundationBox` says where one is held up.
+- `RuptureSaw`: a blade that slices objects along its plane and saws through buildings.
+- What each part of a building carries, as colours from green to red: in the editor before the game runs, where a click takes a part away to
+  see what the others carry then, and in play with Show Loads.
+- Small debris without bodies, everything loose drawn merged, and settled rubble that becomes part of the ground.
+- Small rubble of a building can leave after a while: `piece_life` on `RuptureBuilding` (off by default), with `piece_life_below` as the size limit in kg.
+- In the editor: a Bake button, a slider that pulls the pieces of a building or an object apart, and a tooltip on every setting.
+- `RuptureDecoration`: icing, ivy or snow that breaks with what it lies on. Animated characters break in the pose they are in.
+- `RuptureCarver` and `RuptureObject.Cut`: cut any convex shape out of an object. `RuptureBricks`: an object breaks along its own bricks, from
+  a height map. Broken versions made by hand, and cuts that are saved beforehand.
+- `RuptureTouch` breaks what comes into its ball; `RuptureSounds` plays the sounds of a break; `RuptureRepeat` makes every round the same.
+- `RuptureMeltable`: an object that sags in the heat, melts, runs down and sets.
+- A Rupture menu over the 3D view, with every node and with a sample building, tower, column and pane, that can also be made in code (`RuptureSamples`).
+- A building that was not baked is baked by itself when the game is run from the editor; an export names every building that is not baked.
+- Rupture Check, a dock at the bottom of the editor: it lists what will not break as it is meant to, and puts the simple things right. The same
+  is said by the yellow triangles in the scene tree, and by `RuptureChecker.Check` in code.
+- What a change will cost, before it is made: the Rupture Impact dock, a line in a building's inspector, and `ForecastImpact` in code. It is fitted
+  to 60 measured collapses in Godot.
+- The benchmark (`RuptureBench`, the Rupture menu, a scene of its own with a command line): objects and buildings are broken at once, always the same
+  way, and the report is compared with the run before it.
+- Handles in the 3D view for the reach of charges, flames, blades, wind, twisters and foundations; a preview of what a flame reaches and how soon it gives
+  way; slow motion; buttons in the inspector that work while the game runs (Explode, Collapse, Record, Restore).
+- `RuptureWatcher`: signals for every break, blow and blast in the scene, for a score, a shaking camera or effects of your own. `RuptureSmallDebris`: how
+  many small bits there may be and how they go.
+- Everything can be used from GDScript: settings, calls and signals, tried by a game in the tests that is written in it.
+- A Godot node group does what a tag does in Unity: a charge with `tag` breaks only what is in that group.
+- For AI agents and build scripts: a command line that bakes, cuts, checks and forecasts (`addons/rupture/command/command.tscn`), and eight skills that say
+  how to use Rupture (**Rupture > Install AI Skills**).
+- Bullet marks: a `RuptureStriker` as small as a bullet leaves one by itself, and `RuptureBulletMarks.Leave(hit)` does it for a gun that works with rays, on
+  anything: a building, an object, a wall or a car of your own. Each material has its own look, and a mark stays on its piece when that falls.
+- Things crack before they break, each material its own way, and steel dents and bends: `show_cracks` and `show_dents` on `RuptureBuilding` and
+  `RuptureObject`. `RuptureDentable` does it for the metal of a body of your own. All of it is a look: nothing falls or collides differently.
+- `RuptureBuilding.GlassPieces`: a shot takes out part of a pane, and the rest stays in its frame, cracked.
+- 20 demo scenes with a list to choose from, the automatic tests, a manual of eight pages and a page with every setting.
+
+### Fixed
+- An object, a building, a charge, a flame, a wind box, a twister, a striker or a watcher that is taken out of the scene and put in again, or moved to another parent, begins
+  anew. It stayed as it was left, or did nothing.
+- A mesh of the samples and of the testing hall could be missing, with "Handle is not initialized" in the console: .NET's garbage collector could take it while its node
+  was still being given it.
+- The benchmark says so and leaves a word out that needs a value and has none. It stopped with an error.
+- When a scene with Rupture in it closed, "Attempt to disconnect a nonexistent connection" could stand in the console. It did no harm.
+- The bridge demo's wall could not be broken by a shot: it took three times what one brings. One shot knocks its middle out now.
+- A scene that ends in the very frame it began in leaves nothing behind. Its bodies stayed, and the next scene could crash on them.
+- A body with a `RuptureStriker` that is as small as a bullet no longer flies through what is thinner than its way in one physics step: it strikes the first thing it meets, and only that, and hands its momentum over. Continuous CD is not needed for it.
+- A part of a building lighter than `PieceMass` is one piece again, as it was before panes could be cut in parts: a pane, a mullion or a board was cut in two or more on the next bake, with `GlassPieces` at 0 too. If you baked with the version in between, bake once more.
+- In the Compatibility renderer triangles were missing from what is drawn merged, such as a wall with a hole in it.
+- Parts of the same size that share a material but not a matter were cut as one of them.
+- A baked building took six times the memory it needs.
+- A building cut in many small pieces (voxels) stuttered as it gave way: a storey's shapes were handed to the physics engine one at a time, and it went
+  through all of them for each. Eight such towers at once: from 700 ms to about 60 in the slowest frame.
+- Loose pieces of single objects cost less: 100 objects broken at once, from 300 ms to 96 in the slowest frame.
+- The push of a `RuptureTouch` and the middle of a `RuptureFoundationBox` turn with the node.
+- `RuptureBuilding.Blast` before anything of Rupture is in the scene does nothing; it was an error.

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Rupture.Showcase</AssemblyName>
+    <RootNamespace>Rupture.Showcase</RootNamespace>
+    <ExtraDefines>UNITY_EDITOR;UNITY_EDITOR_OSX;ENABLE_INPUT_SYSTEM</ExtraDefines>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- (Its editor scripts use what only URP's own editor sees; the compiler of the project checks those.) -->
+    <Compile Include="$(PackageRoot)Samples~/Showcase/**/*.cs" Exclude="$(PackageRoot)Samples~/Showcase/Editor/**" />
+    <ProjectReference Include="Rupture.csproj" />
+    <Reference Include="$(UnityManaged)UnityEditor.dll" Private="false" />
+    <Reference Include="$(ShowcaseProjectPath)Library/ScriptAssemblies/Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(ShowcaseProjectPath)Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.dll" Private="false" />
+    <Reference Include="$(ShowcaseProjectPath)Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,42 @@
+<Project>
+  <!--
+    Static analysis for Rupture, outside Unity: Unity ignores this folder (its name ends in ~), so nothing here
+    ships with the package or runs in a buyer's project. Run ./analyze.sh.
+    UnityEditorPath: the Unity install whose engine assemblies are referenced (default: newest 6000.x in the Hub).
+    UnityProjectPath: a Unity project that has Rupture compiled (for Burst and the Test Framework's assemblies);
+    default: the project this package sits in.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory)bin/$(MSBuildProjectName)/</OutputPath>
+    <ErrorLog>$(MSBuildThisFileDirectory)reports/$(MSBuildProjectName).sarif,version=2.1</ErrorLog>
+    <PackageRoot>$(MSBuildThisFileDirectory)../</PackageRoot>
+    <UnityEditorPath Condition="'$(UnityEditorPath)' == ''">/Applications/Unity/Hub/Editor/6000.7.0f1</UnityEditorPath>
+    <UnityProjectPath Condition="'$(UnityProjectPath)' == ''">$(MSBuildThisFileDirectory)../../../</UnityProjectPath>
+    <UnityManaged>$(UnityEditorPath)/Unity.app/Contents/Resources/Scripting/Managed/</UnityManaged>
+    <DefineConstants>UNITY_5_3_OR_NEWER;UNITY_2017_1_OR_NEWER;UNITY_2018_1_OR_NEWER;UNITY_2019_1_OR_NEWER;UNITY_2020_1_OR_NEWER;UNITY_2021_1_OR_NEWER;UNITY_2022_1_OR_NEWER;UNITY_2023_1_OR_NEWER;UNITY_6000_0_OR_NEWER;UNITY_6000_5_OR_NEWER;UNITY_6000_7_OR_NEWER;UNITY_64;UNITY_STANDALONE;ENABLE_PHYSICS;ENABLE_BURST;$(ExtraDefines)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(UnityManaged)UnityEngine/UnityEngine*.dll" Private="false" />
+    <Reference Include="$(UnityProjectPath)Library/ScriptAssemblies/Unity.Burst.dll" Private="false" />
+    <!-- The analyzers: Unity's own (message methods, serialization, fake null), Sonar's rules (bugs, code
+         smells, security), Roslynator (simplification and clean code) and StyleCop (layout and naming). -->
+    <PackageReference Include="Microsoft.Unity.Analyzers" Version="1.28.0" PrivateAssets="all" />
+    <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.Analyzers" Version="5.1.0" PrivateAssets="all" />
+    <PackageReference Include="StyleCop.Analyzers" Version="1.3.180" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

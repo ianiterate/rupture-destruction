@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/samples/RealBox.cs" id="e0"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/stone.tres" id="e1"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureElement.cs" id="e2"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/brick.tres" id="e3"]
+[ext_resource type="Material" path="res://demo/kit/brick_inside.tres" id="e4"]
+
+[sub_resource type="PrimitiveMesh" id="b0"]
+script = ExtResource("e0")
+Size = Vector3(3.65, 3, 0.12)
+From = Vector3(0, 1.5, 0)
+material = ExtResource("e1")
+
+[node name="Partition" type="Node3D"]
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("b0")
+
+[node name="Element" type="Node" parent="Wall"]
+script = ExtResource("e2")
+Matter = ExtResource("e3")
+Inside = ExtResource("e4")

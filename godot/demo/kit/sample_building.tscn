@@ -1,0 +1,411 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureBuilding.cs" id="1_h7gog"]
+[ext_resource type="Resource" path="res://demo/kit/sample_building_baked.res" id="2_ibjvs"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/broken.tres" id="3_v64ly"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/concrete.tres" id="4_aq68t"]
+[ext_resource type="Script" path="res://addons/rupture/samples/RealBox.cs" id="5_laeux"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/stone.tres" id="6_r0o76"]
+[ext_resource type="Material" path="res://addons/rupture/samples/looks/glass.tres" id="7_vw63f"]
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureElement.cs" id="8_jacqr"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/glass.tres" id="9_msrvu"]
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_1f335"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("4_aq68t")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(9, 0.25, 6)
+From = Vector3(0, 0.125, 0)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_k6ogl"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(9, 3, 0.25)
+From = Vector3(0, 1.75, -2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_f0a4e"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(0.25, 3, 5.5)
+From = Vector3(-4.375, 1.75, 0)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_pkova"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(0.25, 3, 5.5)
+From = Vector3(4.375, 1.75, 0)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_equds"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(3, 3, 0.25)
+From = Vector3(-3, 1.75, 2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_vrl0f"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(3, 3, 0.25)
+From = Vector3(3, 1.75, 2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_unhlv"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("7_vw63f")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(3, 3, 0.03)
+From = Vector3(0, 1.75, 2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_7gmwf"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("4_aq68t")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(9, 0.25, 6)
+From = Vector3(0, 3.375, 0)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_jfw33"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(9, 3, 0.25)
+From = Vector3(0, 5, -2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_2pipy"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(0.25, 3, 5.5)
+From = Vector3(-4.375, 5, 0)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_vfvwx"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(0.25, 3, 5.5)
+From = Vector3(4.375, 5, 0)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_wt1iq"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(3, 3, 0.25)
+From = Vector3(-3, 5, 2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_b0dst"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(3, 3, 0.25)
+From = Vector3(3, 5, 2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_qnncd"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("7_vw63f")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(3, 3, 0.03)
+From = Vector3(0, 5, 2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_yif74"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("4_aq68t")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(9, 0.25, 6)
+From = Vector3(0, 6.625, 0)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_j615w"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(9, 3, 0.25)
+From = Vector3(0, 8.25, -2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_cuiwv"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(0.25, 3, 5.5)
+From = Vector3(-4.375, 8.25, 0)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_wywtv"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(0.25, 3, 5.5)
+From = Vector3(4.375, 8.25, 0)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_vrhvm"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(3, 3, 0.25)
+From = Vector3(-3, 8.25, 2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_nwd4t"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("6_r0o76")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(3, 3, 0.25)
+From = Vector3(3, 8.25, 2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_mr8t0"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("7_vw63f")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(3, 3, 0.03)
+From = Vector3(0, 8.25, 2.875)
+
+[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_qxdu3"]
+resource_local_to_scene = false
+resource_name = ""
+lightmap_size_hint = Vector2i(0, 0)
+material = ExtResource("4_aq68t")
+custom_aabb = AABB(0, 0, 0, 0, 0, 0)
+flip_faces = false
+add_uv2 = false
+uv2_padding = 2.0
+script = ExtResource("5_laeux")
+Size = Vector3(9, 0.25, 6)
+From = Vector3(0, 9.875, 0)
+
+[node name="SampleBuilding" type="Node3D" unique_id=907326096]
+script = ExtResource("1_h7gog")
+Structure = ExtResource("2_ibjvs")
+Inside = ExtResource("3_v64ly")
+
+[node name="Storey1" type="Node3D" parent="." unique_id=1830986682]
+
+[node name="Floor" type="MeshInstance3D" parent="Storey1" unique_id=298654930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
+mesh = SubResource("PrimitiveMesh_1f335")
+
+[node name="Back" type="MeshInstance3D" parent="Storey1" unique_id=2053502769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -2.875)
+mesh = SubResource("PrimitiveMesh_k6ogl")
+
+[node name="Left" type="MeshInstance3D" parent="Storey1" unique_id=386607472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.375, 1.75, 0)
+mesh = SubResource("PrimitiveMesh_f0a4e")
+
+[node name="Right" type="MeshInstance3D" parent="Storey1" unique_id=1867479302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.375, 1.75, 0)
+mesh = SubResource("PrimitiveMesh_pkova")
+
+[node name="FrontLeft" type="MeshInstance3D" parent="Storey1" unique_id=1035933072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.75, 2.875)
+mesh = SubResource("PrimitiveMesh_equds")
+
+[node name="FrontRight" type="MeshInstance3D" parent="Storey1" unique_id=756125770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.75, 2.875)
+mesh = SubResource("PrimitiveMesh_vrl0f")
+
+[node name="Window" type="MeshInstance3D" parent="Storey1" unique_id=414346191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 2.875)
+mesh = SubResource("PrimitiveMesh_unhlv")
+
+[node name="Element" type="Node" parent="Storey1/Window" unique_id=677109966]
+script = ExtResource("8_jacqr")
+Matter = ExtResource("9_msrvu")
+Inside = ExtResource("7_vw63f")
+
+[node name="Storey2" type="Node3D" parent="." unique_id=1372370160]
+
+[node name="Floor" type="MeshInstance3D" parent="Storey2" unique_id=1550302715]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.375, 0)
+mesh = SubResource("PrimitiveMesh_7gmwf")
+
+[node name="Back" type="MeshInstance3D" parent="Storey2" unique_id=115445760]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -2.875)
+mesh = SubResource("PrimitiveMesh_jfw33")
+
+[node name="Left" type="MeshInstance3D" parent="Storey2" unique_id=1798111877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.375, 5, 0)
+mesh = SubResource("PrimitiveMesh_2pipy")
+
+[node name="Right" type="MeshInstance3D" parent="Storey2" unique_id=1439171411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.375, 5, 0)
+mesh = SubResource("PrimitiveMesh_vfvwx")
+
+[node name="FrontLeft" type="MeshInstance3D" parent="Storey2" unique_id=369577885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 5, 2.875)
+mesh = SubResource("PrimitiveMesh_wt1iq")
+
+[node name="FrontRight" type="MeshInstance3D" parent="Storey2" unique_id=1153204104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5, 2.875)
+mesh = SubResource("PrimitiveMesh_b0dst")
+
+[node name="Window" type="MeshInstance3D" parent="Storey2" unique_id=1421503564]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 2.875)
+mesh = SubResource("PrimitiveMesh_qnncd")
+
+[node name="Element" type="Node" parent="Storey2/Window" unique_id=1617866479]
+script = ExtResource("8_jacqr")
+Matter = ExtResource("9_msrvu")
+Inside = ExtResource("7_vw63f")
+
+[node name="Storey3" type="Node3D" parent="." unique_id=1590189071]
+
+[node name="Floor" type="MeshInstance3D" parent="Storey3" unique_id=404835636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.625, 0)
+mesh = SubResource("PrimitiveMesh_yif74")
+
+[node name="Back" type="MeshInstance3D" parent="Storey3" unique_id=1262055043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.25, -2.875)
+mesh = SubResource("PrimitiveMesh_j615w")
+
+[node name="Left" type="MeshInstance3D" parent="Storey3" unique_id=1660411827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.375, 8.25, 0)
+mesh = SubResource("PrimitiveMesh_cuiwv")
+
+[node name="Right" type="MeshInstance3D" parent="Storey3" unique_id=62610011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.375, 8.25, 0)
+mesh = SubResource("PrimitiveMesh_wywtv")
+
+[node name="FrontLeft" type="MeshInstance3D" parent="Storey3" unique_id=1648328531]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 8.25, 2.875)
+mesh = SubResource("PrimitiveMesh_vrhvm")
+
+[node name="FrontRight" type="MeshInstance3D" parent="Storey3" unique_id=739741341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 8.25, 2.875)
+mesh = SubResource("PrimitiveMesh_nwd4t")
+
+[node name="Window" type="MeshInstance3D" parent="Storey3" unique_id=1998760144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.25, 2.875)
+mesh = SubResource("PrimitiveMesh_mr8t0")
+
+[node name="Element" type="Node" parent="Storey3/Window" unique_id=749363950]
+script = ExtResource("8_jacqr")
+Matter = ExtResource("9_msrvu")
+Inside = ExtResource("7_vw63f")
+
+[node name="Roof" type="MeshInstance3D" parent="." unique_id=890729953]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.875, 0)
+mesh = SubResource("PrimitiveMesh_qxdu3")
