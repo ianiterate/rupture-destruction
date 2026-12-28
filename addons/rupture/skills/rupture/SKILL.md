@@ -52,6 +52,8 @@ In a typed GDScript variable (`var c := RuptureObject.new()`) write snake_case s
 6. **Say what it will cost before you add or recut buildings.** Forecast it and tell the person first (the `rupture-impact` skill).
 7. **Use opaque StandardMaterial3D or ORMMaterial3D on walls**, tiling: what comes loose is then drawn merged. A ShaderMaterial or a transparent one is
    drawn piece by piece: fine for windows.
+8. **Know what should break, and what should break it.** If the person did not say, and the project does not show it, ask that first. Start with one thing,
+   and test it before you do the rest.
 
 ## Working without the editor
 
