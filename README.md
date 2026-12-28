@@ -9,4 +9,4 @@ Buildings that come down by their own weight. Needs Godot 4.8 in its .NET editio
 Then follow [the manual](https://github.com/ianiterate/rupture-destruction/blob/main/godot/docs/manual.md).
 
 This folder is made from the [main branch](https://github.com/ianiterate/rupture-destruction), where Rupture is worked on. The terms are in
-[LICENSE.md](LICENSE.md): free for what earns no money, [EUR 15 once](https://ianthedev.itch.io/rupture-licence) to earn money with it.
+[LICENSE.md](LICENSE.md): free for what earns no money, [$15 once](https://ianthedev.itch.io/rupture-licence) to earn money with it.
