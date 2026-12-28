@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RuptureMatter" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureMatter.cs" id="1"]
+
+[resource]
+script = ExtResource("1")
+resource_name = "Glass"
+density = 2500.0
+compressive = 50000000.0
+tensile = 5000000.0
+shear = 5000000.0
+shatter_energy = 2000.0
+crush_energy = 10000000.0
+cut_energy = 200000000.0
+behaviour = 2
+pattern = 3
+axis_mode = 1
+axis = 1
+strength = 0.25
+rings = 7
+rays = 18
+debris = 2
