@@ -15,6 +15,7 @@ namespace Rupture.Baked
 
         readonly BakedStructure structure;
         readonly Mesh[][] hulls;            // per shape, per piece (convex hulls only)
+        readonly Mesh[][] smallerHulls;     // the same for the smaller pieces
         bool readForRubble;
 
         /// <summary>Where its shapes can crack.</summary>
@@ -26,7 +27,12 @@ namespace Rupture.Baked
             Materials = Instanced(structure.materials);
             cracks = new CrackMaps(structure);
             hulls = new Mesh[structure.shapes.Length][];
-            for (int i = 0; i < hulls.Length; i++) hulls[i] = HullsOf(structure.shapes[i]);
+            smallerHulls = new Mesh[hulls.Length][];
+            for (int i = 0; i < hulls.Length; i++)
+            {
+                hulls[i] = HullsOf(structure.shapes[i], structure.shapes[i].pieces);
+                smallerHulls[i] = HullsOf(structure.shapes[i], structure.shapes[i].smaller);
+            }
         }
 
         /// <summary>The structure's materials for drawing many things in one call: its own, or a copy of one that does not allow that.</summary>
@@ -50,22 +56,23 @@ namespace Rupture.Baked
         /// <summary>The hull of a piece. Null: it collides as a box.</summary>
         /// <param name="shape">The number of its shape.</param>
         /// <param name="piece">Its number in the shape.</param>
+        /// <param name="smaller">Whether it is one of the shape's smaller pieces.</param>
         /// <returns>The mesh, cooked with <see cref="HullBaker.Cooking"/>.</returns>
-        internal Mesh HullOf(int shape, int piece) => hulls[shape][piece];
+        internal Mesh HullOf(int shape, int piece, bool smaller = false) => (smaller ? smallerHulls : hulls)[shape][piece];
 
         /// <summary>Reads the building's meshes now, so that merging its rubble does not have to in the middle of play.</summary>
         internal void ReadForRubble()
         {
             if (readForRubble) return;
             readForRubble = true;
-            foreach (var shape in structure.shapes) { RubbleGeometry.Preload(shape.pieceMesh); RubbleGeometry.Preload(shape.whole); }
+            foreach (var shape in structure.shapes) { RubbleGeometry.Preload(shape.pieceMesh); RubbleGeometry.Preload(shape.smallerMesh); RubbleGeometry.Preload(shape.whole); }
             foreach (var decoration in structure.decorations) RubbleGeometry.Preload(decoration.mesh);
         }
 
         /// <inheritdoc />
         public void Dispose()
         {
-            foreach (var ofShape in hulls)
+            foreach (var ofShape in System.Linq.Enumerable.Concat(hulls, smallerHulls))
                 foreach (var hull in ofShape)
                 {
                     if (!hull) continue;
@@ -75,7 +82,7 @@ namespace Rupture.Baked
             cracks.Forget();
             for (int i = 0; i < Materials.Length; i++) if (structure && Materials[i] != structure.materials[i]) Disposal.Destroy(Materials[i]);
             if (!readForRubble || !structure) return;
-            foreach (var shape in structure.shapes) { RubbleGeometry.Forget(shape.pieceMesh); RubbleGeometry.Forget(shape.whole); }
+            foreach (var shape in structure.shapes) { RubbleGeometry.Forget(shape.pieceMesh); RubbleGeometry.Forget(shape.smallerMesh); RubbleGeometry.Forget(shape.whole); }
             foreach (var decoration in structure.decorations) RubbleGeometry.Forget(decoration.mesh);
         }
 
@@ -88,12 +95,12 @@ namespace Rupture.Baked
             return all;
         }
 
-        static Mesh[] HullsOf(BakedShape shape)
+        static Mesh[] HullsOf(BakedShape shape, BakedPiece[] pieces)
         {
-            var all = new Mesh[shape.pieces.Length];
+            var all = new Mesh[pieces.Length];
             for (int k = 0; k < all.Length; k++)
             {
-                var piece = shape.pieces[k];
+                var piece = pieces[k];
                 if (piece.hull != HullKind.Convex || piece.hullCount < 4) continue;
                 var corners = new Vector3[piece.hullCount];
                 Array.Copy(shape.hullPoints, piece.hullStart, corners, 0, piece.hullCount);

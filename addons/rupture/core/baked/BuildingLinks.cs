@@ -69,7 +69,7 @@ namespace Rupture.Baked
             }
             a = firsts.ToArray(); b = seconds.ToArray(); area = areas.ToArray(); point = points.ToArray(); crush = crushes.ToArray();
             broken = new bool[a.Length];
-            int n = s.pieceCount;
+            int n = pieces.state.Length;     // (the smaller ones hold on to nothing)
             start = new int[n + 1];
             for (int i = 0; i < a.Length; i++) { start[a[i] + 1]++; start[b[i] + 1]++; }
             for (int i = 0; i < n; i++) start[i + 1] += start[i];
@@ -91,7 +91,7 @@ namespace Rupture.Baked
         /// <summary>A mark that no piece carries yet.</summary>
         internal int NewMark()
         {
-            mark ??= new int[structure.pieceCount];
+            mark ??= new int[pieces.state.Length];
             return ++markStamp;
         }
 

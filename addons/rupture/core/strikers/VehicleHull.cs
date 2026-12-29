@@ -52,7 +52,8 @@ namespace Rupture
                 var c = met[i];
                 if (!c || c.attachedRigidbody) continue;   // standing things only: loose ones meet the sweeps
                 var other = c.GetComponentInParent<IRuptureTarget>();
-                if (other == null) continue;
+                // (Rubble on the layer vehicles drive through is not in its way.)
+                if (other == null || (other is RubbleTarget && c.gameObject.layer > 0 && c.gameObject.layer == RuptureManager.DebrisLayer)) continue;
                 if (reach < 0f) reach = vehicle.Reach(way);
                 if (other.StruckBy(body, Colliders.Closest(c, body.worldCenterOfMass), -way, speed, reach)) broke = true;
             }

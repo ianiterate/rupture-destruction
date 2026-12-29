@@ -144,8 +144,7 @@ namespace Rupture.Baked
             using var perf = RupturePerf.Measure("Baked.AsDebris");
             var mod = structure.elements[pieces.elementOf[g]];
             var shape = structure.shapes[mod.shape];
-            int k = g - mod.firstPiece;
-            var box = Geometry.Across(shape.pieces[k].bounds, mod.toStructure);
+            var box = Geometry.Across(pieces.BoundsOf(g), mod.toStructure);
             float reach = Mathf.Max(box.extents.x, box.extents.y, box.extents.z);
             Vector3 at = (was >= 0 ? bodies.all[was].transform : transform).TransformPoint(box.center);
             Vector3 moves = was >= 0 ? bodies.all[was].rb.GetPointVelocity(at) * 0.6f + velocity * 0.4f : velocity;
@@ -159,7 +158,7 @@ namespace Rupture.Baked
             }
 
             lumps.point = at;
-            lumps.topping = ChipsOf(mod.decoration, k);
+            lumps.topping = pieces.IsSmaller(g) ? null : ChipsOf(mod.decoration, g - mod.firstPiece);
             lumps.ground = GroundAt(at);
             Throw(lumps);
         }

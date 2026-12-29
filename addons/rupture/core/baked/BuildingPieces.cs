@@ -16,6 +16,11 @@ namespace Rupture.Baked
         readonly BakedBuilding building;
         readonly BakedStructure structure;
 
+        // The smaller pieces that loose ones break into (see BakedBuilding.rubbleBreaks) are numbered after all the others, element by
+        // element. They are gone until the piece they are of is struck. A building that was baked without them has none.
+        int[] firstSmaller;     // per element
+        int[] cutFrom;          // per smaller piece: the piece it is of
+
         /// <summary>Per piece: Standing, Gone, or the number of the body it rides. Changed with <see cref="Put"/>.</summary>
         internal int[] state;
         /// <summary>Per piece: the element it is of.</summary>
@@ -37,6 +42,8 @@ namespace Rupture.Baked
         internal bool[] flat;
         /// <summary>Per piece: whether it stands on the ground.</summary>
         internal bool[] grounded;
+        /// <summary>Per piece: whether it lies in the merged rubble and can come back out of it (see RubbleMemory). Null: none does.</summary>
+        internal bool[] inRubble;
         /// <summary>What still stands, kg.</summary>
         internal float standingMass;
         /// <summary>Whether something changed that may have left pieces without support: they are looked for in the next step.</summary>
@@ -85,11 +92,18 @@ namespace Rupture.Baked
         internal void Stand()
         {
             var s = structure;
-            int n = s.pieceCount;
+            int n = s.pieceCount, all = n;
+            firstSmaller = null;
+            if (s.HasSmallerPieces)
+            {
+                firstSmaller = new int[s.elements.Length];
+                for (int m = 0; m < firstSmaller.Length; m++) { firstSmaller[m] = all; all += s.shapes[s.elements[m].shape].smaller.Length; }
+            }
+
             standingMass = 0f; supportDirty = false;
-            state = new int[n]; elementOf = new int[n]; mass = new float[n]; centre = new Vector3[n];
+            state = new int[all]; elementOf = new int[all]; mass = new float[all]; centre = new Vector3[all]; cutFrom = new int[all - n];
             elementState = new int[s.elements.Length]; moves = new int[s.elements.Length]; flat = new bool[s.elements.Length];
-            grounded = new bool[n];
+            grounded = new bool[all];
             toShape = new Matrix4x4[s.elements.Length];
             for (int m = 0; m < s.elements.Length; m++)
             {
@@ -108,9 +122,55 @@ namespace Rupture.Baked
                     grounded[g] = mod.anchor;
                     standingMass += mass[g];
                 }
+
+                if (firstSmaller != null) StandSmaller(m, density);
             }
             foreach (var l in s.links) if (l.b < 0) grounded[l.a] = true;
             StandingCount = n;
+        }
+
+        void StandSmaller(int m, float density)
+        {
+            var e = structure.elements[m];
+            var shape = structure.shapes[e.shape];
+            for (int k = 0; k + 1 < shape.firstSmaller.Length; k++)
+                for (int j = shape.firstSmaller[k]; j < shape.firstSmaller[k + 1]; j++)
+                {
+                    int g = firstSmaller[m] + j;
+                    state[g] = Gone; elementOf[g] = m;
+                    cutFrom[g - structure.pieceCount] = e.firstPiece + k;
+                    mass[g] = shape.smaller[j].volume * density;
+                    centre[g] = e.toStructure.MultiplyPoint3x4(shape.smaller[j].centre);
+                }
+        }
+
+        /// <summary>Whether it is one of the smaller pieces that a loose piece breaks into.</summary>
+        internal bool IsSmaller(int piece) => piece >= structure.pieceCount;
+
+        /// <summary>The smaller pieces that a piece breaks into, which follow each other. None: it goes to crumbs.</summary>
+        internal (int first, int end) SmallerOf(int piece)
+        {
+            if (firstSmaller == null || IsSmaller(piece)) return (0, 0);
+            int m = elementOf[piece], k = piece - structure.elements[m].firstPiece, first = firstSmaller[m];
+            var shape = structure.shapes[structure.elements[m].shape];
+            return shape.firstSmaller.Length == 0 ? (0, 0) : (first + shape.firstSmaller[k], first + shape.firstSmaller[k + 1]);
+        }
+
+        /// <summary>Whether loose pieces break into smaller ones at all.</summary>
+        internal bool HasSmaller => firstSmaller != null;
+
+        /// <summary>The piece that a smaller one is of. Any other is of itself.</summary>
+        internal int WholeOf(int piece) => IsSmaller(piece) ? cutFrom[piece - structure.pieceCount] : piece;
+
+        /// <summary>Its number among those of its shape: of the smaller ones for one of those.</summary>
+        internal int InShape(int piece) => piece - (IsSmaller(piece) ? firstSmaller[elementOf[piece]] : structure.elements[elementOf[piece]].firstPiece);
+
+        /// <summary>A piece as it was baked, in the space of its shape.</summary>
+        internal ref readonly BakedPiece Baked(int piece)
+        {
+            var shape = structure.shapes[structure.elements[elementOf[piece]].shape];
+            if (IsSmaller(piece)) return ref shape.smaller[InShape(piece)];
+            return ref shape.pieces[InShape(piece)];
         }
 
         /// <summary>
@@ -164,6 +224,18 @@ namespace Rupture.Baked
         /// <summary>Whether a piece is no body of its own any more: crumbled, removed or merged into the rubble (for the tests).</summary>
         internal bool IsGone(int piece) => state[piece] == Gone;
 
+        /// <summary>Whether a piece that is gone may come back: it lies in merged rubble that can break again.</summary>
+        internal bool MayComeBack(int piece) => inRubble != null && inRubble[piece];
+
+        /// <summary>Whether one of an element's pieces lies there.</summary>
+        internal bool SomeMayComeBack(int element)
+        {
+            if (inRubble == null) return false;
+            var (first, end) = structure.PiecesOf(element);
+            for (int g = first; g < end; g++) if (inRubble[g]) return true;
+            return false;
+        }
+
         /// <summary>Whether an element is of a material that shatters (glass): its pieces never ride or fly whole, they go to shards.</summary>
         internal bool Shatters(int element) => MatterOf(element).behaviour == BreakBehaviour.Glass;
 
@@ -179,10 +251,6 @@ namespace Rupture.Baked
         }
 
         /// <summary>The box round a piece, in the space of its shape.</summary>
-        internal Bounds BoundsOf(int g)
-        {
-            var e = structure.elements[elementOf[g]];
-            return structure.shapes[e.shape].pieces[g - e.firstPiece].bounds;
-        }
+        internal Bounds BoundsOf(int g) => Baked(g).bounds;
     }
 }

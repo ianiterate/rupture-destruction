@@ -33,7 +33,7 @@ public partial class RuptureBuilding
         ("Settling", new[]
         {
             nameof(BakedBuilding.freezeAfterLife), nameof(BakedBuilding.freezeAfterStill), nameof(BakedBuilding.stillSpeed),
-            nameof(BakedBuilding.mergeSettledAfter), nameof(BakedBuilding.mergeBatch), nameof(BakedBuilding.mergeBelowMass),
+            nameof(BakedBuilding.mergeSettledAfter), nameof(BakedBuilding.mergeBatch), nameof(BakedBuilding.mergeBelowMass), nameof(BakedBuilding.rubbleBreaks),
         }),
         ("Marks of damage", new[] { nameof(BakedBuilding.showCracks), nameof(BakedBuilding.showDents) }),
         ("Small rubble", new[]

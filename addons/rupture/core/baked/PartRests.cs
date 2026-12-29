@@ -160,7 +160,7 @@ namespace Rupture.Baked
                 var c = under[i].collider;
                 if (c.attachedRigidbody == body.rb || under[i].distance >= nearest) continue;
                 nearest = under[i].distance;
-                what = c.attachedRigidbody || c.GetComponentInParent<IRuptureTarget>() != null ? 0 : 1;
+                what = c.attachedRigidbody || RubbleTarget.MayGo(c) ? 0 : 1;
             }
             return what;
         }
@@ -183,7 +183,7 @@ namespace Rupture.Baked
                 // (What hangs there as well comes down in its turn.)
                 if (c.attachedRigidbody && c.attachedRigidbody.TryGetComponent<BakedBody>(out var other) && other.left.held) continue;
                 nearest = under[i].distance;
-                stays = !c.attachedRigidbody && c.GetComponentInParent<IRuptureTarget>() == null;
+                stays = !c.attachedRigidbody && !RubbleTarget.MayGo(c);
             }
             if (!stays) return false;
             float foot = float.MaxValue;

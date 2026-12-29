@@ -11,6 +11,7 @@ namespace Rupture.Baked
     /// </summary>
     sealed class PartShapes
     {
+        readonly BakedBuilding building;
         readonly Transform transform;
         readonly BakedStructure structure;
         readonly BuildingPieces pieces;
@@ -19,11 +20,13 @@ namespace Rupture.Baked
         const float AlongTheGround = 0.6f;      // the sine of its slope: steeper than this it does not land along its length
         /// <summary>Degrees: a part that leans less than this drops straight back onto its foot.</summary>
         internal const float LeansAway = 20f;
+        const float JustLoose = 0.6f;           // s: until then what broke a piece out does not break it again
 
         /// <summary>Initializes a new instance of the <see cref="PartShapes"/> class.</summary>
         /// <param name="building">The building it is of.</param>
         internal PartShapes(BakedBuilding building)
         {
+            this.building = building;
             transform = building.transform;
             structure = building.structure;
             pieces = building.pieces;
@@ -127,6 +130,17 @@ namespace Rupture.Baked
                 count += structure.PieceCountOf(m);
             }
             return count > 1;
+        }
+
+        /// <summary>
+        /// Whether a blow breaks a loose body again though it is a single piece: into its smaller pieces, or to crumbs if it is one of those
+        /// (see <see cref="BakedBuilding.rubbleBreaks"/>). Not what has only just come loose, nor steel, nor what was never cut at all.
+        /// </summary>
+        internal bool CanBreakAgain(BakedBody body)
+        {
+            if (!building.rubbleBreaks || body.elements.Count > 0 || body.pieces.Count != 1 || building.Clock - body.born < JustLoose) return false;
+            int m = pieces.elementOf[Only(body.pieces)];
+            return structure.PieceCountOf(m) > 1 && pieces.MatterOf(m).behaviour != BreakBehaviour.Ductile;
         }
 
         /// <summary>Whether it is one pane of glass, or a piece of one.</summary>

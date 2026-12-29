@@ -118,7 +118,10 @@ dusty fall (`debris_below` 150, `safety` 1.15).
 
 - A building that stands costs next to nothing. What costs is how many parts move at once: `max_bodies` on a `RuptureLimits`, and heavier pieces.
 - Walls opaque and with StandardMaterial3D or ORMMaterial3D.
-- Settled rubble is frozen and becomes part of the ground by itself (`merge_settled_after`), and stays.
+- Settled rubble is frozen and becomes part of the ground by itself (`merge_settled_after`), and stays: nothing breaks it any more.
+- "Let me keep smashing the rubble": `rubble_breaks = true` on the building, then bake again (the bake cuts the smaller pieces). Struck rubble is
+  loose parts again where it is hit, and breaks a size smaller each time: pieces, smaller pieces, crumbs. What lay on top falls. It costs time only
+  while rubble is struck. Leave it off when nothing strikes the rubble.
 
 ## Small rubble that disappears
 

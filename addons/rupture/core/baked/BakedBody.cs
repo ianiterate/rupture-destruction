@@ -57,6 +57,8 @@ namespace Rupture.Baked
         internal BakedLean lean;    // a heavy part's: tells other buildings how it goes on leaning on them
         internal float mergeAgain;          // when it is next asked whether it can be merged
         internal RubbleField.Batch batch;   // the merge into the rubble field it is waiting for, if any
+        internal bool asMerged;             // it came back out of the merged rubble and has not moved since
+        internal Bounds lay;                // the box round it there, in the world
         internal readonly HashSet<int> elements = new(), pieces = new();
         internal readonly List<BoxCollider> boxes = new();
         internal readonly List<MeshCollider> hulls = new();
@@ -92,7 +94,7 @@ namespace Rupture.Baked
 
         /// <summary>A striker reaching this falling part breaks it as it would the standing building.</summary>
         public bool StruckBy(Rigidbody striker, Vector3 point, Vector3 normal, float closingSpeed, float strikerRadius)
-            => active && building && building.partShapes.CanBreak(this) && building.StruckBy(striker, point, normal, closingSpeed, strikerRadius);
+            => active && building && (building.partShapes.CanBreak(this) || building.partShapes.CanBreakAgain(this)) && building.StruckBy(striker, point, normal, closingSpeed, strikerRadius);
 
         void OnCollisionEnter(Collision c)
         {

@@ -105,7 +105,7 @@ namespace Rupture.Baked
                     for (int g = first; g < end; g++) strength.byFields.Take(weakened, g, dose.weaken);
                 }
 
-                foreach (int g in body.pieces) strength.byFields.Take(weakened, g, dose.weaken);
+                foreach (int g in body.pieces) strength.byFields.Take(weakened, pieces.WholeOf(g), dose.weaken);
             }
         }
 

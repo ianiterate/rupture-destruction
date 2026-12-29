@@ -27,7 +27,7 @@ namespace Rupture.Baked
         internal void PreviewWithout(ICollection<int> gone, List<int> falls)
         {
             falls.Clear();
-            for (int g = 0; g < pieces.state.Length; g++) pieces.state[g] = Standing;
+            for (int g = 0; g < structure.pieceCount; g++) pieces.state[g] = Standing;
             for (int m = 0; m < pieces.elementState.Length; m++) pieces.elementState[m] = ElementStanding;
             foreach (int m in gone) TakeAway(m);
             int held = links.MarkHeld();

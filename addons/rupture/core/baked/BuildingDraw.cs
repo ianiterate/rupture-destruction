@@ -23,7 +23,7 @@ namespace Rupture.Baked
         readonly BuildingMarks marks;
 
         // Which of a building's meshes is drawn: a shape's pieces, a shape whole, or a decoration.
-        enum Drawn { Pieces, Whole, Decoration }
+        enum Drawn { Pieces, Whole, Decoration, Smaller }
 
         // What moves is gathered every frame. What stands is gathered only when a piece left it or an element
         // broke into its pieces, or the building itself was moved.
@@ -149,15 +149,25 @@ namespace Rupture.Baked
         {
             var mod = structure.elements[pieces.elementOf[g]];
             var shape = structure.shapes[mod.shape];
-            var p = shape.pieces[g - mod.firstPiece];
+            bool smaller = pieces.IsSmaller(g);
+            ref readonly var p = ref (smaller ? ref pieces.Baked(g) : ref shape.pieces[g - mod.firstPiece]);
             var matrix = frame * mod.toStructure;
             // A loose piece's shadow is only worth its cost close by, and for pieces of some size.
             bool shadow = !loose || (pieces.mass[g] >= building.pieceShadowMass && haveEye
                 && (matrix.MultiplyPoint3x4(p.centre) - eye).sqrMagnitude < building.pieceShadowDistance * building.pieceShadowDistance);
+            if (smaller) { AddSmaller(mod.shape, p, matrix, shadow); return; }
             bool bent = bendLook.InPieces(pieces.elementOf[g]) != null;
             if (p.subMeshSurface >= 0 && !bent) Add(mod.shape, Drawn.Pieces, shape.pieceMesh, p.subMeshSurface, shape.surface, matrix, shadow);
             if (p.subMeshInside >= 0 && !bent) Add(mod.shape, Drawn.Pieces, shape.pieceMesh, p.subMeshInside, shape.inside, matrix, shadow);
             AddDecoration(mod.decoration, g - mod.firstPiece, matrix, shadow);
+        }
+
+        // (It has lost its decoration, and is of nothing that bends.)
+        void AddSmaller(int number, BakedPiece p, Matrix4x4 matrix, bool shadow)
+        {
+            var shape = structure.shapes[number];
+            if (p.subMeshSurface >= 0) Add(number, Drawn.Smaller, shape.smallerMesh, p.subMeshSurface, shape.surface, matrix, shadow);
+            if (p.subMeshInside >= 0) Add(number, Drawn.Smaller, shape.smallerMesh, p.subMeshInside, shape.inside, matrix, shadow);
         }
 
         /// <summary>What moved is not drawn any more.</summary>
@@ -265,6 +275,7 @@ namespace Rupture.Baked
             var p = shape.pieces[0];
             if (p.subMeshSurface >= 0) Add(n, Drawn.Pieces, shape.pieceMesh, p.subMeshSurface, shape.surface, speck, shadow);
             if (p.subMeshInside >= 0) Add(n, Drawn.Pieces, shape.pieceMesh, p.subMeshInside, shape.inside, speck, shadow);
+            if (shape.smaller.Length > 0) AddSmaller(n, shape.smaller[0], speck, shadow);
             for (int sub = 0; sub < shape.wholeMaterials.Length; sub++) Add(n, Drawn.Whole, shape.whole, sub, shape.wholeMaterials[sub], speck, shadow);
         }
 
@@ -344,6 +355,9 @@ namespace Rupture.Baked
                 for (int g = first; g < first + count; g++)
                     if (building.replay.FrameOf(false, g, root, out frame, out bool loose)) AddPiece(g, frame, loose);
             }
+
+            for (int g = s.pieceCount; g < pieces.state.Length; g++)
+                if (building.replay.FrameOf(false, g, root, out var frame, out bool loose)) AddPiece(g, frame, loose);
         }
     }
 }

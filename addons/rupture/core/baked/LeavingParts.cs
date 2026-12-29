@@ -67,6 +67,7 @@ namespace Rupture.Baked
             if (how == PieceEnd.Sink) BuildingBodies.Freeze(body, now);
             body.leavesSince = now;     // (first: else what lies on it would wake it in its turn)
             float foot = LetGoOf(body);
+            BuildingBodies.LiesNoMore(body);
             if (how == PieceEnd.Remove) { bodies.Vanish(body, wake: false); return; }
             body.leavesIn = Mathf.Max(0.1f, takes);
             body.leavesBy = how;

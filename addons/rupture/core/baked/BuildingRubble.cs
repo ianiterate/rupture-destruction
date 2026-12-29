@@ -21,8 +21,11 @@ namespace Rupture.Baked
         readonly ProppedParts proppedParts;
         readonly PartLandings landings;
         readonly LeavingParts leaving;
+        readonly RubbleMemory memory;
 
         float nextMerge;
+        const float HeapSide = 4f;          // m: rubble that can break again comes back that much of it at a time
+        readonly List<(BakedBody body, float down, Vector3Int heap)> gathered = new();
         readonly Dictionary<long, int> mergeCount = new();
         const float AskAgain = 2f;          // s
         const float WaitsForMore = 3f;      // s, that a few parts wait for others to be merged with
@@ -49,6 +52,7 @@ namespace Rupture.Baked
             proppedParts = building.proppedParts;
             landings = building.landings;
             leaving = building.leaving;
+            memory = building.memory;
         }
 
         float MergeAfter => RuptureManager.MergesSooner ? Mathf.Min(SoonAfter, building.mergeSettledAfter) : building.mergeSettledAfter;
@@ -73,17 +77,20 @@ namespace Rupture.Baked
             if (!FindFullCell(field, now, out long cell)) return;
             var batch = HandCell(field, cell, now, out var group);
             if (batch == null) return;
+            var heaps = building.rubbleBreaks ? HandHeaps(batch, group) : null;
             field.Commit(batch, () =>
             {
+                if (heaps != null && building.IsReady) memory.Keep(heaps);
                 foreach (var body in group) if (body.active && body.frozen && body.batch == batch) bodies.Vanish(body, replaced: true);
             });
         }
 
-        // What lies in a ground cell for good, handed to a new batch. Null when nothing does.
+        // What lies in a ground cell for good, handed to a new batch. Null when nothing does. (What can break again is handed over after that, see HandHeaps.)
         RubbleField.Batch HandCell(RubbleField field, long cell, float now, out List<BakedBody> group)
         {
             RubbleField.Batch batch = null;
             group = null;
+            gathered.Clear();
             foreach (var body in bodies.all)
             {
                 if (!Mergeable(body, now) || field.CellOf(body.Centre) != cell || !LiesForGood(body, now, out float down)) continue;
@@ -94,13 +101,46 @@ namespace Rupture.Baked
                     group = new List<BakedBody>();
                 }
 
-                Hand(body, batch, down);
+                if (building.rubbleBreaks) gathered.Add((body, down, HeapOf(body)));
+                else Hand(body, batch, down);
                 body.batch = batch;
                 group.Add(body);
                 if (group.Count == MostInBatch) break;
             }
 
             return batch;
+        }
+
+        static Vector3Int HeapOf(BakedBody body) => Vector3Int.FloorToInt(body.Centre / HeapSide);
+
+        // The parts gathered, handed over a heap at a time: each can be taken out of the rubble again by itself.
+        List<RubbleMemory.Heap> HandHeaps(RubbleField.Batch batch, List<BakedBody> group)
+        {
+            gathered.Sort((a, b) =>
+            {
+                int by = a.heap.x.CompareTo(b.heap.x);
+                if (by == 0) by = a.heap.z.CompareTo(b.heap.z);
+                if (by == 0) by = a.heap.y.CompareTo(b.heap.y);
+                return by != 0 ? by : a.body.id.CompareTo(b.body.id);
+            });
+            group.Clear();
+            var heaps = new List<RubbleMemory.Heap>();
+            for (int i = 0; i < gathered.Count; i++)
+            {
+                var (body, down, at) = gathered[i];
+                if (i == 0 || at != gathered[i - 1].heap)
+                {
+                    heaps.Add(new RubbleMemory.Heap());
+                    batch.Begin(heaps[^1].group);
+                }
+
+                Hand(body, batch, down);
+                heaps[^1].Add(body, down);
+                group.Add(body);
+            }
+
+            gathered.Clear();
+            return heaps;
         }
 
         // The ground cell with the most settled parts, once there are enough, or the first one where some have waited too long.
@@ -173,11 +213,13 @@ namespace Rupture.Baked
             {
                 var mod = s.elements[pieces.elementOf[g]];
                 var shape = s.shapes[mod.shape];
-                var p = shape.pieces[g - mod.firstPiece];
+                bool smaller = pieces.IsSmaller(g);
+                var mesh = smaller ? shape.smallerMesh : bendLook.PieceMesh(pieces.elementOf[g]);
+                ref readonly var p = ref pieces.Baked(g);
                 var matrix = frame * mod.toStructure;
-                if (p.subMeshSurface >= 0) batch.Add(bendLook.PieceMesh(pieces.elementOf[g]), p.subMeshSurface, s.materials[shape.surface], matrix);
-                if (p.subMeshInside >= 0) batch.Add(bendLook.PieceMesh(pieces.elementOf[g]), p.subMeshInside, s.materials[shape.inside], matrix);
-                HandDecoration(mod.decoration, g - mod.firstPiece, batch, matrix);
+                if (p.subMeshSurface >= 0) batch.Add(mesh, p.subMeshSurface, s.materials[shape.surface], matrix);
+                if (p.subMeshInside >= 0) batch.Add(mesh, p.subMeshInside, s.materials[shape.inside], matrix);
+                if (!smaller) HandDecoration(mod.decoration, g - mod.firstPiece, batch, matrix);
             }
 
             crackLook.Hand(body, batch, frame);

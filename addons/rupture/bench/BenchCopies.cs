@@ -29,6 +29,12 @@ abstract class BenchCopies
     /// <param name="run">The run.</param>
     internal virtual void Ready(RuptureBenchmarkResult run) { }
 
+    /// <summary>How long they are left alone once they are broken, before the frames are measured, s. 0: the frames are measured from the break on.</summary>
+    internal virtual float LiesFor => 0f;
+
+    /// <summary>Once each step while the frames are measured.</summary>
+    internal virtual void Step() { }
+
     /// <summary>Breaks them all, now.</summary>
     internal abstract void Break(RuptureBenchmarkResult run);
 

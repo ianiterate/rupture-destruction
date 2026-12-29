@@ -7,6 +7,8 @@ namespace Rupture.Bake;
 /// <summary>Has the parts under a RuptureBuilding pre-cut.</summary>
 static class BuildingBake
 {
+    const int SmallerPieces = 4;    // that a loose piece breaks into, for a building whose rubble breaks again
+
     internal static RuptureStructure Of(RuptureBuilding building, Func<string, float, bool> progress, RuptureStructure into)
     {
         var parts = new BuildingParts(building);
@@ -25,5 +27,8 @@ static class BuildingBake
 
     /// <summary>How finely a building is cut.</summary>
     internal static BakeOptions OptionsOf(RuptureBuilding building)
-        => new() { pieceMass = MathF.Max(1f, building.PieceMass), maxPieces = Math.Max(1, building.MaxPieces), sectionHeight = MathF.Max(0.5f, building.SectionHeight), glassPieces = Math.Max(0, building.GlassPieces) };
+        => new() { pieceMass = MathF.Max(1f, building.PieceMass), maxPieces = Math.Max(1, building.MaxPieces), sectionHeight = MathF.Max(0.5f, building.SectionHeight), glassPieces = Math.Max(0, building.GlassPieces), smallerPieces = RubbleBreaks(building) ? SmallerPieces : 0 };
+
+    /// <summary>Whether its loose pieces are cut once more, for when they are struck again.</summary>
+    internal static bool RubbleBreaks(RuptureBuilding building) => building.Asks<Baked.BakedBuilding>().rubbleBreaks;
 }

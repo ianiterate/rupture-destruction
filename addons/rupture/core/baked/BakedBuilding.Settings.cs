@@ -110,6 +110,9 @@ namespace Rupture.Baked
         /// <summary>Only settled parts lighter than this (kg) are merged; heavier ones stay bodies, which a hard enough knock sets moving again.</summary>
         [Tooltip("Only settled parts lighter than this (kg) are merged; heavier ones stay bodies, which a hard enough knock sets moving again.")]
         public float mergeBelowMass = 1500f;
+        /// <summary>Rubble breaks again, as often as it is hit: merged rubble is loose parts again where something strikes it, and what lies on what is struck away falls. A loose piece that is struck breaks into a few smaller ones, and those into crumbs (for the smaller ones the building has to be baked with this on). Off: merged rubble stays as it lies for good, and a loose piece is only pushed.</summary>
+        [Tooltip("Rubble breaks again, as often as it is hit: merged rubble is loose parts again where something strikes it, and what lies on what is struck away falls. A loose piece that is struck breaks into a few smaller ones, and those into crumbs (for the smaller ones the building has to be baked with this on). Off: merged rubble stays as it lies for good, and a loose piece is only pushed.")]
+        public bool rubbleBreaks;
         /// <summary>Landings broken up per physics step; the rest wait their turn (the blow of a weapon never waits).</summary>
         [Tooltip("Landings broken up per physics step; the rest wait their turn (the blow of a weapon never waits).")]
         public int impactsPerStep = 3;

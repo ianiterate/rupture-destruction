@@ -177,6 +177,7 @@ namespace Rupture.Baked
         {
             if (!IsReady) return;
             bodies.DestroyAll();
+            memory.Forget();
             BakedCommon.Give(common);
             common = null;
             hotLook.Forget();

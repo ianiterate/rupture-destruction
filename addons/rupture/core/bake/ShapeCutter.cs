@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 namespace Rupture.Editor
 {
     /// <summary>Cuts one element of a building into its pieces: their meshes, hulls and weights, and what holds them to each other.</summary>
-    sealed class ShapeCutter
+    internal sealed partial class ShapeCutter
     {
         const float LooksOneWay = 0.2f;        // how much of a joint's faces must look the same way for it to have a normal
 
@@ -20,12 +20,8 @@ namespace Rupture.Editor
         readonly float scale;                  // how much larger the element stands in the building than it is, by volume
         readonly SurfaceMap look;              // of the element's own mesh, for its pieces to keep; null: they do not
 
-        // Of all pieces, one after another.
-        readonly List<Vector3> vertices = new(), normals = new(), hulls = new();
-        readonly List<Vector4> tangents = new();
-        readonly List<Vector2> uvs = new();
-        readonly List<int[]> subs = new();
-        readonly KeptSurface kept = new();
+        readonly Drawing drawn = new();        // all pieces, one after another
+        readonly List<Vector3> hulls = new();  // and their corners
 
         ShapeCutter(BakeElement element, BakeOptions options, int seed)
         {
@@ -60,8 +56,9 @@ namespace Rupture.Editor
         BakedShape Make()
         {
             var shape = new BakedShape { whole = element.mesh, bounds = element.mesh.bounds, volume = solid.totalVolume, pieces = new BakedPiece[groups.Count] };
-            for (int g = 0; g < groups.Count; g++) shape.pieces[g] = PieceOf(groups[g]);
-            shape.pieceMesh = PieceMesh();
+            for (int g = 0; g < groups.Count; g++) shape.pieces[g] = PieceOf(solid, groups[g], groups.Count > 1 ? 1f : 0f, drawn);
+            shape.pieceMesh = drawn.Made(element.name + " pieces");
+            if (options.smallerPieces > 1) CutSmaller(shape);
             shape.hullPoints = hulls.ToArray();
             var links = Links();
             StructureBaker.LinkLoose(shape, links, element.material.tensile, Mathf.Pow(scale, 2f / 3f));
@@ -98,20 +95,18 @@ namespace Rupture.Editor
             return solid.Glue(all, new Vector2Int(Mathf.Max(2, Mathf.RoundToInt(n * 0.6f)), Mathf.RoundToInt(n * 1.6f)), seed);
         }
 
-        BakedPiece PieceOf(List<int> group)
+        // coarse: how coarsely its cut faces are roughened. 0: it has none.
+        BakedPiece PieceOf(CellSolid solid, List<int> group, float coarse, Drawing drawn)
         {
-            var arrays = ArraysOf(group);
+            var arrays = ArraysOf(solid, group, coarse);
             if (look != null)
             {
                 look.Prepare(arrays);
                 for (int i = 0; i + 2 < arrays.outer.Length; i += 3) look.Dress(arrays, arrays.outer[i], 0);
-                kept.Add(arrays);
+                drawn.kept.Add(arrays);
             }
-            var piece = new BakedPiece { subMeshSurface = -1, subMeshInside = -1 };
-            int at = vertices.Count;
-            vertices.AddRange(arrays.vertices); normals.AddRange(arrays.normals); tangents.AddRange(arrays.tangents); uvs.AddRange(arrays.uvs);
-            if (arrays.outer.Length > 0) { piece.subMeshSurface = subs.Count; subs.Add(Offset(arrays.outer, at)); }
-            if (arrays.inner.Length > 0) { piece.subMeshInside = subs.Count; subs.Add(Offset(arrays.inner, at)); }
+            BakedPiece piece = default;
+            (piece.subMeshSurface, piece.subMeshInside) = drawn.Add(arrays);
             Vector3 sum = Vector3.zero;
             piece.bounds = solid.bounds[group[0]];
             foreach (int c in group)
@@ -126,29 +121,29 @@ namespace Rupture.Editor
         }
 
         // Lumps of bricks are welded with their flat faces merged; anything else face by face.
-        MeshSlicer.Part.Arrays ArraysOf(List<int> group)
+        MeshSlicer.Part.Arrays ArraysOf(CellSolid solid, List<int> group, float coarse)
         {
             var bricks = group.Count > 1 ? solid.WeldBoxes(group, element.uvFrame) : null;
-            if (bricks == null && group.Count > 2) bricks = MostlyBricks(group);
+            if (bricks == null && group.Count > 2) bricks = MostlyBricks(solid, group);
             if (bricks != null) return bricks;
-            var welded = Weld(group);
+            var welded = Weld(solid, group);
             // Cut faces are roughened: broken concrete is ragged, not sliced. (The hulls stay simple.)
-            if (options.roughness > 0f && !element.whole && !element.smoothCuts && groups.Count > 1) welded = RoughFaces.Of(welded, options.roughness, options.roughGrain);
+            if (options.roughness > 0f && !element.whole && !element.smoothCuts && coarse > 0f) welded = RoughFaces.Of(welded, options.roughness, options.roughGrain, coarse);
             return welded.ToArrays(element.uvFrame);
         }
 
         // A lump of bricks with a few cut ones: the bricks merged, the cut ones as they are. Null: it is no such lump.
-        MeshSlicer.Part.Arrays MostlyBricks(List<int> group)
+        MeshSlicer.Part.Arrays MostlyBricks(CellSolid solid, List<int> group)
         {
             var bricks = group.FindAll(solid.IsPlainBox);
             var part = bricks.Count > 1 ? solid.WeldBoxesPart(bricks) : null;
             if (part == null) return null;
             var rest = group.FindAll(c => !solid.IsPlainBox(c));
-            if (rest.Count > 0) part.Add(Weld(rest));
+            if (rest.Count > 0) part.Add(Weld(solid, rest));
             return part.ToArrays(element.uvFrame);
         }
 
-        MeshSlicer.Part Weld(List<int> cells) => cells.Count == 1 ? solid.cells[cells[0]] : Fracture.Weld(cells.ConvertAll(c => solid.cells[c]));
+        static MeshSlicer.Part Weld(CellSolid solid, List<int> cells) => cells.Count == 1 ? solid.cells[cells[0]] : Fracture.Weld(cells.ConvertAll(c => solid.cells[c]));
 
         // What it collides as: a box where it nearly is one.
         void GiveHull(ref BakedPiece piece, Vector3[] corners)
@@ -166,17 +161,6 @@ namespace Rupture.Editor
             piece.hullStart = hulls.Count;
             HullCorners.AddTo(hulls, corners);
             piece.hullCount = hulls.Count - piece.hullStart;
-        }
-
-        Mesh PieceMesh()
-        {
-            var mesh = new Mesh { name = element.name + " pieces", indexFormat = vertices.Count > MadeMeshes.MostShort ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-            mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.SetTangents(tangents); mesh.SetUVs(0, uvs);
-            kept.Set(mesh);
-            mesh.subMeshCount = subs.Count;
-            for (int s = 0; s < subs.Count; s++) mesh.SetTriangles(subs[s], s, false);
-            mesh.RecalculateBounds();
-            return mesh;
         }
 
         // What holds its pieces to each other: the cut faces two of them share.
@@ -204,13 +188,6 @@ namespace Rupture.Editor
             return links;
         }
 
-        static int[] Offset(int[] indices, int by)
-        {
-            var o = new int[indices.Length];
-            for (int i = 0; i < o.Length; i++) o[i] = indices[i] + by;
-            return o;
-        }
-
         // The look of an element's own mesh: its outside only. (What a mesh has beyond its first sub-mesh is taken for its inside: see MeshSlicer.FromMesh.)
         static SurfaceMap LookOf(Mesh mesh)
         {
@@ -219,6 +196,44 @@ namespace Rupture.Editor
             var map = new SurfaceMap.Builder();
             map.Add(new PlacedMesh(mesh, Matrix4x4.identity), 0, solidOf);
             return map.Build(0f);
+        }
+
+        // Pieces, one after another, for one mesh: each has a sub-mesh for its outside and one for its inside.
+        sealed class Drawing
+        {
+            public readonly KeptSurface kept = new();
+            readonly List<Vector3> vertices = new(), normals = new();
+            readonly List<Vector4> tangents = new();
+            readonly List<Vector2> uvs = new();
+            readonly List<int[]> subs = new();
+
+            // Which two they are. (-1: it has none.)
+            public (int surface, int inside) Add(MeshSlicer.Part.Arrays piece)
+            {
+                int at = vertices.Count, surface = -1, inside = -1;
+                vertices.AddRange(piece.vertices); normals.AddRange(piece.normals); tangents.AddRange(piece.tangents); uvs.AddRange(piece.uvs);
+                if (piece.outer.Length > 0) { surface = subs.Count; subs.Add(Offset(piece.outer, at)); }
+                if (piece.inner.Length > 0) { inside = subs.Count; subs.Add(Offset(piece.inner, at)); }
+                return (surface, inside);
+            }
+
+            public Mesh Made(string name)
+            {
+                var mesh = new Mesh { name = name, indexFormat = vertices.Count > MadeMeshes.MostShort ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.SetTangents(tangents); mesh.SetUVs(0, uvs);
+                kept.Set(mesh);
+                mesh.subMeshCount = subs.Count;
+                for (int s = 0; s < subs.Count; s++) mesh.SetTriangles(subs[s], s, false);
+                mesh.RecalculateBounds();
+                return mesh;
+            }
+
+            static int[] Offset(int[] indices, int by)
+            {
+                var o = new int[indices.Length];
+                for (int i = 0; i < o.Length; i++) o[i] = indices[i] + by;
+                return o;
+            }
         }
 
         // What the pieces carry over from it besides normals and one set of UVs, piece after piece.

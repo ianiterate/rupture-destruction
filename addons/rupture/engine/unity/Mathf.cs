@@ -12,6 +12,9 @@ public static class Mathf
     public static float Min(float a, float b) => a < b ? a : b;
     public static int Min(int a, int b) => a < b ? a : b;
     public static float Min(params float[] a) { float m = a[0]; foreach (float x in a) if (x < m) m = x; return m; }
+    public static int Min(params int[] of) { int least = of[0]; foreach (int one in of) least = Math.Min(least, one); return least; }
+    /// <summary>The least power of two that is not less.</summary>
+    public static int NextPowerOfTwo(int of) => (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)of);
     public static float Abs(float a) => MathF.Abs(a);
     public static int Abs(int a) => Math.Abs(a);
     public static float Clamp(float v, float a, float b) => v < a ? a : v > b ? b : v;

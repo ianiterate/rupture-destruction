@@ -243,8 +243,8 @@ namespace Rupture.Baked
                 int bent = bendLook.ChangesOf(pieces.elementOf[share.piece]);
                 if (bent != share.bent) { share.bent = bent; stale.Add(now); }
 
-                // (What is on a recording can be seen again.)
-                if (now != Gone || building.tapes > 0) continue;
+                // (What is on a recording can be seen again, and what lies in rubble that can break again can come back.)
+                if (now != Gone || building.tapes > 0 || pieces.MayComeBack(share.piece)) continue;
                 shares.RemoveAt(i);
                 if (--share.mark.shares == 0) RuptureMarks.Lost(share.mark);
             }

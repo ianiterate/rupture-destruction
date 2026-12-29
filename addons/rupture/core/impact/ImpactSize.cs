@@ -36,7 +36,7 @@ namespace Rupture.Editor
         public static ImpactSize OfBake(BakedStructure baked)
         {
             var size = new ImpactSize { elements = baked.elements.Length, shapes = baked.shapes.Length, pieces = baked.pieceCount, mass = baked.totalMass };
-            foreach (var shape in baked.shapes) size.storedCorners += Corners(shape);
+            foreach (var shape in baked.shapes) size.storedCorners += Corners(shape) + (shape.smallerMesh ? shape.smallerMesh.vertexCount : 0f);
             foreach (var decoration in baked.decorations) size.storedCorners += Corners(decoration);
             foreach (var element in baked.elements)
                 size.corners += Corners(baked.shapes[element.shape]) + (element.decoration > 0 ? Corners(baked.decorations[element.decoration - 1]) : 0f);

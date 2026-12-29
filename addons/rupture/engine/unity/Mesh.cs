@@ -129,6 +129,27 @@ public sealed class Mesh : Object
     public void GetUVs(int c, List<Vector2> into) { into.Clear(); if (c == 0) into.AddRange(uvs); else if (more[c] is { } all) foreach (var one in all) into.Add(new Vector2(one.x, one.y)); }
     public void GetUVs(int c, List<Vector4> into) { into.Clear(); if (c == 0) foreach (var one in uvs) into.Add(new Vector4(one.x, one.y, 0f, 0f)); else if (more[c] is { } all) into.AddRange(all); }
     public uint GetIndexCount(int sub) => (uint)subs[sub].Length;
+
+    /// <summary>Where the corner numbers of a sub-mesh begin among those of all of them.</summary>
+    public uint GetIndexStart(int sub)
+    {
+        int start = 0;
+        for (int i = 0; i < sub; i++) start += subs[i].Length;
+        return (uint)start;
+    }
+
+    /// <summary>Writes a run of corner numbers, all in one sub-mesh. Where they are all the same nothing is drawn of those triangles, and what draws the rest of it stays as it is.</summary>
+    public void SetIndexBufferData(int[] numbers, int from, int start, int count, Rendering.MeshUpdateFlags flags = Rendering.MeshUpdateFlags.None)
+    {
+        int sub = 0;
+        for (; start >= subs[sub].Length; sub++) start -= subs[sub].Length;
+        Array.Copy(numbers, from, subs[sub], start, count);
+        Await();
+        if (!made.TryGetValue(sub, out var one) || stale.Contains(sub)) return;
+        if (numbers.AsSpan(from, count).ContainsAnyExcept(numbers[from])) { Changes++; stale.Add(sub); }
+        else MeshMaker.Blank(one, start, count);
+    }
+
     public void RecalculateTangents() { }
 
     public void RecalculateNormals()

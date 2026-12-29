@@ -21,6 +21,7 @@ namespace Rupture.Baked
         readonly PieceCracks cracked;
         readonly Connectivity connectivity;
         readonly WholeParts whole;
+        readonly PartShapes partShapes;
 
         readonly HashSet<int> touched = new();                                  // the loose parts that lost a piece in this break
         readonly HashSet<int> brokenInto = new(), alreadyIn = new();            // elements, pieces
@@ -43,6 +44,7 @@ namespace Rupture.Baked
             cracked = building.cracked;
             connectivity = building.connectivity;
             whole = new WholeParts(building);
+            partShapes = building.partShapes;
         }
 
         /// <summary>
@@ -100,10 +102,12 @@ namespace Rupture.Baked
                 int was = pieces.state[g];
                 if (was == Gone) continue;
                 index++;
+                bool again = was >= 0 && !how.allDebris && partShapes.CanBreakAgain(bodies.all[was]);
                 TakeOut(g, was);
                 if (was == Standing && BakedBuilding.FrozenBodies > 0) { low = Vector3.Min(low, pieces.centre[g]); high = Vector3.Max(high, pieces.centre[g]); }
                 mass += pieces.mass[g];
                 if (how.remove) continue;
+                if (again) { BreakAgain(g, was, point, how, ref bodiesLeft); continue; }
                 Vector3 own = Scattered(how.each != null ? how.velocity + how.each[g] : how.velocity, how.spread);
                 if (bodiesLeft > 0 && IsWorthBody(g, how) && GetsBody(g, was, own, point, how)) bodiesLeft--;
                 else if (index % stride == 0) debris.AsDebris(g, was, own, point, how);
@@ -114,6 +118,19 @@ namespace Rupture.Baked
             if (low.x <= high.x) BakedBuilding.WakeAbove(transform.TransformPoint((low + high) * 0.5f), (high - low).magnitude * 0.5f + 0.5f);
             foreach (int id in touched) connectivity.Resplit(bodies.all[id]);
             return mass;
+        }
+
+        // A piece that lay loose by itself breaks into its smaller ones, each on its own way, and one of those goes to crumbs.
+        void BreakAgain(int g, int was, Vector3 point, Loosening how, ref int bodiesLeft)
+        {
+            var (first, end) = pieces.SmallerOf(g);
+            if (first == end) debris.AsDebris(g, was, Scattered(how.velocity, how.spread), point, how);
+            for (int s = first; s < end; s++)
+            {
+                Vector3 own = Scattered(how.velocity, how.spread);
+                if (bodiesLeft > 0 && IsWorthBody(s, how) && GetsBody(s, was, own, point, how)) bodiesLeft--;
+                else debris.AsDebris(s, was, own, point, how);
+            }
         }
 
         // How many of the pieces may get bodies of their own, and every so-many-th that is left goes on as debris.

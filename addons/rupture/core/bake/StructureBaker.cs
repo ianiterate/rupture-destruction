@@ -45,6 +45,7 @@ namespace Rupture.Editor
             var shape = ShapeCutter.Cut(m, options, 0);
             var made = (shape.pieces.Length, shape.pieceMesh.vertexCount);
             Object.DestroyImmediate(shape.pieceMesh);
+            Object.DestroyImmediate(shape.smallerMesh);
             return made;
         }
 
@@ -93,6 +94,7 @@ namespace Rupture.Editor
                 if (key != null && numberOf.TryGetValue(key, out int number)) return number;
                 var shape = ShapeCutter.Cut(element, options, seed);
                 meshes.Add(shape.pieceMesh);
+                if (shape.smallerMesh) meshes.Add(shape.smallerMesh);
                 shape.surface = Index(materials, element.surface);
                 shape.inside = Index(materials, element.inside ? element.inside : element.surface);
                 shape.physical = Index(physical, element.material);
