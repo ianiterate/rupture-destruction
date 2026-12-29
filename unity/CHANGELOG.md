@@ -5,6 +5,11 @@ All notable changes to this package are listed here. The format follows [Keep a 
 ## [0.1.0] - Unreleased
 
 ### Added
+- `BakedBuilding.rubbleBreaks`, off by default: rubble can be broken as often as it is hit. Merged rubble is loose parts again where something strikes
+  it, and only there; what lay on that falls, crumbs too; and what lies still is merged again. A loose piece goes into about four smaller pieces at the
+  next blow, and those into crumbs: bake a building again after you switch it on, for the smaller pieces are cut there (the scene check says so when
+  that was forgotten). The same blows end the same with a Rupture World, and a recording shows it. With it off every building falls and lies as before.
+- Benchmark: `RuptureBenchmark.strikes` lets the buildings come down and lie still, and then measures while so many heavy balls strike the rubble.
 - Benchmark: `RuptureBenchmark.marks` gives each building that falls so many bullet marks first, spread over its sides, to see what marks cost.
 - The benchmark's numbers are kept in `Documentation~/benchmarks`, and each change to Rupture is measured against them before it goes in: blocks, towers, a street, a tower with 500
   bullet marks and overloaded towers. `Documentation~/performance.md` shows them.
@@ -132,6 +137,7 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - Rupture Dust also throws chips at every break (`chipsPerCubicMetre`, `mostChipsPerBreak`, `chipColour`, `ChipsThrown`).
 
 ### Fixed
+- Leaving a scene while a replay plays in it gave an error.
 - A building that was destroyed while rubble of its was being merged into the ground was taken off `BakedBuilding.FrozenBodies` twice. The count could go below zero, and `maxSettled` let more lie about than it says.
 - A blow or a blast on metal whose mesh is gone leaves nothing behind, and one on a mesh without normals dents it as any other.
 - With `showDents` off steel that is heated stays straight too. Steel that a blow is too light to bend no longer takes a place among what is bent.

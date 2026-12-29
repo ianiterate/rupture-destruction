@@ -78,7 +78,7 @@ public partial class RuptureBench : IBenchmarkRun
     {
         results.Clear();
         Report = Comparison = string.Empty;
-        copies = OfBuildings ? new BuildingCopies(Template, BuildingCounts, Rubble, Math.Max(0, StandBy)) { Marks = Marks, With = With } : new ObjectCopies(Template, Counts, Pieces, Spacing);
+        copies = OfBuildings ? new BuildingCopies(Template, BuildingCounts, Rubble, Math.Max(0, StandBy)) { Marks = Marks, Strikes = Strikes, With = With } : new ObjectCopies(Template, Counts, Pieces, Spacing);
         measured = RupturePerf.Enabled;
         RupturePerf.Enabled = true;
         stage?.Dispose();
@@ -137,8 +137,15 @@ public partial class RuptureBench : IBenchmarkRun
         copies.Break(run);
         run.breakMs = (float)(Since(struck) * 1000.0);
         int before = RuptureDebris.Active;      // (specks the buildings warm the graphics card with)
+        if (copies.LiesFor > 0f)
+        {
+            await Sample(copies.LiesFor, 0, 0L);
+            await Sample(2f * Lead, 0, 0L);
+            (run.standingMs, struck) = (sampler.Mean, 0L);
+        }
+
         // (From the break itself: the frame it is in is the one that stutters.)
-        await Sample(Seconds > 0f ? Seconds : OfBuildings ? 8f : 5f, 0, struck);
+        await Sample(Seconds > 0f ? Seconds : OfBuildings ? 8f : 5f, 0, struck, copies.Step);
         sampler.Fill(run);
         run.debris = OfBuildings ? Math.Max(0, mostDebris - before) : 0;
         copies.Count(run);
@@ -149,7 +156,7 @@ public partial class RuptureBench : IBenchmarkRun
     }
 
     // Reads a fixed number of frames, one for each physics step in the time, after leaving some to settle.
-    async Task Sample(float time, int settle, long from)
+    async Task Sample(float time, int settle, long from, Action eachStep = null)
     {
         for (int i = 0; i < settle; i++) await Frame();
         mostDebris = 0;
@@ -157,6 +164,7 @@ public partial class RuptureBench : IBenchmarkRun
         int frames = Math.Max(5, Mathf.RoundToInt(time / clock.StepSeconds));
         for (int i = 0; i < frames; i++)
         {
+            eachStep?.Invoke();
             await Frame();
             sampler.Frame();
             mostDebris = Math.Max(mostDebris, RuptureDebris.Active);

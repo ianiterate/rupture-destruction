@@ -68,8 +68,8 @@ namespace Rupture.Baked
                 for (int i = 0; i < building.bodies.all.Count; i++)
                 {
                     var body = building.bodies.all[i];
-                    // (What hangs in a field lies on nothing.)
-                    if (!body.active || !body.frozen || body.IsLeaving || body.left.Hangs) continue;
+                    // (What hangs in a field lies on nothing. What came back out of the merged rubble knows what it lies on: see RubbleMemory.)
+                    if (!body.active || !body.frozen || body.IsLeaving || body.left.Hangs || body.asMerged) continue;
                     Vector3 c = body.Centre;
                     if (c.y < point.y - 0.5f) continue;
                     float reach = radius + body.radius + 0.5f;

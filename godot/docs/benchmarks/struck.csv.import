@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://d2wgr5px3efam"
+
+[deps]
+
+files=["res://docs/benchmarks/struck.pieces.translation", "res://docs/benchmarks/struck.ready.translation", "res://docs/benchmarks/struck.standing.translation", "res://docs/benchmarks/struck.break.translation", "res://docs/benchmarks/struck.mean.translation", "res://docs/benchmarks/struck.fps.translation", "res://docs/benchmarks/struck.median.translation", "res://docs/benchmarks/struck.one.translation", "res://docs/benchmarks/struck.worst.translation", "res://docs/benchmarks/struck.gpu.translation", "res://docs/benchmarks/struck.gpu.translation", "res://docs/benchmarks/struck.main.translation", "res://docs/benchmarks/struck.render.translation", "res://docs/benchmarks/struck.physics.translation", "res://docs/benchmarks/struck.draw.translation", "res://docs/benchmarks/struck.batches.translation", "res://docs/benchmarks/struck.set.translation", "res://docs/benchmarks/struck.triangles.translation", "res://docs/benchmarks/struck.shadow.translation", "res://docs/benchmarks/struck.moving.translation", "res://docs/benchmarks/struck.standing.translation", "res://docs/benchmarks/struck.broken.translation", "res://docs/benchmarks/struck.ms.translation", "res://docs/benchmarks/struck.checksum.translation", "res://docs/benchmarks/struck.chunk.translation", "res://docs/benchmarks/struck.chunk.translation", "res://docs/benchmarks/struck.debris.translation"]
+
+source_file="res://docs/benchmarks/struck.csv"
+dest_files=["res://docs/benchmarks/struck.pieces.translation", "res://docs/benchmarks/struck.ready.translation", "res://docs/benchmarks/struck.standing.translation", "res://docs/benchmarks/struck.break.translation", "res://docs/benchmarks/struck.mean.translation", "res://docs/benchmarks/struck.fps.translation", "res://docs/benchmarks/struck.median.translation", "res://docs/benchmarks/struck.one.translation", "res://docs/benchmarks/struck.worst.translation", "res://docs/benchmarks/struck.gpu.translation", "res://docs/benchmarks/struck.gpu.translation", "res://docs/benchmarks/struck.main.translation", "res://docs/benchmarks/struck.render.translation", "res://docs/benchmarks/struck.physics.translation", "res://docs/benchmarks/struck.draw.translation", "res://docs/benchmarks/struck.batches.translation", "res://docs/benchmarks/struck.set.translation", "res://docs/benchmarks/struck.triangles.translation", "res://docs/benchmarks/struck.shadow.translation", "res://docs/benchmarks/struck.moving.translation", "res://docs/benchmarks/struck.standing.translation", "res://docs/benchmarks/struck.broken.translation", "res://docs/benchmarks/struck.ms.translation", "res://docs/benchmarks/struck.checksum.translation", "res://docs/benchmarks/struck.chunk.translation", "res://docs/benchmarks/struck.chunk.translation", "res://docs/benchmarks/struck.debris.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

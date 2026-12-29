@@ -108,11 +108,12 @@ namespace Rupture
         public sealed class Batch
         {
             internal Vector3 origin; internal long cell;
-            internal readonly List<(Mesh mesh, int sub, Material material, Matrix4x4 toWorld)> parts = new();
-            internal readonly List<(Vector3 centre, Quaternion rotation, Vector3 size, int layer)> boxes = new();
-            internal readonly List<(Mesh hull, Matrix4x4 toWorld, int layer)> hulls = new();
+            internal readonly List<(Mesh mesh, int sub, Material material, Matrix4x4 toWorld, Group group)> parts = new();
+            internal readonly List<(Vector3 centre, Quaternion rotation, Vector3 size, int layer, Group group)> boxes = new();
+            internal readonly List<(Mesh hull, Matrix4x4 toWorld, int layer, Group group)> hulls = new();
+            internal readonly List<Group> groups = new();   // (none: what it brings stays together for good)
             internal Mesh visual; internal Material[] looks;
-            internal readonly List<(int layer, Mesh mesh)> collision = new();
+            internal readonly List<(int layer, Mesh mesh, Group group)> collision = new();
             internal bool onTape;   // of a building that is being recorded: a playback shows it itself
             internal Task cooking; internal Action inPlace; internal int steps;
             /// <summary>Called off: the parts it was to replace have been disturbed. Nothing of it reaches the scene.</summary>
@@ -123,14 +124,19 @@ namespace Rupture
             /// <summary>Something drawn: one sub-mesh of a mesh, with its material, where it lies.</summary>
             public void Add(Mesh mesh, int subMesh, Material material, Matrix4x4 toWorld)
             {
-                if (mesh && material && subMesh >= 0 && subMesh < mesh.subMeshCount) parts.Add((mesh, subMesh, material, toWorld));
+                if (mesh && material && subMesh >= 0 && subMesh < mesh.subMeshCount) parts.Add((mesh, subMesh, material, toWorld, Last));
             }
             /// <summary>Something solid, as a box.</summary>
-            public void AddBox(Vector3 centre, Quaternion rotation, Vector3 size, int layer) => boxes.Add((centre, rotation, size, layer));
+            public void AddBox(Vector3 centre, Quaternion rotation, Vector3 size, int layer) => boxes.Add((centre, rotation, size, layer, Last));
             /// <summary>Something solid, as a convex hull (a readable mesh of a few corners).</summary>
-            public void AddHull(Mesh hull, Matrix4x4 toWorld, int layer) { if (hull) hulls.Add((hull, toWorld, layer)); }
+            public void AddHull(Mesh hull, Matrix4x4 toWorld, int layer) { if (hull) hulls.Add((hull, toWorld, layer, Last)); }
             /// <summary>Call it off (a part it was to replace has moved again).</summary>
             public void Cancel() => Cancelled = true;
+
+            /// <summary>What is added from now on goes into this group, until the next is begun: it can be taken out of the rubble again by itself.</summary>
+            internal void Begin(Group group) => groups.Add(group);
+
+            Group Last => groups.Count > 0 ? groups[^1] : null;
         }
 
         readonly List<Batch> flying = new();
@@ -158,7 +164,7 @@ namespace Rupture
             BuildVisual(b);
             BuildCollision(b);
             var ids = new List<EntityId>();
-            foreach (var (_, mesh) in b.collision) ids.Add(mesh.GetEntityId());
+            foreach (var (_, mesh, _) in b.collision) ids.Add(mesh.GetEntityId());
             b.cooking = ids.Count == 0 ? Task.CompletedTask : Work.Run(() => { foreach (var id in ids) Physics.BakeMesh(id, false); });
             flying.Add(b);
         }
@@ -204,7 +210,7 @@ namespace Rupture
         static void Discard(Batch b)
         {
             Disposal.Destroy(b.visual);
-            foreach (var (_, mesh) in b.collision) Disposal.Destroy(mesh);
+            foreach (var (_, mesh, _) in b.collision) Disposal.Destroy(mesh);
         }
 
         /// <summary>

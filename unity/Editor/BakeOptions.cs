@@ -19,5 +19,7 @@ namespace Rupture.Editor
         public float roughness = 0.035f;
         /// <summary>The size of the bumps on a roughened face, m.</summary>
         public float roughGrain = 0.22f;
+        /// <summary>How many smaller pieces a loose piece breaks into when it is struck again, at most (see <see cref="Baked.BakedBuilding.rubbleBreaks"/>). They are cut with the rest: a light piece into fewer, glass and steel into none. 0: a loose piece that is struck goes to crumbs.</summary>
+        public int smallerPieces;
     }
 }

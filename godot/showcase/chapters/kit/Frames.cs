@@ -100,6 +100,7 @@ static class Frames
     {
         var made = RuptureSamples.Tower(5, 4, 3);
         made.Name = "Tower";
+        RuptureSamples.Give(made, ("rubble_breaks", true));     // (as often as it is hit: on as it is baked)
         return made;
     }
 }

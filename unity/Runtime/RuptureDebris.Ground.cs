@@ -16,7 +16,7 @@ namespace Rupture
             {
                 var c = hits[i].collider;
                 if (c.attachedRigidbody || hits[i].point.y <= best) continue;
-                if (c.GetComponentInParent<IRuptureTarget>() != null) continue;
+                if (RubbleTarget.MayGo(c)) continue;
                 best = hits[i].point.y;
             }
             return best;

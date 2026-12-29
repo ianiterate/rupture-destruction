@@ -24,7 +24,7 @@ namespace Rupture.Showcase
         private protected override void Build()
         {
             tower = Raise("Tower", Vector3.zero);
-            Offer("Tower", tower, "largeToSmall", "safety", "landingCrackReach", "splitAbove", "crushAbove", "debrisBelow", "raggedBreak", "pieceLife");
+            Offer("Tower", tower, "rubbleBreaks", "largeToSmall", "safety", "landingCrackReach", "splitAbove", "crushAbove", "debrisBelow", "raggedBreak", "pieceLife");
             Offer("Dust", Common.Dust, "colour", "perCubicMetre", "mostPerBreak", "perBlast", "noneBelow");
             Offer("Small rubble", Common.Debris, "capacity", "reserve", "bounce", "friction", "sinkTime", "shadowDistance");
             Offer("Rubble at rest", RubbleField.Instance, "maxTriangles", "shadows", "cellSize", "joinAbove", "joinTriangles");

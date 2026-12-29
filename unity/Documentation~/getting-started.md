@@ -101,6 +101,23 @@ crushed. Tick **Large To Small** on the Baked Building, under **Giving way and c
   and they cost physics time: see
   [Performance](performance.md).
 
+### Let the rubble break again
+
+Rubble that has come to rest is merged into the ground: it costs next to nothing there, and nothing can break it any more. Tick
+**Rubble Breaks** on the Baked Building, under **Settling**, and it can be broken as often as it is hit:
+
+- Strike merged rubble and a heap of a few metres there is loose parts again, each where it lay. The rest stays merged.
+- What the blow reaches breaks, a size smaller each time: a part goes into the pieces it was cut into, a piece into about four
+  smaller ones, and one of those into crumbs. A blow that has not got the energy for that only pushes it.
+- What lay on top of what is struck away falls, with the crumbs on it.
+- Glass and steel are not cut smaller: glass goes to crumbs at once and steel stays as it is.
+- What nobody strikes again is merged again after **Merge Settled After** seconds.
+- Press **Bake** again after you tick it: the smaller pieces are cut there. Without them a loose piece goes straight to crumbs, and
+  the scene check says so. The bake takes longer and its file is larger: see [Performance](performance.md).
+- With a [Rupture World](components/RuptureWorld.md) the same blows end the same in every round. A recording shows it too.
+
+Parts heavier than **Merge Below Mass** were never merged, and break with this on or off.
+
 ### Let one building knock over the next
 
 Nothing to switch on: fell a tall building against its neighbour and it pushes the neighbour over, away from the blow,

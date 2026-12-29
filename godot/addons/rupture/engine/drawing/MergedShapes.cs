@@ -38,7 +38,7 @@ sealed class MergedShapes : IDisposable
     {
         var dots = new List<float>();
         var tints = Array.Exists(s.materials, m => m is { ShowsVertexColours: true }) ? new List<byte>() : null;       // (null: no material shows any)
-        foreach (var shape in s.shapes) { Take(shape.whole, dots, tints); Take(shape.pieceMesh, dots, tints); }
+        foreach (var shape in s.shapes) { Take(shape.whole, dots, tints); Take(shape.pieceMesh, dots, tints); Take(shape.smallerMesh, dots, tints); }
         if (s.decorations != null) foreach (var d in s.decorations) Take(d.mesh, dots, tints);
         int high = Math.Max(1, (dots.Count / DotNumbers + Wide - 1) / Wide);
         var bytes = new byte[Wide * high * DotNumbers * sizeof(float)];

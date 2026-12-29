@@ -30,7 +30,8 @@ namespace Rupture.Showcase
                 (one.safety, one.raggedBreak, one.landingCrackReach) = (1.5f, 0.8f, 3f);
             }),
             ("Small building", () => Dressed(SampleBuilding.Create(Vector3.zero)), _ => { }),
-            ("Tower", () => Dressed(SampleTower.Create(Vector3.zero, 5, 4, 3)), _ => { }),
+            // (Its rubble breaks as often as it is hit: that has to be on as it is baked.)
+            ("Tower", () => BreaksAgain(Dressed(SampleTower.Create(Vector3.zero, 5, 4, 3))), _ => { }),
             // Tall on a small foot: when it is struck out at one side it goes over, onto the next.
             ("Slim tower", () => Dressed(SampleTower.Create(Vector3.zero, 5, 1, 1)), one => (one.toppleTilt, one.toppleTurn, one.breakSpeed, one.landingCrackReach, one.raggedBreak) = (2f, 0.02f, 2f, 0f, 0.5f)),
             ("Low building", () => Dressed(SampleTower.Create(Vector3.zero, 2, 2, 2)), Shaken),
@@ -46,11 +47,15 @@ namespace Rupture.Showcase
 
         /// <summary>Makes all of them again.</summary>
         [MenuItem("Window/Rupture/Testing Hall/Bake Its Buildings")]
-        internal static void MakeAll()
+        internal static void MakeAll() => MakeOnly("");
+
+        /// <summary>Makes one of them again, and leaves the others as they are.</summary>
+        /// <param name="only">Its name; empty for all of them.</param>
+        internal static void MakeOnly(string only)
         {
             string folder = Folder();
             Directory.CreateDirectory(folder);
-            foreach (var (name, make, set) in all) Make(folder, name, make, set);
+            foreach (var (name, make, set) in all) if (only.Length == 0 || only == name) Make(folder, name, make, set);
             AssetDatabase.SaveAssets();
         }
 
@@ -88,6 +93,12 @@ namespace Rupture.Showcase
                 one.sharedMaterial = Look(one.sharedMaterial.name.Contains("Glass") ? "TowerGlass" : one.sharedMaterial.name.Contains("Stone") ? "Stone" : "Concrete");
             made.inside = Look("Broken");
             return made.gameObject;
+        }
+
+        static GameObject BreaksAgain(GameObject made)
+        {
+            made.GetComponent<BakedBuilding>().rubbleBreaks = true;
+            return made;
         }
 
         /// <summary>One of the showcase's materials.</summary>

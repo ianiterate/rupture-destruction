@@ -25,6 +25,7 @@ Unity 6.7 with its Universal Render Pipeline, on an Apple M5 Pro, 28 December 20
 | A tower with 500 bullet marks | 4,796 | 0.6 | 3.3 | 6.7 | 7.8 | 1.2 |
 | An overloaded tower | 4,796 | 0.3 | 5.2 | 9.9 | 10.9 | 1.5 |
 | Four overloaded towers | 19,184 | 0.3 | 8.6 | 21 | 29 | 1.9 |
+| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,796 | 0.9 | 3.3 | 10.8 | 13.2 | 1.3 |
 
 ### Godot
 
@@ -41,6 +42,7 @@ Godot 4.8 with Forward+, on an Apple M5 Pro, 28 December 2026, the quickest of 5
 | A tower with 500 bullet marks | 4,692 | 1.7 | 4.8 | 14.0 | 21 | 2.0 |
 | An overloaded tower | 4,692 | 0.8 | 6.2 | 14.7 | 27 | 2.4 |
 | Four overloaded towers | 18,768 | 0.9 | 8.1 | 22 | 25 | 2.8 |
+| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,692 | 1.5 | 5.7 | 14.3 | 19.0 | 2.4 |
 <!-- /both -->
 
 How to read them:

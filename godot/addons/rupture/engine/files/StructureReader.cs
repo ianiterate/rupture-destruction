@@ -39,7 +39,14 @@ class StructureReader : PartReader
 
     BakedPiece Piece() => new() { subMeshSurface = I(), subMeshInside = I(), hull = (HullKind)I(), boxCentre = V(), boxSize = V(), hullStart = I(), hullCount = I(), centre = V(), volume = F(), bounds = Box() };
 
-    BakedShape Shape() => new() { whole = Mesh(), wholeMaterials = Many(I), pieceMesh = Mesh(), pieces = Many(Piece), links = Many(Link), hullPoints = Many(V), surface = I(), inside = I(), physical = I(), bounds = Box(), volume = F() };
+    BakedShape Shape()
+    {
+        var s = new BakedShape { whole = Mesh(), wholeMaterials = Many(I), pieceMesh = Mesh(), pieces = Many(Piece), links = Many(Link), hullPoints = Many(V), surface = I(), inside = I(), physical = I(), bounds = Box(), volume = F() };
+        if (version < 5) return s;
+        s.smaller = Many(Piece);
+        if (s.smaller.Length > 0) { s.firstSmaller = Many(I); s.smallerMesh = Mesh(); }
+        return s;
+    }
 
     BakedElement Element()
     {

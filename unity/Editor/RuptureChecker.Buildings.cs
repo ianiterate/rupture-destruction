@@ -68,6 +68,9 @@ namespace Rupture.Editor
                     else found.Doubtful(one, $"{one.name}: {Says} Bake it again.");
                 }
 
+                if (one.rubbleBreaks && !one.structure.HasSmallerPieces && one.TryGetComponent<BreakableBuilding>(out var from))
+                    found.Doubtful(one, $"{one.name}: Rubble Breaks is on, but it was baked with that off, so a loose piece that is struck goes to crumbs at once and not into smaller pieces first. Press Bake.", () => BreakableBuildingBaker.Bake(from));
+
                 if (one.mergeDraws)
                     foreach (string line in UnmergedParts.Of(one.structure).ToMend()) found.Doubtful(one, $"{one.name}: {line}");
                 var floating = FloatingParts.Find(one.structure);

@@ -44,6 +44,17 @@ sealed class MeshMaker
         if (triangles.Length > 0) new MeshMaker(from).Fill(into, triangles, whole, ownTangents ? from.tangents : null);
     }
 
+    /// <summary>Some triangles of a Godot mesh are drawn no more: all their corners are its first one. The rest of it is left as it is.</summary>
+    /// <param name="made">The mesh, of one surface.</param>
+    /// <param name="start">Their first corner number,</param>
+    /// <param name="count">and how many of those.</param>
+    internal static void Blank(ArrayMesh made, int start, int count)
+    {
+        if (made.GetSurfaceCount() == 0) return;
+        int wide = made.SurfaceGetArrayLen(0) <= ushort.MaxValue + 1 ? sizeof(ushort) : sizeof(int);
+        RenderingServer.MeshSurfaceUpdateIndexRegion(made.GetRid(), 0, start * wide, new byte[count * wide]);
+    }
+
     void Fill(ArrayMesh into, int[] triangles, bool whole, Vector4[] given)
     {
         if (whole) for (int i = 0; i < at.Length; i++) Add(i);

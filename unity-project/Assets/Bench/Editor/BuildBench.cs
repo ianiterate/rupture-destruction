@@ -27,6 +27,19 @@ static class BuildBench
         EditorApplication.Exit(made ? 0 : 1);
     }
 
+    // (Kept as a prefab: in the scene it would stand beside what is measured.)
+    static BakedBuilding Tower(string name, bool rubbleBreaks)
+    {
+        var tower = SampleTower.Create(Vector3.zero);
+        tower.GetComponent<BakedBuilding>().rubbleBreaks = rubbleBreaks;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        BreakableBuildingBaker.Bake(tower, $"{Folder}/{name}.asset");
+        Debug.Log($"Benchmark: build of {name}, baked in {clock.Elapsed.TotalSeconds:0.0} s, {new System.IO.FileInfo($"{Folder}/{name}.asset").Length / 1e6:0.0} MB");
+        var kept = PrefabUtility.SaveAsPrefabAsset(tower.gameObject, $"{Folder}/{name}.prefab");
+        UnityEngine.Object.DestroyImmediate(tower.gameObject);
+        return kept.GetComponent<BakedBuilding>();
+    }
+
     static bool Make(string to)
     {
         AssetDatabase.DeleteAsset(Folder);
@@ -38,12 +51,10 @@ static class BuildBench
         GraphicsSettings.defaultRenderPipeline = pipeline;
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-        var tower = SampleTower.Create(Vector3.zero);
-        BreakableBuildingBaker.Bake(tower, Folder + "/Tower.asset");
-        // (Kept as a prefab: in the scene it would stand beside what is measured.)
-        var kept = PrefabUtility.SaveAsPrefabAsset(tower.gameObject, Folder + "/Tower.prefab");
-        UnityEngine.Object.DestroyImmediate(tower.gameObject);
-        new GameObject("Benchmark").AddComponent<BenchPlayer>().Building = kept.GetComponent<BakedBuilding>();
+        var (tower, breaksAgain) = (Tower("Tower", false), Tower("Tower that breaks again", true));
+        var player = new GameObject("Benchmark").AddComponent<BenchPlayer>();
+        player.Building = tower;
+        player.BreaksAgain = breaksAgain;
         string path = Folder + "/Bench.unity";
         EditorSceneManager.SaveScene(scene, path);
 

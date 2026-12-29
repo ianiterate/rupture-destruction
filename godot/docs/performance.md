@@ -99,6 +99,7 @@ godot --path . res://addons/rupture/bench/bench.tscn -- --buildings 1,4 --templa
 | `--pieces 30` | How many pieces the block is cut into. |
 | `--stand-by 9` | How many more stand beside those that fall. |
 | `--marks 500` | How many bullet marks each building that falls gets first. |
+| `--strikes 15` | So many heavy balls strike the rubble once it lies, and those frames are measured in place of the fall. |
 | `--with strain=true,safety=1.3` | Settings for the buildings of this run, by their names. The scene they come from stays as it is. |
 | `--rubble 1:1,2.5:4` | For buildings: chunk size and chunk amount, one run for each. |
 | `--seconds 5`, `--no-shadows` | How long to measure; without shadows. |
@@ -152,6 +153,7 @@ Godot 4.8 with Forward+, on an Apple M5 Pro, 28 December 2026, the quickest of 5
 | A tower with 500 bullet marks | 4,692 | 1.7 | 4.8 | 14.0 | 21 | 2.0 |
 | An overloaded tower | 4,692 | 0.8 | 6.2 | 14.7 | 27 | 2.4 |
 | Four overloaded towers | 18,768 | 0.9 | 8.1 | 22 | 25 | 2.8 |
+| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,692 | 1.5 | 5.7 | 14.3 | 19.0 | 2.4 |
 <!-- /godot -->
 
 (The blocks are of 30 pieces each and all break in one frame. The overloaded towers have `strain` with a `safety` of 1.5, `bending` and
@@ -218,6 +220,23 @@ each in turns, the work of a frame over the 700 frames after the blow, ms:
 | Six tenths of the floor, along one side | 3.0, 4.1 | 13, 17 | 25, 35 | 774, 1,133 |
 
 Other programs ran on the machine: read the difference. More of the rubble is real loose parts, and that is what costs. A lower `max_bodies` costs less.
+
+### Rubble that breaks again
+
+The same tower of twelve storeys, brought down and left until all of it lies still. Then 15 balls of two tonnes strike the rubble at 30 m/s, one every 0.4
+seconds. An exported release, 1920 x 1080, with **Rubble Breaks** off and on, the quickest of three runs of each in turns, the work of a frame in ms:
+
+| | Lying still | While struck, mean | 1% worst | Worst |
+| --- | ---: | ---: | ---: | ---: |
+| One tower | 1.5, 1.6 | 2.6, 5.9 | 6.5, 13 | 11, 17 |
+| Four towers, 15 balls each | 1.7, 1.7 | 4.4, 7.2 | 9.9, 17 | 15, 22 |
+| One tower with Strain, Bending and Large To Small | 1.2, 1.3 | 1.2, 6.9 | 1.5, 17 | 5.8, 22 |
+| Four of those | 1.1, 1.1 | 1.2, 6.6 | 2.2, 14 | 17, 20 |
+
+- Rubble that lies still costs the same with it on. What costs is what is struck loose, and with it off nothing comes loose.
+- The first blow on a high heap costs most, for all that lies on what it takes away comes loose in that one step.
+- With it off, buildings fall and lie the same to the last piece as before there was such a setting.
+- The smaller pieces make a bake take longer and its file larger. Turn it on only for buildings whose rubble the player can strike.
 
 ## Staying inside a frame
 

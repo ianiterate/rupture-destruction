@@ -31,6 +31,7 @@ namespace Rupture.Baked
             public int with;                    // what the whole element goes with; ElementBroken: see rides
             public int[] rides;                 // per line
             public float born;
+            public bool away;                   // all of it lies in rubble that can break again: its lines do not count among the open ones
             public int moves = Unknown;         // how often it had gone elsewhere when it was last looked at (see BuildingPieces.moves)
         }
 
@@ -154,7 +155,7 @@ namespace Rupture.Baked
             var before = one.lines;
             var to = e.toStructure * Matrix4x4.Scale(new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z));
             one.lines = CrackLines.Of(one.map, one.ends, style, salt, to, to.inverse.MultiplyVector(Vector3.up).normalized, before: before);
-            open += one.lines.Open - (before?.Open ?? 0);
+            if (!one.away) open += one.lines.Open - (before?.Open ?? 0);
             before?.Dispose();
             all[one.element] = one;
             Grow(one);
@@ -179,7 +180,7 @@ namespace Rupture.Baked
             foreach (var one in all.Values) Follow(one);
             foreach (int m in gone)
             {
-                open -= all[m].lines.Open;
+                if (!all[m].away) open -= all[m].lines.Open;
                 all[m].lines.Dispose();
                 all.Remove(m);
             }
@@ -224,8 +225,12 @@ namespace Rupture.Baked
                 }
             }
 
+            if (building.replay != null) return;
+            bool away = !any && pieces.SomeMayComeBack(m);
+            if (away != one.away) open += away ? -one.lines.Open : one.lines.Open;
+            one.away = away;
             // (What is on a recording can be seen again.)
-            if (any || building.replay != null) return;
+            if (any || away) return;
             if (building.tapes == 0) gone.Add(m);
             else one.moves = Unknown;
 

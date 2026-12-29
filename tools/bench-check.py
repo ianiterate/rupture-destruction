@@ -5,7 +5,7 @@
 
 Two runs do exactly the same work, so what makes one of them slower is another program: of every time the quickest run counts, of the rest
 the middle one. RUNS holds a folder for each run, with a table for each case (objects.csv, towers.csv...); REFERENCE holds the same tables, or
-such folders. Ends with 1 if something is slower, or does more, than it may. --keep makes the runs the reference.
+such folders. Ends with 1 if something is slower, or does more, than it may, and with 2 if there is nothing to compare a case with. --keep makes the runs the reference, for the cases that were measured.
 """
 import csv
 import datetime
@@ -18,7 +18,8 @@ import subprocess
 import sys
 
 KINDS = {'objects': 'blocks of 30 pieces, all broken at once', 'towers': 'towers of 12 storeys, brought down whole', 'street': 'tower brought down, 24 more standing by',
-         'marked': 'tower with 500 bullet marks, brought down', 'loaded': 'towers with strain, bending and large to small, brought down'}
+         'marked': 'tower with 500 bullet marks, brought down', 'loaded': 'towers with strain, bending and large to small, brought down',
+         'struck': 'fallen towers whose rubble breaks again, struck by 15 balls each'}
 # (The graphics card turns its own speed up and down with the work, so its time says less than the others.)
 # What is compared: the column, its name, by which share it may grow, and by how much it must have grown to count at all.
 TIMES = [('ready_s', 'cutting, s', 0.25, 0.15), ('standing_ms', 'standing', 0.10, 0.1), ('break_ms', 'break', 0.20, 1.0), ('mean_ms', 'mean', 0.10, 0.2), ('median_ms', 'median', 0.10, 0.2),
@@ -92,6 +93,7 @@ def keep(runs, reference, tables, count):
             out = csv.DictWriter(f, fieldnames=list(next(iter(table.values()))), lineterminator='\n')
             out.writeheader()
             out.writerows(table.values())
+    if len(tables) < len(KINDS): print(f'\nkept beside the others: {reference}'); return
     with open(os.path.join(reference, 'about.json'), 'w') as f:
         json.dump({'machine': machine(), 'system': f'{platform.system()} {platform.release()}', 'date': datetime.date.today().isoformat(), 'runs': count}, f, indent=2)
         f.write('\n')
@@ -101,19 +103,23 @@ def keep(runs, reference, tables, count):
 def main():
     runs, reference = sys.argv[1:3]
     tables, count = {}, 0
-    for kind in KINDS: tables[kind], count = taken(runs, kind)
-    if not all(tables.values()): sys.exit(f'{runs}: nothing was measured')
+    for kind in KINDS:
+        table, runs_of_it = taken(runs, kind)
+        if table: tables[kind], count = table, runs_of_it      # (not each has to be measured: see ONLY in bench.sh)
+    if not tables: sys.exit(f'{runs}: nothing was measured')
     about = os.path.join(reference, 'about.json')
     kept = json.load(open(about)) if os.path.exists(about) else {}
     same = kept.get('machine', machine()) == machine()
     if not same: print(f'The reference is from another computer ({kept["machine"]}): only the work is compared, not the times. Use --against for those.')
-    bad = []
+    bad, alone = [], []
     for kind, table in tables.items():
         old, _ = taken(reference, kind)
         if old: bad += compare(kind, table, old, same)
-        elif '--keep' not in sys.argv: sys.exit(f'{reference} holds no reference: make one with --keep')
+        else: alone.append(f'{KINDS[kind]}: {reference} holds no reference of it: make one with --keep')
+    if '--keep' in sys.argv and len(tables) < len(KINDS) and not (same and kept): sys.exit('some cases can only be kept beside others from the same computer')
     if '--keep' in sys.argv: keep(runs, reference, tables, count); return
-    print('\n' + ('\n'.join(['NOT GOOD:'] + bad) if bad else f'Good: no slower than the reference (the quickest of {count} runs).'))
+    if alone and not bad: print('\n' + '\n'.join(alone)); sys.exit(2)
+    print('\n' + ('\n'.join(['NOT GOOD:'] + bad + alone) if bad else f'Good: no slower than the reference (the quickest of {count} runs).'))
     sys.exit(bool(bad))
 
 

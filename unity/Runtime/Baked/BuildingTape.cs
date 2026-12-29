@@ -40,13 +40,13 @@ namespace Rupture.Baked
         public BuildingTape(BakedBuilding building, float now)
         {
             this.building = building;
-            piece = new int[building.PieceCount];
+            piece = new int[building.structure.CountWithSmaller];
             element = new int[building.structure.elements.Length];
             section = new int[building.structure.sections.Length];
             System.Array.Fill(piece, Standing); System.Array.Fill(element, Standing);
             Sample(now);
             changes.Clear();   // (how it was when the recording began is no change)
-            building.tapes++;
+            building.taping.Add(this);
         }
 
         /// <summary>The building it is of.</summary>
@@ -56,7 +56,7 @@ namespace Rupture.Baked
         public int Rides => rides.Count;
 
         /// <summary>The recording is dropped.</summary>
-        public void Leave() { if (building) building.tapes--; }
+        public void Leave() { if (building) building.taping.Remove(this); }
 
         /// <summary>Notes what changed and where every loose part is.</summary>
         public void Sample(float now)
@@ -118,6 +118,28 @@ namespace Rupture.Baked
             if (!building.WasMerged(ride.body, ride.use)) return false;
             ride.merged = now;
             return true;
+        }
+
+        /// <summary>A part comes back out of the merged rubble, which does not show it any more: until now it is drawn where it lay.</summary>
+        /// <param name="body">The body it was.</param>
+        /// <param name="use">Which use of that.</param>
+        /// <param name="elements">The whole elements it carries,</param>
+        /// <param name="single">and the single pieces.</param>
+        /// <param name="now">The time.</param>
+        /// <param name="lay">Where it lay.</param>
+        public void Returns(BakedBody body, int use, int[] elements, int[] single, float now, PoseTrack.Pose lay)
+        {
+            if (rideOf.TryGetValue((body, use), out int r)) rides[r].merged = float.PositiveInfinity;
+            else
+            {
+                // (It lay there before the recording began, and was taken for gone.)
+                rideOf[(body, use)] = r = rides.Count;
+                rides.Add(new Ride { body = body, use = use });
+                foreach (int m in elements) element[m] = r;
+                foreach (int g in single) piece[g] = r;
+            }
+
+            rides[r].poses.Add(now, lay);
         }
 
         /// <summary>Forgets what came before a time.</summary>

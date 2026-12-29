@@ -16,14 +16,15 @@ namespace Rupture.Editor
         /// <param name="part">The piece as it was cut.</param>
         /// <param name="amplitude">How far a corner is pushed at most, m.</param>
         /// <param name="grain">The size of the bumps, m.</param>
+        /// <param name="coarser">How many times larger the triangles are than such bumps ask for: a coarser likeness of the same face.</param>
         /// <returns>A new piece.</returns>
-        internal static MeshSlicer.Part Of(MeshSlicer.Part part, float amplitude, float grain)
+        internal static MeshSlicer.Part Of(MeshSlicer.Part part, float amplitude, float grain, float coarser = 1f)
         {
             var outer = part.Outside;
             var result = new MeshSlicer.Part();
             result.Outside.AddRange(outer);
             float f = 1f / Mathf.Max(0.02f, grain);
-            foreach (var p in Divided(part.Inside, grain * 1.5f))
+            foreach (var p in Divided(part.Inside, grain * 1.5f * coarser))
             {
                 if (OnSurface(outer, p)) { result.Inside.Add(p); continue; }
                 Vector3 push = new(

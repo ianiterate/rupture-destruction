@@ -47,6 +47,9 @@ public partial class RuptureBench : Node3D
     /// <summary>How many bullet marks each building that falls gets before it is measured, spread over its sides: what marks cost. A scene keeps 500 at most, unless a RuptureBulletMarks in it says more.</summary>
     [Export(PropertyHint.Range, "0,2000,1,or_greater")] public int Marks { get; set; }
 
+    /// <summary>How many balls of two tonnes strike the rubble of each building that fell, one every 0.4 s: what it costs to break it again (with the building's Rubble Breaks on). The rubble is then measured in place of the collapse: standing, it lies still, and after the break the balls come. 0: the collapse is measured.</summary>
+    [Export(PropertyHint.Range, "0,15,1,or_greater")] public int Strikes { get; set; }
+
     /// <summary>The chunks the buildings crumble into, one run for each: X their size, Y how many, 1 being the usual.</summary>
     [Export] public Vector2[] Rubble { get; set; } = [new(1f, 0f), new(1f, 1f), new(0.5f, 1f), new(2.5f, 1f), new(4f, 1f), new(1f, 2f), new(1f, 4f)];
 

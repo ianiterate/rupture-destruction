@@ -15,7 +15,8 @@ KEPT = {'Unity': 'unity/Documentation~/benchmarks', 'Godot': 'godot/docs/benchma
 ENGINES = {'Unity': 'Unity 6.7 with its Universal Render Pipeline', 'Godot': 'Godot 4.8 with Forward+'}
 # The case, how many at once, and what it is called.
 LINES = [('objects', '10', '10 blocks of concrete'), ('objects', '100', '100 blocks'), ('objects', '200', '200 blocks'), ('towers', '1', 'A tower of 12 storeys'), ('towers', '4', 'Four towers'),
-         ('street', '1', 'A tower, 24 more standing by'), ('marked', '1', 'A tower with 500 bullet marks'), ('loaded', '1', 'An overloaded tower'), ('loaded', '4', 'Four overloaded towers')]
+         ('street', '1', 'A tower, 24 more standing by'), ('marked', '1', 'A tower with 500 bullet marks'), ('loaded', '1', 'An overloaded tower'), ('loaded', '4', 'Four overloaded towers'),
+         ('struck', '1', 'A fallen tower whose rubble breaks again, struck by 15 heavy balls')]
 SHORT = [('towers', '1', 'A tower of 12 storeys, some 4,700 pieces'), ('towers', '4', 'Four such towers at once'), ('street', '1', 'One tower, with 24 more that stay up'), ('objects', '100', '100 blocks of concrete, 3,000 pieces')]
 
 

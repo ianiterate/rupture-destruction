@@ -55,6 +55,8 @@ public static partial class RuptureChecker
             if (asked.mergeDraws && UnmergedParts.Of(baked).ToMend is { } unmerged) found.Doubtful(building, $"{building.Name}: {unmerged}");
             if (asked.largeToSmall && !baked.KnowsStoreys)
                 found.Doubtful(building, $"{building.Name}: Large To Small is on, but it was baked before a bake found its storeys and rooms, so it breaks as if that were off. Press Bake.", fixes => fixes.Bake(building));
+            if (asked.rubbleBreaks && !baked.HasSmallerPieces)
+                found.Doubtful(building, $"{building.Name}: Rubble Breaks is on, but it was baked with that off, so a loose piece that is struck goes to crumbs at once and not into smaller pieces first. Press Bake.", fixes => fixes.Bake(building));
             return;
         }
 

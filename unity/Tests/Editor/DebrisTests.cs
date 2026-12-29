@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
@@ -127,6 +128,42 @@ namespace Rupture.Tests
             }
             TestScene.Made = string.Empty;
             yield return new ExitPlayMode();
+        }
+
+        /// <summary>Crumbs that lie on something that begins to move fall to what is below it; those beside it and far above it stay.</summary>
+        [UnityTest]
+        public IEnumerator CrumbsFallWithWhatTheyLayOn()
+        {
+            TestScene.WithGround();
+            yield return new EnterPlayMode();
+            Time.captureDeltaTime = Time.fixedDeltaTime;
+            var grey = Painted(Color.grey);
+            var under = Shelf(new Vector3(0.7f, 1.5f, 0f));
+            Shelf(new Vector3(0.7f, 1.5f, 6f));
+            Shelf(new Vector3(0.7f, 4.5f, 0f));
+            Physics.SyncTransforms();
+            foreach (var at in new[] { new Vector3(0f, 2.5f, 0f), new Vector3(0f, 2.5f, 6f), new Vector3(0f, 5.5f, 0f) })
+                for (int i = 0; i < 8; i++) RuptureDebris.Emit(at + Vector3.right * (i * 0.2f), Quaternion.identity, Vector3.one * 0.1f, Vector3.zero, Vector3.zero, grey);
+            yield return TestScene.Frames(40);
+            var box = under.GetComponent<Collider>().bounds;
+            Object.DestroyImmediate(under);
+            RuptureDebris.LetGo(new List<Bounds> { box, new(new Vector3(20f, 1.5f, 0f), Vector3.one) });
+            yield return TestScene.Frames(120);
+            var lie = new List<(Vector3 at, Vector3 speed)>();
+            RuptureDebris.Instance.Look(lie);
+            Debug.Log($"SHAPE crumbs let go: {lie.Count(c => c.at.y < 0.3f)} on the ground, {lie.Count(c => c.at.y > 0.3f)} where they were");
+            Assert.That(lie.Count(c => c.at.y < 0.3f && c.at.z < 3f), Is.EqualTo(8), "what lay on it is on the ground");
+            Assert.That(lie.Count(c => Mathf.Abs(c.at.y - 2f) < 0.1f && c.at.z > 5f), Is.EqualTo(8), "what lay beside it stays");
+            Assert.That(lie.Count(c => Mathf.Abs(c.at.y - 5f) < 0.1f), Is.EqualTo(8), "and so does what lay far over it");
+            yield return new ExitPlayMode();
+        }
+
+        static GameObject Shelf(Vector3 at)
+        {
+            var shelf = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            shelf.transform.position = at;
+            shelf.transform.localScale = new Vector3(2f, 1f, 1f);
+            return shelf;
         }
     }
 }

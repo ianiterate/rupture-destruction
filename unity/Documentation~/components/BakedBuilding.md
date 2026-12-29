@@ -83,6 +83,7 @@ As they are named in the Inspector. The name in code is the same in camelCase (`
 | Merge Settled After | `1.5` | Rubble that has lain frozen this long (s) is merged into the scene's rubble field: one mesh and one collider per ground cell, and its bodies are free again. 0: never. |
 | Merge Batch | `12` | Settled parts in one ground cell before they are merged as a batch (fewer wait a few seconds, then go anyway). |
 | Merge Below Mass | `1500` | Only settled parts lighter than this (kg) are merged; heavier ones stay bodies, which a hard enough knock sets moving again. |
+| Rubble Breaks | `off` | Rubble breaks again, as often as it is hit: merged rubble is loose parts again where something strikes it, and what lies on what is struck away falls. A loose piece that is struck breaks into a few smaller ones, and those into crumbs (for the smaller ones the building has to be baked with this on). Off: merged rubble stays as it lies for good, and a loose piece is only pushed. |
 | Impacts Per Step | `3` | Landings broken up per physics step; the rest wait their turn (the blow of a weapon never waits). |
 | Piece Life | `0` | Its small loose pieces leave after this many seconds, so that rubble does not pile up: those lighter than Piece Life Below, and the chunks that crumble off. 0: they stay, and are merged into the ground once they lie still. |
 | Piece Life Below | `50` | With Piece Life: only loose pieces lighter than this (kg) leave. Heavier ones stay. |

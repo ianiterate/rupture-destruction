@@ -105,7 +105,10 @@ What to read and listen to:
   the processor merges the parts with few corners, without a copy of the building's meshes, and larger ones are drawn by themselves.
   Vertex colours are merged too. A mesh with a second set of texture coordinates, without normals or tangents, or not readable is drawn
   piece by piece, and so is what is see-through: `RuptureChecker.Check()` says how many parts of a building, and why.
-- Settled rubble is frozen and merged into the scene's rubble field by itself, and stays.
+- Settled rubble is frozen and merged into the scene's rubble field by itself, and stays: nothing breaks it any more.
+- "Let me keep smashing the rubble": `rubbleBreaks = true` on the building, then bake again (the bake cuts the smaller pieces).
+  Struck rubble is loose parts again where it is hit, and breaks a size smaller each time: pieces, smaller pieces, crumbs. What lay on
+  top falls. It costs time only while rubble is struck. Leave it off when nothing strikes the rubble.
 - Small rubble that should disappear ("clean up the debris after ten seconds", "keep the road clear"): `pieceLife = 10f` on the
   Baked Building (seconds; 0, the default, is off). Pieces lighter than `pieceLifeBelow` (50 kg) and all chunks then leave; heavier ones
   stay. `pieceEnd` is `PieceEnd.Shrink` (default), `Sink` or `Remove`, over `endTime` (1.5 s); `lifeFromRest = true` counts from when

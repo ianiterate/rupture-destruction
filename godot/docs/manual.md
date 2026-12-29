@@ -186,6 +186,22 @@ there were any breaks as if this were off, and Rupture Check asks for a new bake
 
 The rubble is large: slabs and walls instead of crumbs. Those are real loose parts, up to `max_bodies`, and they cost physics time: see [what it costs](performance.md#from-large-to-small).
 
+## Rubble that breaks again
+
+Rubble that has come to rest becomes part of the ground: it costs next to nothing there, and nothing can break it any more. Turn **Rubble Breaks**
+on, under Settling, and it can be broken as often as it is hit:
+
+- Strike rubble on the ground and a heap of a few metres there is loose parts again, each where it lay. The rest stays as it is.
+- What the blow reaches breaks, a size smaller each time: a part goes into the pieces it was cut into, a piece into about four smaller ones, and
+  one of those into crumbs. A blow that has not got the energy for that only pushes it.
+- What lay on top of what is struck away falls, with the crumbs on it.
+- Glass and steel are not cut smaller: glass goes to crumbs at once and steel stays as it is.
+- What nobody strikes again is part of the ground again after `merge_settled_after` seconds.
+
+Bake again after you turn it on: the smaller pieces are cut there. Without them a loose piece goes straight to crumbs, and Rupture Check says so. The
+bake takes longer and its file is larger: see [what it costs](performance.md#rubble-that-breaks-again). With a
+[RuptureRepeat](tools.md#the-same-collapse-every-time) in the scene the same blows end the same in every round, and a recording shows it too.
+
 ## Making it fall as you want
 
 | You see | Change |
@@ -197,6 +213,7 @@ The rubble is large: slabs and walls instead of crumbs. Those are real loose par
 | A tall part splits upright over its whole height as it lands | Landing Crack Reach: 4 to 6 m. Then only that much of it round the blow cracks |
 | A block that falls cracks at odd angles, or lies on the ground as one large part | [Large To Small](#from-large-to-small) on: whole floors and lengths of wall, then slabs, then pieces |
 | It crumbles into too much fine stuff, or too little | Chunk Size and Chunk Amount; Piece Mass, and bake again |
+| The rubble on the ground should break too | [Rubble Breaks](#rubble-that-breaks-again) on, and bake again |
 | Small rubble should disappear after a while | Piece Life, see [below](#small-rubble-that-disappears) |
 | It should come down altogether once enough is gone | Collapse Below |
 | What fell stays standing in tall parts | Propped Above down |

@@ -26,7 +26,11 @@ namespace Rupture.Baked
         }
 
         /// <summary>The share of its strength that a piece still has.</summary>
-        internal float Of(int g) => byFields.IsNone ? heat.Weakened(g) : Mathf.Max(PieceHeat.LeastStrength, heat.Weakened(g) * byFields.Left(g));
+        internal float Of(int g)
+        {
+            g = pieces.WholeOf(g);      // (a smaller piece is as weak as the one it is of was)
+            return byFields.IsNone ? heat.Weakened(g) : Mathf.Max(PieceHeat.LeastStrength, heat.Weakened(g) * byFields.Left(g));
+        }
 
         /// <summary>
         /// What stands on the ground stays there whatever comes down on it, but not once it is soft: a hot column is no stump.
@@ -51,7 +55,7 @@ namespace Rupture.Baked
             float sum = 0f, mass = 0f;
             void Add(int g)
             {
-                sum += byFields.Left(g) * pieces.mass[g];
+                sum += byFields.Left(pieces.WholeOf(g)) * pieces.mass[g];
                 mass += pieces.mass[g];
             }
 

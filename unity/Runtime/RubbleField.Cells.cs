@@ -11,16 +11,19 @@ namespace Rupture
         const float JoinAgain = 0.3f;     // and between one join and the next in the same cell
 
         // What one batch put there, or several since joined: what is drawn, and what is solid.
-        sealed class Chunk
+        internal sealed class Chunk
         {
             public Mesh mesh;             // (none: nothing of it is drawn)
             public MeshFilter filter;
             public MeshRenderer renderer;
-            public int triangles, order;
+            public int triangles, order;    // (triangles: those that are seen; what was taken out again is not)
             public readonly List<(GameObject host, Mesh mesh)> solid = new();
+            public readonly List<Group> groups = new();     // (of a chunk that has any, each keeps its own solid part)
+            public int blank;             // triangles still in the mesh of what was taken out
+            public float blankedAt;       // when the last of it was
         }
 
-        sealed class Cell
+        internal sealed class Cell
         {
             public Transform root;
             public readonly List<Chunk> chunks = new();
@@ -43,12 +46,14 @@ namespace Rupture
             cell.touched = Time.time;
             var chunk = new Chunk { order = order++ };
             if (b.visual) Show(chunk, b, cell);
-            foreach (var (layer, mesh) in b.collision)
+            foreach (var group in b.groups) Add(group, chunk, cell);
+            foreach (var (layer, mesh, group) in b.collision)
             {
                 var host = Child(cell.root, "Rubble collision");
                 host.layer = layer;
                 host.AddComponent<MeshCollider>().sharedMesh = mesh;
-                chunk.solid.Add((host, mesh));
+                if (group != null) host.AddComponent<RubbleTarget>().Group = group;
+                (group?.solid ?? chunk.solid).Add((host, mesh));
             }
             cell.chunks.Add(chunk);
             b.InPlace = true;
@@ -84,6 +89,7 @@ namespace Rupture
             float now = Time.time;
             foreach (var cell in cells.Values)
             {
+                if (ThinOut(cell)) return;
                 if (!MayJoin(cell, now)) continue;
                 using var perf = RupturePerf.Measure("Rubble.Join");
                 PickToJoin(cell);
@@ -119,7 +125,8 @@ namespace Rupture
             int sum = 0;
             foreach (var chunk in cell.chunks)
             {
-                if (!chunk.mesh) continue;
+                // (What can be taken out again by groups is kept apart from what cannot.)
+                if (!chunk.mesh || (joining.Count > 0 && joining[0].groups.Count > 0 != chunk.groups.Count > 0)) continue;
                 sum += chunk.triangles;
                 if (sum > joinTriangles) break;
                 joining.Add(chunk);
@@ -139,7 +146,11 @@ namespace Rupture
                 var other = joining[i];
                 into.triangles += other.triangles;
                 into.order = Mathf.Max(into.order, other.order);
+                into.blank += other.blank;
+                into.blankedAt = Mathf.Max(into.blankedAt, other.blankedAt);
                 into.solid.AddRange(other.solid);
+                foreach (var group in other.groups) group.chunk = into;
+                into.groups.AddRange(other.groups);
                 Destroy(other.mesh);
                 Destroy(other.filter.gameObject);
                 cell.chunks.Remove(other);
@@ -153,15 +164,20 @@ namespace Rupture
         {
             var found = new List<Material>();
             var parts = new List<List<CombineInstance>>();
+            var ends = new List<int>();     // per material, how many indices it has so far
             foreach (var chunk in joining)
             {
                 var own = chunk.renderer.sharedMaterials;
+                var moves = new (int slot, int by)[own.Length];
                 for (int s = 0; s < own.Length; s++)
                 {
                     int slot = found.IndexOf(own[s]);
-                    if (slot < 0) { slot = found.Count; found.Add(own[s]); parts.Add(new List<CombineInstance>()); }
+                    if (slot < 0) { slot = found.Count; found.Add(own[s]); parts.Add(new List<CombineInstance>()); ends.Add(0); }
+                    moves[s] = (slot, ends[slot]);
+                    ends[slot] += (int)chunk.mesh.GetIndexCount(s);
                     parts[slot].Add(new CombineInstance { mesh = chunk.mesh, subMeshIndex = s, transform = Matrix4x4.identity });
                 }
+                foreach (var group in chunk.groups) group.Moved(moves);
             }
             var ofMaterial = new CombineInstance[parts.Count];
             for (int s = 0; s < ofMaterial.Length; s++)
@@ -191,16 +207,28 @@ namespace Rupture
         {
             Cell from = null;
             Chunk oldest = null;
+            Group first = null;
+            int least = int.MaxValue;
             foreach (var cell in cells.Values)
                 foreach (var chunk in cell.chunks)
-                    if (oldest == null || chunk.order < oldest.order) { oldest = chunk; from = cell; }
+                {
+                    // (By groups, where it has any: which one goes then does not hang on what has been joined by now.)
+                    if (chunk.groups.Count == 0 && chunk.order < least) { oldest = chunk; from = cell; first = null; least = chunk.order; }
+                    foreach (var group in chunk.groups) if (group.order < least) { first = group; least = group.order; }
+                }
+            if (first != null) { TakeOut(first); first.dropped?.Invoke(); return true; }
             if (oldest == null) return false;
-            from.chunks.Remove(oldest);
-            // (What is solid of it goes with what is seen: nothing stands on rubble that is not there.)
-            if (oldest.filter) TakeOut(oldest.filter.gameObject);
-            foreach (var (host, _) in oldest.solid) TakeOut(host);
-            DestroyMeshes(oldest);
+            Remove(oldest, from);
             return true;
+        }
+
+        void Remove(Chunk chunk, Cell from)
+        {
+            from.chunks.Remove(chunk);
+            // (What is solid of it goes with what is seen: nothing stands on rubble that is not there.)
+            if (chunk.filter) TakeOut(chunk.filter.gameObject);
+            foreach (var (host, _) in chunk.solid) TakeOut(host);
+            DestroyMeshes(chunk);
         }
 
         void RemoveCells()
@@ -218,9 +246,11 @@ namespace Rupture
 
         void ForgetCells()
         {
+            var gone = new List<Group>();
             foreach (var cell in cells.Values)
-                foreach (var chunk in cell.chunks) DestroyMeshes(chunk);
+                foreach (var chunk in cell.chunks) { DestroyMeshes(chunk); gone.AddRange(chunk.groups); }
             cells.Clear();
+            foreach (var group in gone) { group.chunk = null; group.dropped?.Invoke(); }
         }
 
         // The rubble's meshes are hidden from Unity's own clean-up between scenes: they go with what they are the mesh of.
@@ -233,6 +263,8 @@ namespace Rupture
                 Destroy(chunk.mesh);
             }
             foreach (var (_, mesh) in chunk.solid) Destroy(mesh);
+            foreach (var group in chunk.groups)
+                foreach (var (_, mesh) in group.solid) Destroy(mesh);
         }
 
         // While a recording is played back, the rubble that was merged since it began is drawn by the buildings.

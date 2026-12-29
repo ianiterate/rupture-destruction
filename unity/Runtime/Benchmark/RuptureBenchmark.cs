@@ -44,6 +44,9 @@ namespace Rupture
         /// <summary>How many bullet marks each building that falls gets before it is measured, spread over its sides: what marks cost. A scene keeps 500 at most, unless a <see cref="RuptureMarks"/> in it says more.</summary>
         [Min(0), Tooltip("How many bullet marks each building that falls gets before it is measured, spread over its sides: what marks cost. A scene keeps 500 at most, unless a Rupture Marks in it says more.")]
         public int marks;
+        /// <summary>How many balls of two tonnes strike the rubble of each building that fell, one every 0.4 s: what it costs to break it again (with <see cref="Baked.BakedBuilding.rubbleBreaks"/> on). The rubble is then measured in place of the collapse: standing, it lies still, and after the break the balls come. 0: the collapse is measured.</summary>
+        [Min(0), Tooltip("How many balls of two tonnes strike the rubble of each building that fell, one every 0.4 s: what it costs to break it again (with Rubble Breaks on). The rubble is then measured in place of the collapse: standing, it lies still, and after the break the balls come. 0: the collapse is measured.")]
+        public int strikes;
         /// <summary>The chunk sizes and amounts the buildings crumble into, one run for each: how the rubble's look changes what a collapse costs.</summary>
         [Tooltip("The chunk sizes and amounts the buildings crumble into, one run for each: how the rubble's look changes what a collapse costs.")]
         public BenchmarkRubble[] rubble = { new(1f, 0f), new(1f, 1f), new(0.5f, 1f), new(2.5f, 1f), new(4f, 1f), new(1f, 2f), new(1f, 4f) };
@@ -246,13 +249,14 @@ namespace Rupture
 
         // Read a fixed number of frames, one for each physics step in the time, after leaving some to settle.
         // The first frame is timed from a moment given (0: from now).
-        IEnumerator Sample(float time, int settle, double from)
+        IEnumerator Sample(float time, int settle, double from, System.Action eachStep = null)
         {
             for (int i = 0; i < settle; i++) yield return null;
             sampler.Begin(from > 0.0 ? from : Time.realtimeSinceStartupAsDouble);
             int frames = Mathf.Max(5, Mathf.RoundToInt(time / Time.fixedDeltaTime));
             for (int i = 0; i < frames; i++)
             {
+                eachStep?.Invoke();
                 yield return null;
                 sampler.Frame();
                 mostDebris = Mathf.Max(mostDebris, RuptureDebris.Active);

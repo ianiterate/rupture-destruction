@@ -156,6 +156,42 @@ namespace Rupture.Tests
             yield return new ExitPlayMode();
         }
 
+        /// <summary>Balls strike the rubble once it lies: the same work each time, and none of them is left behind.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator BallsStrikeTheRubbleOfATower()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var made = SampleTower.Create(Vector3.zero, 3, 2, 2);
+            made.GetComponent<BakedBuilding>().rubbleBreaks = true;
+            BreakableBuildingBaker.Bake(made, Asset);
+            yield return new EnterPlayMode();
+            var tower = Object.FindAnyObjectByType<BakedBuilding>();
+            var ends = new uint[2];
+            for (int run = 0; run < ends.Length; run++)
+            {
+                int scenes = SceneManager.sceneCount, balls = 0;
+                var benchmark = Small(tower);
+                benchmark.strikes = 4;
+                for (float until = Time.realtimeSinceStartup + 240f; benchmark.Report.Length == 0 && Time.realtimeSinceStartup < until;)
+                {
+                    balls = Mathf.Max(balls, Object.FindObjectsByType<RuptureProjectile>().Length);
+                    yield return null;
+                }
+
+                Assert.That(benchmark.Results.Count, Is.EqualTo(1), "the benchmark ends");
+                ends[run] = benchmark.Results[0].checksum;
+                Assert.That(balls, Is.GreaterThan(1), "the balls came");
+                Assert.That(benchmark.Report, Does.Contain("struck by 4 balls"));
+                Assert.That(benchmark.Results[0].standingMs, Is.GreaterThan(0f), "and the rubble was measured before them");
+                Object.Destroy(benchmark.gameObject);
+                yield return UntilOnly(scenes);
+                Assert.That(Object.FindObjectsByType<RuptureProjectile>(), Is.Empty, "none is left");
+            }
+
+            Assert.That(ends[1], Is.EqualTo(ends[0]), "the same blows end the same");
+            yield return new ExitPlayMode();
+        }
+
         // Unity takes a scene away beside the game: a computer that is busy needs more than a few frames for it.
         static IEnumerator UntilOnly(int scenes)
         {

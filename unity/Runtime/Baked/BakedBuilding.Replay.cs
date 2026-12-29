@@ -5,8 +5,9 @@ namespace Rupture.Baked
     // Recorded and played back: see BuildingTape and RuptureRecorder.
     public partial class BakedBuilding
     {
-        // The recordings it is on, and the uses of its bodies that ended in the merged rubble since the first began.
-        internal int tapes;
+        // The recordings it is on.
+        internal readonly List<BuildingTape> taping = new();
+        internal int tapes => taping.Count;
         internal BuildingTape replay;   // drawn from instead of from its bodies
 
         // Whether a recording of it is shown.
@@ -41,7 +42,8 @@ namespace Rupture.Baked
             replay = null;
             foreach (var body in bodies.all)
             {
-                if (!body.active || body.frozen || !body.rb.isKinematic) continue;
+                // (As a scene is left while it plays, they may have gone before the recorder.)
+                if (!body || !body.rb || !body.active || body.frozen || !body.rb.isKinematic) continue;
                 body.rb.isKinematic = false;
                 body.rb.linearVelocity = body.heldVelocity; body.rb.angularVelocity = body.heldSpin;
             }

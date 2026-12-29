@@ -88,8 +88,8 @@ If `Beyond` is true the plan is bigger than anything that was measured: say that
 ## Measure afterwards
 
 - **Window > Rupture > Impact**, Measure for real, brings that many down in an empty scene. From code in Play mode:
-  `RuptureBenchmark.Run(building)` with `buildingCounts`, `standBy` (more that stay up) and `marks` (bullet marks on each that falls) set, then
-  read `Results` when `Finished` is raised.
+  `RuptureBenchmark.Run(building)` with `buildingCounts`, `standBy` (more that stay up), `marks` (bullet marks on each that
+  falls) and `strikes` (heavy balls on the rubble once it lies) set, then read `Results` when `Finished` is raised.
 - Before and after a change of yours: measure twice, name the first run's `.csv` in `compareWith`, and look at `IsSlower`. The game must do the same
   work in both (the same `checksum`). Other programs make a run slower and never faster, so take the quickest of three.
 - For numbers to rely on, do it in a release build on the machine the game is for (`Documentation~/performance.md`).

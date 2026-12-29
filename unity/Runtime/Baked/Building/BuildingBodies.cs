@@ -52,7 +52,12 @@ namespace Rupture.Baked
         internal BakedBody Spawn(Vector3 position, Quaternion rotation, bool must = false)
         {
             using var perf = RupturePerf.Measure("Baked.Spawn");
-            if (!BodyBudget.HasRoom(must)) return null;
+            return BodyBudget.HasRoom(must) ? PutBack(position, rotation) : null;
+        }
+
+        /// <summary>The same whatever the cap: for one that does not move, and is frozen at once.</summary>
+        internal BakedBody PutBack(Vector3 position, Quaternion rotation)
+        {
             BakedBody body;
             if (spare.Count > 0) body = spare.Pop();
             else
@@ -74,7 +79,7 @@ namespace Rupture.Baked
             body.gameObject.SetActive(true);
             body.active = true;
             body.use++;
-            body.frozen = false;
+            body.frozen = body.asMerged = false;
             body.rb.isKinematic = false;
             // A body from the pool still has the pose it was parked with until physics next runs: tell the Rigidbody too,
             // or its centre of mass (and any velocity worked out from it) is read from where it lay before.
@@ -226,15 +231,14 @@ namespace Rupture.Baked
         void Collide(BakedBody body, int g, bool coarse)
         {
             var e = structure.elements[pieces.elementOf[g]];
-            int k = g - e.firstPiece;
-            var piece = structure.shapes[e.shape].pieces[k];
+            ref readonly var piece = ref pieces.Baked(g);
             if (coarse)
             {
                 var round = Geometry.Across(piece.bounds, e.toStructure);
                 AddToSection(e.section, round);
                 if (outline.Sticks(round)) Join(hanging, pieces.elementOf[g], round);
             }
-            else if (piece.hull != HullKind.Box && building.common.HullOf(e.shape, k)) Hull(body, building.common.HullOf(e.shape, k), e.toStructure);
+            else if (piece.hull != HullKind.Box && building.common.HullOf(e.shape, pieces.InShape(g), pieces.IsSmaller(g)) is var hull && hull) Hull(body, hull, e.toStructure);
             else
             {
                 var box = PieceColliders.BoxOf(piece, e.toStructure);
@@ -259,6 +263,15 @@ namespace Rupture.Baked
             foreach (int m in body.elements) far = Mathf.Max(far, (structure.elements[m].bounds.center - centre).magnitude + structure.elements[m].bounds.extents.magnitude);
             foreach (int g in body.pieces) far = Mathf.Max(far, (pieces.centre[g] - centre).magnitude + 1.5f);
             return far;
+        }
+
+        /// <summary>The box round what a body collides with, in the world.</summary>
+        internal static Bounds BoxRound(BakedBody body)
+        {
+            var round = new Bounds(body.Centre, Vector3.zero);
+            for (int i = 0; i < body.boxesUsed; i++) round.Encapsulate(body.boxes[i].bounds);
+            for (int i = 0; i < body.hullsUsed; i++) round.Encapsulate(body.hulls[i].bounds);
+            return round;
         }
 
         static void Box(BakedBody body, Vector3 centre, Vector3 size)
@@ -303,13 +316,23 @@ namespace Rupture.Baked
             body.left.Resume();
             body.rb.WakeUp();
             // What lay on it lies on something that moves now.
+            LiesNoMore(body);
             BakedBuilding.WakeAbove(body.Centre, body.radius);
+        }
+
+        /// <summary>One that came back out of the merged rubble moves, or goes: so does what lay on it there.</summary>
+        internal static void LiesNoMore(BakedBody body)
+        {
+            if (!body.asMerged) return;
+            body.asMerged = false;
+            RubbleMemory.LetGoOn(body.lay);
         }
 
         /// <summary>A part goes from the scene with all it carries. (replaced: something else shows it from now on. wake: what lay on it moves again.)</summary>
         internal void Vanish(BakedBody body, bool replaced = false, bool wake = true)
         {
             Vector3 was = body.Centre; float size = body.radius;
+            if (replaced) body.asMerged = false;
             if (building.tapes == 0) merged.Clear();
             else if (replaced) merged.Add((body, body.use));
             foreach (int g in body.pieces) pieces.Put(g, Gone);
@@ -320,6 +343,7 @@ namespace Rupture.Baked
                 pieces.PutElement(m, ElementBroken);
             }
             Release(body);
+            LiesNoMore(body);
             if (!replaced && wake) BakedBuilding.WakeAbove(was, size);
         }
 

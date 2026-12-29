@@ -32,6 +32,7 @@ As they are named in the Inspector. The name in code is the same in camelCase (`
 | Building Counts | `{ 1, 4 }` | How many buildings are brought down at once, in this order. |
 | Stand By | `0` | How many more copies of the building stand beside them and stay up: what a street of buildings costs while only some of them fall. |
 | Marks | `0` | How many bullet marks each building that falls gets before it is measured, spread over its sides: what marks cost. A scene keeps 500 at most, unless a `RuptureMarks` in it says more. |
+| Strikes | `0` | How many balls of two tonnes strike the rubble of each building that fell, one every 0.4 s: what it costs to break it again (with `BakedBuilding.rubbleBreaks` on). The rubble is then measured in place of the collapse: standing, it lies still, and after the break the balls come. 0: the collapse is measured. |
 | Rubble | `{ new(1, 0), new(1, 1), new(0.5, 1), new(2.5, 1), new(4, 1), new(1, 2), new(1, 4) }` | The chunk sizes and amounts the buildings crumble into, one run for each: how the rubble's look changes what a collapse costs. |
 | **Measuring** |  |  |
 | Seconds | `5` | How long the frames are measured after each break, seconds of the game's time: one frame for each physics step in it. |

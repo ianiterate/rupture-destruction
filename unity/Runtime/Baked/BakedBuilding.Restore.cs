@@ -47,6 +47,7 @@ namespace Rupture.Baked
             crackLook.Forget();
             if (straight && pieces.StandingCount == structure.pieceCount && bodies.all.Count == 0 && clock <= 0.0) return false;
             bodies.Forget();
+            memory.Forget();
             sections.Forget();
             collapse.Forget();
             landings.Forget();

@@ -55,13 +55,9 @@ namespace Rupture
             yield return Sample(1f, 3, 0.0);
             result.standingMs = sampler.Mean;
 
-            double struck = Time.realtimeSinceStartupAsDouble;
-            var clock = System.Diagnostics.Stopwatch.StartNew();
-            for (int i = 0; i < result.objects; i++) buildings[i].Collapse(1f, CollapseSeconds);
-            result.breakMs = (float)clock.Elapsed.TotalMilliseconds;
             mostDebris = 0;
             int before = RuptureDebris.Active;   // (specks the buildings warm the graphics card with)
-            yield return Sample(seconds, 0, struck);
+            yield return strikes > 0 ? StrikeRubble(result) : BringDown(result);
             sampler.Fill(result);
             result.debris = Mathf.Max(0, mostDebris - before);
             result.movingAtEnd = BakedBuilding.ActiveBodies;
@@ -72,6 +68,15 @@ namespace Rupture
             yield return null;
             yield return Resources.UnloadUnusedAssets();
             yield return null;
+        }
+
+        IEnumerator BringDown(RuptureBenchmarkResult result)
+        {
+            double struck = Time.realtimeSinceStartupAsDouble;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < result.objects; i++) buildings[i].Collapse(1f, CollapseSeconds);
+            result.breakMs = (float)clock.Elapsed.TotalMilliseconds;
+            yield return Sample(seconds, 0, struck);
         }
 
         void StandBuildings(RuptureBenchmarkResult result)

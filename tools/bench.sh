@@ -1,10 +1,11 @@
 #!/bin/zsh
 # Did Rupture get slower? Builds its benchmark as a release program, runs it several times, and compares the quickest run with the
-# reference that is kept beside the manual. Ends with 1 if something is slower or draws more. Leave the Mac alone while it runs: it waits
+# reference that is kept beside the manual. Ends with 1 if something is slower or draws more, with 3 if the Mac was too busy to measure. Leave the Mac alone while it runs: it waits
 # while other programs are at work. What looks slower is run again, in turns with the program the reference was measured with, if this Mac has it.
 #   tools/bench.sh unity|godot                    build, run, compare
 #   tools/bench.sh unity --against OLD.app        with an earlier program (tools/bench-build.sh) in place of the reference, in turns
 #   tools/bench.sh unity --keep                   this is the new reference (say in the changelog why)
+#   ONLY="towers struck" tools/bench.sh ...        just these cases; with --keep the others are kept as they are
 #   --app NEW.app  what is built already        --runs 5  how often
 HERE=${0:A:h} ROOT=${0:A:h:h} ENGINE=$1; shift
 RUNS=5 APP= OLD= KEEP=
@@ -38,6 +39,7 @@ if [[ $ENGINE == unity ]]; then
     street "-buildings 1 -standby 24"
     marked "-buildings 1 -marks 500"
     loaded "-buildings 1,4 -with strain=True,bending=True,largeToSmall=True,safety=1.5"
+    struck "-buildings 1,4 -strikes 15 -with rubbleBreaks=True"
   )
 else
   CASES=(
@@ -46,6 +48,7 @@ else
     street "--buildings 1 --stand-by 24"
     marked "--buildings 1 --marks 500"
     loaded "--buildings 1,4 --with strain=true,bending=true,large_to_small=true,safety=1.5"
+    struck "--buildings 1,4 --strikes 15 --with rubble_breaks=true"
   )
 fi
 
@@ -59,14 +62,14 @@ quiet() {
     sleep 4
   done
   echo "  still busy after ten minutes: nothing can be measured now, try again later"
-  exit 2
+  exit 3
 }
 
 # one PROGRAM FOLDER NUMBER : a fresh start for each case
 one() {
   local program=("$1"/Contents/MacOS/*(.)) to=$2/$3 name
   mkdir -p $to
-  for name in objects towers street marked loaded; do
+  for name in ${=ONLY:-objects towers street marked loaded struck}; do
     quiet
     if [[ $ENGINE == unity ]]; then
       "$program[1]" -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile $to/$name.log ${=CASES[$name]} -report $to/$name.txt >/dev/null 2>&1 &

@@ -73,8 +73,7 @@ namespace Rupture.Baked
         /// <summary>The box round a piece, in the building's own space.</summary>
         internal Bounds BoxOf(int g)
         {
-            var e = structure.elements[pieces.elementOf[g]];
-            return Geometry.Across(structure.shapes[e.shape].pieces[g - e.firstPiece].bounds, e.toStructure);
+            return Geometry.Across(pieces.BoundsOf(g), structure.elements[pieces.elementOf[g]].toStructure);
         }
 
         void Build()

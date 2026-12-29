@@ -51,6 +51,20 @@ namespace Rupture.Baked
         /// <summary>Whether it was baked with its storeys and rooms, which breaking from large to small needs. (One baked before there were such was not.)</summary>
         internal bool KnowsStoreys => elements.Length > 0 && elements[0].storey > 0;
 
+        /// <summary>Whether it was baked with the smaller pieces that loose ones break into when they are struck again.</summary>
+        internal bool HasSmallerPieces => Array.Exists(shapes, s => s.smaller.Length > 0);
+
+        /// <summary>How many pieces there are with those smaller ones.</summary>
+        internal int CountWithSmaller
+        {
+            get
+            {
+                int count = pieceCount;
+                foreach (var e in elements) count += shapes[e.shape].smaller.Length;
+                return count;
+            }
+        }
+
         /// <summary>How many pieces an element is cut into.</summary>
         /// <param name="element">Its index.</param>
         /// <returns>The number of pieces.</returns>
@@ -104,6 +118,15 @@ namespace Rupture.Baked
         /// <summary>Its pieces.</summary>
         [Tooltip("Its pieces.")]
         public BakedPiece[] pieces = Array.Empty<BakedPiece>();
+        /// <summary>The smaller pieces that each piece breaks into when it is struck again once it is loose, those of the first piece first (see <see cref="BakedBuilding.rubbleBreaks"/>). None: it was baked without that, or its material does not break so.</summary>
+        [Tooltip("The smaller pieces that each piece breaks into when it is struck again once it is loose, those of the first piece first (see BakedBuilding.rubbleBreaks). None: it was baked without that, or its material does not break so.")]
+        public BakedPiece[] smaller = Array.Empty<BakedPiece>();
+        /// <summary>For each piece the index of its first smaller one, and at the end how many there are. Empty when there are none.</summary>
+        [Tooltip("For each piece the index of its first smaller one, and at the end how many there are. Empty when there are none.")]
+        public int[] firstSmaller = Array.Empty<int>();
+        /// <summary>All the smaller pieces in one mesh, as <see cref="pieceMesh"/> has the others.</summary>
+        [Tooltip("All the smaller pieces in one mesh, as Piece Mesh has the others.")]
+        public Mesh smallerMesh;
         /// <summary>Links between this shape's own pieces (indices into pieces).</summary>
         [Tooltip("Links between this shape's own pieces (indices into pieces).")]
         public BakedLink[] links = Array.Empty<BakedLink>();

@@ -24,7 +24,7 @@ public partial class RubbleChapter : Chapter
     protected override void Build()
     {
         tower = Raise("tower", Vector3.Zero);
-        Offer("Tower", tower, "large_to_small", "safety", "landing_crack_reach", "split_above", "crush_above", "debris_below", "ragged_break", "piece_life");
+        Offer("Tower", tower, "rubble_breaks", "large_to_small", "safety", "landing_crack_reach", "split_above", "crush_above", "debris_below", "ragged_break", "piece_life");
         Offer("Dust", Common.Dust, "colour", "per_cubic_metre", "most_per_break", "per_blast", "most_in_the_air", "none_below");
         Offer("Small rubble", Common.Debris, "capacity", "reserve", "bounce", "friction", "sink_time", "shadow_distance");
         Offer("Sound", Common.Sounds.Breaks, "volume", "full_at", "silent_below", "pitch_spread", "voices", "gap", "range");

@@ -6,8 +6,8 @@ namespace Rupture;
 /// <summary>Writes a baked building, but for its materials, in the order StructureReader reads it.</summary>
 sealed class StructureWriter : PartWriter
 {
-    /// <summary>2: with decoration, and with the colours of a mesh's points. 3: with whether its glass carries anything. 4: with the storey and the room of each element.</summary>
-    internal const int Version = 4;
+    /// <summary>2: with decoration, and with the colours of a mesh's points. 3: with whether its glass carries anything. 4: with the storey and the room of each element. 5: with the smaller pieces that loose ones break into.</summary>
+    internal const int Version = 5;
 
     StructureWriter(BinaryWriter w) : base(w) { }
 
@@ -34,6 +34,8 @@ sealed class StructureWriter : PartWriter
     {
         Mesh(s.whole); Many(s.wholeMaterials, W.Write); Mesh(s.pieceMesh); Many(s.pieces, Piece); Many(s.links, Link); Many(s.hullPoints, V);
         W.Write(s.surface); W.Write(s.inside); W.Write(s.physical); Box(s.bounds); W.Write(s.volume);
+        Many(s.smaller, Piece);
+        if (s.smaller.Length > 0) { Many(s.firstSmaller, W.Write); Mesh(s.smallerMesh); }
     }
 
     void Element(BakedElement e)

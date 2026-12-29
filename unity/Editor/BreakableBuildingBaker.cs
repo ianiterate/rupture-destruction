@@ -13,6 +13,7 @@ namespace Rupture.Editor
     /// </summary>
     public static class BreakableBuildingBaker
     {
+        const int SmallerPieces = 4;    // that a loose piece breaks into, for a building whose rubble breaks again
         const float Tenths = 10000f;    // of a millimetre in a metre: a part moved less than that is where it was
 
         /// <summary>Where the package keeps its ready-made materials (Concrete, Brick, Glass, Timber, Steel).</summary>
@@ -60,6 +61,7 @@ namespace Rupture.Editor
                 maxPieces = Mathf.Max(1, building.maxPieces),
                 glassPieces = Mathf.Max(0, building.glassPieces),
                 sectionHeight = Mathf.Max(0.5f, building.sectionHeight),
+                smallerPieces = RubbleBreaks(building) ? SmallerPieces : 0,
             };
             BakedStructure baked;
             try { baked = StructureBaker.MakeAsset(elements, joints, assetPath, options); }
@@ -115,7 +117,11 @@ namespace Rupture.Editor
             // (Only when on, so a building baked before there was such a setting keeps its fingerprint.)
             if (building.keepSurface) hash.Append("surface");
             if (building.glassPieces > 0) hash.Append(building.glassPieces);
+            if (RubbleBreaks(building)) hash.Append("rubble breaks");
         }
+
+        // What its rubble breaks into when it is struck again is cut now as well, where that is asked for.
+        static bool RubbleBreaks(BreakableBuilding building) => building.TryGetComponent<BakedBuilding>(out var player) && player.rubbleBreaks;
 
         static void AppendPiece(ref Hash128 hash, GameObject go, Matrix4x4 root, List<RuptureFoundation> foundations)
         {

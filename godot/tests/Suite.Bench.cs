@@ -13,9 +13,9 @@ public partial class Suite
 
     RuptureBench Bench(PackedScene of, params int[] counts) => Bench(of, 0, [], counts);
 
-    RuptureBench Bench(PackedScene of, int marks, Godot.Collections.Dictionary with, int[] counts)
+    RuptureBench Bench(PackedScene of, int marks, Godot.Collections.Dictionary with, int[] counts, int strikes = 0)
     {
-        var bench = new RuptureBench { Marks = marks, With = with, Name = "Bench", Template = of, Counts = counts, BuildingCounts = counts, Rubble = [new(1f, 1f)], Pieces = 12, Seconds = 1f, ReportFile = BenchFile };
+        var bench = new RuptureBench { Marks = marks, Strikes = strikes, With = with, Name = "Bench", Template = of, Counts = counts, BuildingCounts = counts, Rubble = [new(1f, 1f)], Pieces = 12, Seconds = 1f, ReportFile = BenchFile };
         AddChild(bench);
         return bench;
     }
@@ -101,6 +101,33 @@ public partial class Suite
         }
 
         Check(sums[0] == sums[1], $"every piece ends where it did without marks: {sums[0]:x8}, {sums[1]:x8}");
+        File.Delete(BenchFile);
+        File.Delete(Path.ChangeExtension(BenchFile, ".csv"));
+    }
+
+    /// <summary>The rubble of a building that fell is struck by balls and measured, in place of the fall. (Two such runs are compared by tools/bench.sh.)</summary>
+    [Test]
+    public async Task BenchmarkStrikesTheRubble()
+    {
+        var house = RuptureSamples.Building();
+        house.Set("rubble_breaks", true);
+        house.Structure = house.BakeParts();
+        var copied = BenchScene.Of(house);
+        house.Free();
+        File.Delete(Path.ChangeExtension(BenchFile, ".csv"));
+        var bench = Bench(copied, 0, [], [1], 3);
+        int balls = 0;
+        for (double until = Godot.Time.GetTicksMsec() + 60000.0; bench.IsRunning && Godot.Time.GetTicksMsec() < until;)
+        {
+            balls = Mathf.Max(balls, UnityEngine.Object.FindObjectsByType<RuptureProjectile>().Length);
+            await Frames(1);
+        }
+
+        await Measured(bench);
+        Check(balls > 1, $"the balls came: {balls}");
+        Check(bench.Results[0].meanMs > 0f && bench.Report.Contains("struck by 3 balls"), $"it was measured:\n{bench.Report}");
+        Check(UnityEngine.Object.FindObjectsByType<RuptureProjectile>().Length == 0, "and no ball is left");
+        bench.Free();
         File.Delete(BenchFile);
         File.Delete(Path.ChangeExtension(BenchFile, ".csv"));
     }

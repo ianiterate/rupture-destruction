@@ -24,6 +24,7 @@ namespace Rupture.Baked
         internal PieceBreaker breaker;
         internal PieceDamage damage;
         internal PieceReach reached;
+        internal RubbleMemory memory;
         internal PartStrains strains;
         internal BuildingSway sway;
         internal BuildingPushes pushes;
@@ -77,6 +78,7 @@ namespace Rupture.Baked
             breaker = new PieceBreaker(this);
             damage = new PieceDamage(this);
             reached = new PieceReach(this);
+            memory = new RubbleMemory(this);
             strains = new PartStrains(this);
             sway = new BuildingSway(this);
             pushes = new BuildingPushes(this);

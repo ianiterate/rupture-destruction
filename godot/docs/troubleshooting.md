@@ -49,6 +49,7 @@ your level. See [what it costs](performance.md).
 | A stutter at the first blow | The object is cut at that moment. | `cut_ahead` on, or Save Cut. |
 | A stutter when many objects break at once | All their pieces are made in one frame. | `break_budget` on a RuptureLimits, 4 ms: the rest breaks in the next frames. |
 | It gets slower as pieces pile up | Every loose piece is a body. | Give the objects a `piece_life` and a `piece_end`; `max_loose_pieces` on RuptureLimits; fewer `pieces`. |
+| Rubble that lies on the ground cannot be broken any more | It has become part of the ground. | `rubble_breaks` on, and bake again. |
 | The small rubble of a building stays for ever, or is in the way | It stays unless you say otherwise. | Set `piece_life` on the building, in seconds. Pieces lighter than `piece_life_below` then leave, and the small chunks. |
 | `piece_life` is set on a building and only the small chunks leave | Its pieces are heavier than `piece_life_below`. | Raise that. What is lighter than `debris_below` is chunks from the start. |
 | A collapse stutters | Many parts come loose at once. | Larger `PieceMass` and bake again; `max_bodies` down; `debris_below` up; or tick `adapt_bodies`. |

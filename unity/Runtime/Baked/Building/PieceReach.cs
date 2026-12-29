@@ -47,19 +47,45 @@ namespace Rupture.Baked
                 if (state == ElementStanding && s.elements[m].bounds.SqrDistance(local) > r2) continue;
                 if (state < 0 || bodies.all[state].near) ReachPieces(m, point, local, r2);
             }
+
+            if (pieces.HasSmaller) ReachSmaller(point, r2);
         }
 
-        /// <summary>Leaves out the pieces that are loose by themselves: a blow has nothing left to break there, it only pushes them.</summary>
-        internal void DropLoose()
+        /// <summary>
+        /// Leaves out the pieces that are loose by themselves: a blow has nothing left to break there, it only pushes them. (Where rubble
+        /// breaks again, those that break and that its energy, J, pays for are kept.)
+        /// </summary>
+        internal void DropLoose(float energy = float.PositiveInfinity)
         {
             int kept = 0;
             for (int i = 0; i < all.Count; i++)
             {
                 int body = pieces.state[all[i]];
-                if (body < 0 || building.partShapes.CanBreak(bodies.all[body])) all[kept++] = all[i];
+                if (body < 0 || building.partShapes.CanBreak(bodies.all[body]) || BreaksAgain(all[i], bodies.all[body], ref energy)) all[kept++] = all[i];
             }
 
             all.RemoveRange(kept, all.Count - kept);
+        }
+
+        bool BreaksAgain(int g, BakedBody body, ref float energy)
+        {
+            if (!building.partShapes.CanBreakAgain(body)) return false;
+            float price = PriceOf(pieces.mass[g], g);
+            if (price > energy) return false;
+            energy -= price;
+            return true;
+        }
+
+        // The smaller pieces that loose ones have broken into: each lies by itself.
+        void ReachSmaller(Vector3 point, float r2, int within = -1)
+        {
+            foreach (var body in bodies.all)
+            {
+                if (!body.near || body.pieces.Count != 1) continue;
+                int g = PartShapes.Only(body.pieces), m = pieces.elementOf[g];
+                if (!pieces.IsSmaller(g) || (within >= 0 && m != within)) continue;
+                if (pieces.BoundsOf(g).SqrDistance(pieces.toShape[m].MultiplyPoint3x4(body.transform.InverseTransformPoint(point))) <= r2) all.Add(g);
+            }
         }
 
         // (Pieces may ride bodies: each is looked for where it is. local: the same point as the building stands.)
@@ -158,10 +184,9 @@ namespace Rupture.Baked
             foreach (int g in all)
             {
                 int body = pieces.state[g];
-                var e = structure.elements[pieces.elementOf[g]];
                 Vector3 at = pieces.toShape[pieces.elementOf[g]].MultiplyPoint3x4((body >= 0 ? bodies.all[body].transform : transform).InverseTransformPoint(point));
                 // (Pieces are cut at any angle, so their boxes overlap: of those the point lies in, the one whose middle is nearest.)
-                var box = structure.shapes[e.shape].pieces[g - e.firstPiece].bounds;
+                var box = pieces.BoundsOf(g);
                 float far = (box.SqrDistance(at) * 1e4f) + (box.center - at).sqrMagnitude;
                 if (far >= best) continue;
                 best = far;
@@ -178,6 +203,7 @@ namespace Rupture.Baked
             int m = pieces.elementOf[piece];
             foreach (var b in bodies.all) b.near = b.active;
             ReachPieces(m, point, transform.InverseTransformPoint(point), radius * radius);
+            if (pieces.HasSmaller) ReachSmaller(point, radius * radius, m);
             DropLoose();
         }
 
@@ -225,10 +251,8 @@ namespace Rupture.Baked
         /// <param name="radius">Of the bullet, m.</param>
         internal float ToBore(int piece, float radius)
         {
-            int m = pieces.elementOf[piece];
-            var e = structure.elements[m];
-            Vector3 size = structure.shapes[e.shape].pieces[piece - e.firstPiece].bounds.size;
-            return Mathf.PI * radius * radius * Mathf.Min(size.x, size.y, size.z) * pieces.MatterOf(m).crushEnergy * strength.Of(piece);
+            Vector3 size = pieces.BoundsOf(piece).size;
+            return Mathf.PI * radius * radius * Mathf.Min(size.x, size.y, size.z) * pieces.MatterOf(pieces.elementOf[piece]).crushEnergy * strength.Of(piece);
         }
 
         /// <summary>The energy it takes to break that much mass out, J: its volume times what the material of one of its pieces takes to shatter.</summary>

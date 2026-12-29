@@ -34,7 +34,7 @@ namespace Rupture.Baked
         // Whether any mesh of the building has vertex colours: only then does what is merged carry any.
         static bool HasColours(BakedStructure s)
         {
-            foreach (var shape in s.shapes) if (Coloured(shape.whole) || Coloured(shape.pieceMesh)) return true;
+            foreach (var shape in s.shapes) if (Coloured(shape.whole) || Coloured(shape.pieceMesh) || Coloured(shape.smallerMesh)) return true;
             foreach (var decoration in s.decorations) if (Coloured(decoration.mesh)) return true;
             return false;
 
@@ -46,7 +46,7 @@ namespace Rupture.Baked
         {
             int corners = 0, numbers = 0, largest = 0;
             foreach (var shape in s.shapes)
-                foreach (var mesh in new[] { shape.whole, shape.pieceMesh })
+                foreach (var mesh in new[] { shape.whole, shape.pieceMesh, shape.smallerMesh })
                 {
                     if (!mesh) continue;
                     corners += mesh.vertexCount;

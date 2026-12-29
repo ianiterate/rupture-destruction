@@ -79,7 +79,7 @@ finer, bigger or more rubble costs beside the collapse itself. To measure your o
 `rupture-benchmark-buildings.txt`.
 
 **Stand By** puts more copies beside them that stay up, for what a whole street costs while part of it falls. **Marks** gives each one that
-falls so many bullet marks first.
+falls so many bullet marks first. **Strikes** lets them come down and lie still, and measures the frames while so many heavy balls strike the rubble.
 
 Every run gets new physics with nothing in it but the stage, so the buildings of every chunk setting fall in exactly
 the same way (their checksums are the same): what differs between two of them is the rubble alone.
@@ -151,6 +151,7 @@ Unity 6.7 with its Universal Render Pipeline, on an Apple M5 Pro, 28 December 20
 | A tower with 500 bullet marks | 4,796 | 0.6 | 3.3 | 6.7 | 7.8 | 1.2 |
 | An overloaded tower | 4,796 | 0.3 | 5.2 | 9.9 | 10.9 | 1.5 |
 | Four overloaded towers | 19,184 | 0.3 | 8.6 | 21 | 29 | 1.9 |
+| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,796 | 0.9 | 3.3 | 10.8 | 13.2 | 1.3 |
 <!-- /unity -->
 
 (The blocks are of 30 pieces each and all break in one frame. The overloaded towers have **Strain** with Safety 1.5, **Bending** and **Large To Small**
@@ -281,6 +282,24 @@ on. The middle of five runs of each in turns, over the 700 frames after the blow
 (Other programs ran on the machine, more of them while the four towers fell: read the difference.) More of the rubble is real loose parts, up
 to the limit on how many may move (1,200 here), and that is what costs: a lower limit costs less. With it off, a collapse is the same to the
 last piece as before there was such a setting.
+
+### Rubble that breaks again
+
+The same tower of twelve storeys, brought down and left until all of it lies still. Then 15 balls of two tonnes strike the rubble at 30 m/s, one
+every 0.4 seconds. In a release build, 1920 x 1080, with **Rubble Breaks** off and on, the quickest of three runs of each in turns, ms a frame:
+
+| | lying still | while struck, mean | 1% worst | worst |
+| --- | --- | --- | --- | --- |
+| One tower | 1.0, 0.9 | 2.0, 3.4 | 5.3, 12.4 | 5.9, 16.4 |
+| Four towers, 15 balls each | 1.4, 1.3 | 3.8, 5.8 | 9.2, 16.3 | 15.1, 21.7 |
+| One tower with Strain, Bending and Large To Small | 0.7, 0.7 | 0.8, 3.8 | 1.0, 8.3 | 6.5, 16.5 |
+| Four of those | 0.8, 0.8 | 1.0, 5.3 | 1.4, 14.6 | 1.9, 18.8 |
+
+- Rubble that lies still costs the same with it on. What costs is what is struck loose, and with it off nothing comes loose.
+- The first blow on a high heap costs most, for all that lies on what it takes away comes loose in that one step.
+- With it off, buildings fall and lie the same to the last piece as before there was such a setting.
+- The smaller pieces make the bake of this tower take 13.5 seconds in place of 9.4, and its asset 254 MB in place of 153. Tick it only for buildings
+  whose rubble the player can strike.
 
 ### The limit on moving parts
 

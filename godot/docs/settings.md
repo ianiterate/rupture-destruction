@@ -115,6 +115,7 @@ In GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$H
 | `merge_settled_after` | 1.5 | Rubble that has lain frozen this long (s) is merged into the scene's rubble field: one mesh and one solid shape for each cell of the ground, and its bodies are free again. 0: never. |
 | `merge_batch` | 12 | Settled parts in one ground cell before they are merged as a batch (fewer wait a few seconds, then go anyway). |
 | `merge_below_mass` | 1500 | Only settled parts lighter than this (kg) are merged; heavier ones stay bodies, which a hard enough knock sets moving again. |
+| `rubble_breaks` | off | Rubble breaks again, as often as it is hit: merged rubble is loose parts again where something strikes it, and what lies on what is struck away falls. A loose piece that is struck breaks into a few smaller ones, and those into crumbs (for the smaller ones the building has to be baked with this on). Off: merged rubble stays as it lies for good, and a loose piece is only pushed. |
 
 ### Marks of damage
 

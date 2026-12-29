@@ -15,6 +15,7 @@ namespace Rupture.Baked
         readonly BuildingBodies bodies;
         readonly PieceBreaker breaker;
         readonly PieceReach reached;
+        readonly RubbleMemory memory;
         readonly PieceCracks cracked;
         readonly PieceBends bends;
 
@@ -28,6 +29,7 @@ namespace Rupture.Baked
             bodies = building.bodies;
             breaker = building.breaker;
             reached = building.reached;
+            memory = building.memory;
             cracked = building.cracked;
             bends = building.bends;
         }
@@ -54,7 +56,7 @@ namespace Rupture.Baked
             bool blunt = strikerRadius > building.bluntAbove;
             float radius = blunt ? building.bluntReach : Opens(energy, strikerRadius);
             // (It reaches in as far as it goes in this step, but never past what it struck.)
-            float freed = BreakOut(point + Vector3.ClampMagnitude(v * Time.fixedDeltaTime, radius), radius, v * building.strikeCarry + Vector3.up * building.strikeLift, striker, building.strikeSpread);
+            float freed = BreakOut(point + Vector3.ClampMagnitude(v * Time.fixedDeltaTime, radius), radius, v * building.strikeCarry + Vector3.up * building.strikeLift, striker, building.strikeSpread, energy);
             bends.Struck(point, v, energy, radius);
             if (freed <= 0f) return false;
             // The striker pays for what it broke: the momentum it handed to the pieces, and the energy it took to
@@ -83,6 +85,7 @@ namespace Rupture.Baked
             Vector3 v = striker.linearVelocity;
             float radius = Opens(energy, strikerRadius);
             bends.Struck(point, v, energy, radius);
+            memory.Wake(point, Touch, energy);
             int hit = reached.At(point, Touch);
             if (hit < 0) return false;
             reached.OfOneElement(hit, point, radius);
@@ -120,12 +123,16 @@ namespace Rupture.Baked
             if (nearest >= 0) cracked.Knocked(nearest, energy, at);
         }
 
-        /// <summary>Every piece within reach of a point comes loose with a velocity, each up to so many degrees off it. Returns their mass, kg.</summary>
-        internal float BreakOut(Vector3 point, float radius, Vector3 velocity, Rigidbody striker, float spread)
+        /// <summary>
+        /// Every piece within reach of a point comes loose with a velocity, each up to so many degrees off it. A loose piece breaks again only as
+        /// far as the energy, J, pays for that. Returns their mass, kg.
+        /// </summary>
+        internal float BreakOut(Vector3 point, float radius, Vector3 velocity, Rigidbody striker, float spread, float energy = float.PositiveInfinity)
         {
+            memory.Wake(point, radius);
             reached.Round(point, radius);
             // (A striker touches many things in one step. What the first touch broke loose is not broken again, and paid for again, by the next.)
-            if (striker) reached.DropLoose();
+            if (striker) reached.DropLoose(energy);
             if (reached.all.Count == 0) return 0f;
             breaker.WholeElements(reached.all);
             // (Never less than the pieces with a body of their own are given.)
@@ -139,6 +146,7 @@ namespace Rupture.Baked
         /// <summary>Takes away every piece within a radius of a point. Returns their mass, kg.</summary>
         internal float RemoveRound(Vector3 point, float radius)
         {
+            memory.Wake(point, radius);
             reached.Round(point, radius);
             float mass = breaker.Free(reached.all, point, new Loosening { remove = true });
             if (reached.all.Count > 0) building.TellBroke(reached.all.Count, point);
@@ -148,6 +156,7 @@ namespace Rupture.Baked
         /// <summary>Frees what the blast reaches and throws it outward itself (it does not report the explosion).</summary>
         internal float BlastRound(Vector3 point, float energy, float radius)
         {
+            memory.Wake(point, radius);
             reached.Round(point, radius);
             if (reached.all.Count == 0) return 0f;
             float mass = 0f;
@@ -163,6 +172,7 @@ namespace Rupture.Baked
         internal float SawBox(Vector3 centre, Quaternion rotation, Vector3 halfExtents)
         {
             float radius = halfExtents.magnitude;
+            memory.Wake(centre, radius);
             reached.Round(centre, radius);
             Quaternion inverse = Quaternion.Inverse(rotation);
             // Of what the box's sphere reaches, the pieces the box passes through: a piece is cut when the box
@@ -186,6 +196,7 @@ namespace Rupture.Baked
         internal float SliceAlong(in Fan fan)
         {
             using var perf = RupturePerf.Measure("Baked.Slice");
+            memory.Wake(fan);
             reached.Along(fan);
             if (reached.all.Count == 0) return 0f;
             Vector3 middle = Vector3.zero;

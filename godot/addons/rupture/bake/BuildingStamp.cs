@@ -21,6 +21,7 @@ sealed class BuildingStamp
         stamp.Say(building.PieceMass, building.MaxPieces, building.SectionHeight, building.ContactGap, building.GroundHeight);
         // (Not said when it is 0: what was baked before there was such a setting is still up to date.)
         if (building.GlassPieces > 0) stamp.Say(building.GlassPieces);
+        if (BuildingBake.RubbleBreaks(building)) stamp.text.Append("rubble breaks");
         stamp.text.Append(stamp.Named(building.Matter)).Append(stamp.Named(building.Inside));
         stamp.Below(building);
         foreach (var (box, place) in RuptureFoundationBox.Round(building))
