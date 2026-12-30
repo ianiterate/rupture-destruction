@@ -79,9 +79,40 @@ public partial class Suite
         foreach (string skill in DirAccess.GetDirectoriesAt(to))
         {
             string text = Godot.FileAccess.GetFileAsString(to.PathJoin(skill).PathJoin("SKILL.md"));
+            Check(skill.StartsWith("rupture-godot", System.StringComparison.Ordinal), $"{skill} says for which engine it is");
             Check(text.StartsWith($"---\nname: {skill}\ndescription: ", System.StringComparison.Ordinal), $"an agent can read what {skill} is for");
             foreach (System.Text.RegularExpressions.Match name in OurNames().Matches(text)) Check(ours.Contains(name.Value.TrimEnd('s')) || ours.Contains(name.Value), $"{skill} names what there is: {name.Value}");
         }
+    }
+
+    /// <summary>The skills' copies under the names they had before go, and nothing that is somebody's own.</summary>
+    [Test]
+    public static void OldSkillsAreTakenAway()
+    {
+        string to = OwnFile("skills-before");
+        string[] old = ["rupture", "rupture-breakable-object", "rupture-buildings", "rupture-heat", "rupture-impact", "rupture-scene", "rupture-troubleshooting", "rupture-weapons"];
+        foreach (string name in old) Skill(to, name, $"---\nname: {name}\ndescription: Work with Rupture in Godot.\n---\n");
+        Skill(to, "rupture-something", "---\nname: rupture-something\ndescription: Work with Rupture in Godot.\n---\n");
+        Check(RuptureSkills.Install(to) == 8, "all eight are copied");
+        foreach (string name in old) Check(!DirAccess.DirExistsAbsolute(to.PathJoin(name)), $"{name} is gone");
+        Check(Stays(to, "rupture-something") && Stays(to, "rupture-godot") && DirAccess.GetDirectoriesAt(to).Length == 9, "a folder of somebody's own stays");
+
+        Skill(to, "rupture", "---\nname: rupture\ndescription: My own notes.\n---\n");
+        Skill(to, "rupture-scene", "---\nname: my-scene\ndescription: Rupture in Godot.\n---\n");
+        Skill(to, "rupture-impact", "---\nname: rupture-impact\ndescription: Rupture in Unity.\n---\n");
+        Skill(to, "rupture-heat", "---\nname: rupture-heat\ndescription: Rupture in Godot.\n---\n");
+        System.IO.File.WriteAllText(to.PathJoin("rupture-heat").PathJoin("notes.md"), "mine");
+        RuptureSkills.Install(to);
+        foreach (string name in new[] { "rupture", "rupture-scene", "rupture-impact", "rupture-heat" }) Check(Stays(to, name), $"{name} is not Rupture's own or holds something else: it stays");
+        System.IO.Directory.Delete(to, true);
+    }
+
+    static bool Stays(string folder, string skill) => System.IO.File.Exists(folder.PathJoin(skill).PathJoin("SKILL.md"));
+
+    static void Skill(string folder, string name, string text)
+    {
+        System.IO.Directory.CreateDirectory(folder.PathJoin(name));
+        System.IO.File.WriteAllText(folder.PathJoin(name).PathJoin("SKILL.md"), text);
     }
 
     [System.Text.RegularExpressions.GeneratedRegex("Rupture[A-Z][A-Za-z]+")]

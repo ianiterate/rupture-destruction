@@ -21,7 +21,7 @@ scene changes. A baked building shows the same in a line of its Inspector.
   `RuptureImpact.MachineFrom(csv, bakedStructure)`.
 - **Measure for real** brings that many down in an empty scene.
 - **From code** (Editor only): `RuptureImpact.Forecast(new ImpactPlan { building = tower, copies = 10, falling = 3,
-  pieceMass = 100f })`, then read `Summary`. The `rupture-impact` skill has an AI agent do this, and tell you, before it
+  pieceMass = 100f })`, then read `Summary`. The `rupture-unity-impact` skill has an AI agent do this, and tell you, before it
   makes such a change.
 
 How far to trust it: it is fitted to 60 runs of 15 buildings. Four other buildings, with 1, 3 and 8 falling at once, were

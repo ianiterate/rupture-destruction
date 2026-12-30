@@ -5,6 +5,9 @@ All notable changes to this package are listed here. The format follows [Keep a 
 ## [0.1.0] - Unreleased
 
 ### Added
+- The skills for AI coding agents have names of their own, `rupture-unity` and `rupture-unity-...` (`rupture-unity-buildings`, `rupture-unity-weapons`): the Godot version's had the same
+  names, and a tool that lists skills by name kept only one of the two. Installing them takes away the eight copies under the old names, `rupture` and
+  `rupture-...`, where they are Rupture's own and nothing else is in the folder.
 - `BakedBuilding.rubbleBreaks`, off by default: rubble can be broken as often as it is hit. Merged rubble is loose parts again where something strikes
   it, and only there; what lay on that falls, crumbs too; and what lies still is merged again. A loose piece goes into about four smaller pieces at the
   next blow, and those into crumbs: bake a building again after you switch it on, for the smaller pieces are cut there (the scene check says so when

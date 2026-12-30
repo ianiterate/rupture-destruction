@@ -6,6 +6,9 @@ All notable changes to the Godot version. What changes in the shared code is in 
 ## [0.1.0] - Unreleased
 
 ### Added
+- The skills for AI coding agents have names of their own, `rupture-godot` and `rupture-godot-...` (`rupture-godot-buildings`, `rupture-godot-weapons`): the Unity version's had the same
+  names, and a tool that lists skills by name kept only one of the two. Installing them takes away the eight copies under the old names, `rupture` and
+  `rupture-...`, where they are Rupture's own and nothing else is in the folder.
 - **Rubble Breaks** (`rubble_breaks`) on a RuptureBuilding, off by default: rubble can be broken as often as it is hit, see the Unity version's
   changelog. A baked file holds the smaller pieces for it when it is on; files baked before are read as they are.
 - The benchmark can strike the rubble (`RuptureBench.Strikes`, `--strikes 15`).

@@ -78,15 +78,17 @@ The editor must be closed while you do this. If it is running, ask the person to
 
 **Do not skip this.** The skills hold the calls, the settings and the mistakes to avoid. Without them you would be guessing.
 
-There are eight folders, each with a `SKILL.md`. Copy them into the project, to the folder where you read skills from. That is `.claude/skills` for
+There are eight folders for each engine, each with a `SKILL.md`: `rupture-unity` and `rupture-unity-...` for Unity, `rupture-godot` and `rupture-godot-...`
+for Godot. Install only those of the project's engine. Copy them into the project, to the folder where you read skills from. That is `.claude/skills` for
 Claude Code; use your own agent's folder if it has another. If your agent has no such folder, use `.claude/skills` and add a line to the project's
-instructions for agents (`AGENTS.md` or what you use): "For anything that breaks, read `.claude/skills/rupture/SKILL.md` first."
+instructions for agents (`AGENTS.md` or what you use): "For anything that breaks, read `.claude/skills/rupture-unity/SKILL.md` first" (in Godot
+`.claude/skills/rupture-godot/SKILL.md`).
 
 Unity, from the project folder:
 
 ```bash
 mkdir -p .claude/skills
-cp -R Library/PackageCache/com.ianiterate.rupture@*/Skills~/rupture* .claude/skills/
+cp -R Library/PackageCache/com.ianiterate.rupture@*/Skills~/rupture-unity* .claude/skills/
 ```
 
 (On Windows without such a shell, copy the same folders in your own way.) In the skills, `Documentation~/...` means that folder in the package.
@@ -97,18 +99,25 @@ Godot, from the project folder (another folder can be named after `skills`):
 godot --headless --path . res://addons/rupture/command/command.tscn -- skills
 ```
 
-Then read `rupture/SKILL.md`. Read it again before you write any code with Rupture, and with it the one that fits the task:
+**Old copies.** Until 30 December 2026 the skills were called `rupture`, `rupture-breakable-object`, `rupture-buildings`, `rupture-heat`, `rupture-impact`,
+`rupture-scene`, `rupture-troubleshooting` and `rupture-weapons`, the same for both engines. If folders with just these names are beside the new ones, they
+are out of date. The Godot command above, and **Window > Rupture > Install AI Skills** in Unity, take them away by themselves; after the `cp` above do it
+yourself. Delete such a folder only if the `name:` in its `SKILL.md` is the folder's own, its description is about Rupture, and nothing else is in it. Leave
+every other folder alone, also one that begins with `rupture-`.
 
-| Skill | Read it when |
+Then read the first skill: `rupture-unity/SKILL.md` in Unity, `rupture-godot/SKILL.md` in Godot. Read it again before you write any code with Rupture, and
+with it the one that fits the task:
+
+| Skill (in Godot `rupture-godot...`) | Read it when |
 | --- | --- |
-| `rupture` | Always, and first. It says which component or node fits a task, and the rules for all of them. |
-| `rupture-breakable-object` | One thing has to break: a crate, a pane, a column, a statue, a character. |
-| `rupture-buildings` | A building, bridge or wall of many parts has to stand on its supports and come down. |
-| `rupture-weapons` | Something has to do the breaking: a ball, a vehicle, bullets, an explosion, a saw, a laser. |
-| `rupture-heat` | Fire, melting, or steel that bends in the heat. |
-| `rupture-scene` | Dust, sound, wind, a shockwave, an earthquake, replay, a level that starts again, limits. |
-| `rupture-impact` | Before you add buildings or cut them finer: what it will cost the game. |
-| `rupture-troubleshooting` | It does not break, breaks wrongly or late, or is slow. |
+| `rupture-unity` | Always, and first. It says which component or node fits a task, and the rules for all of them. |
+| `rupture-unity-breakable-object` | One thing has to break: a crate, a pane, a column, a statue, a character. |
+| `rupture-unity-buildings` | A building, bridge or wall of many parts has to stand on its supports and come down. |
+| `rupture-unity-weapons` | Something has to do the breaking: a ball, a vehicle, bullets, an explosion, a saw, a laser. |
+| `rupture-unity-heat` | Fire, melting, or steel that bends in the heat. |
+| `rupture-unity-scene` | Dust, sound, wind, a shockwave, an earthquake, replay, a level that starts again, limits. |
+| `rupture-unity-impact` | Before you add buildings or cut them finer: what it will cost the game. |
+| `rupture-unity-troubleshooting` | It does not break, breaks wrongly or late, or is slow. |
 
 ## 4. Check that it worked
 
