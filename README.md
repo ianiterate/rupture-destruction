@@ -1,8 +1,9 @@
-# Rupture
+# Rupture: building destruction for Unity and Godot
 
-Buildings that come down by their own weight, for **Unity** and **Godot**.
+Destruction physics for **Unity** and **Godot**. Destructible buildings collapse under their own weight, and single objects fracture,
+shatter, crack and dent.
 
-![The testing hall](unity/Documentation~/images/hall_house.jpg)
+![A destructible brick house breaking apart in Rupture's testing hall](unity/Documentation~/images/hall_house.jpg)
 
 Try it before you install anything: [the testing hall on itch.io](https://ianthedev.itch.io/rupture-testing-hall), fourteen chapters
 with every option to turn while it plays.
