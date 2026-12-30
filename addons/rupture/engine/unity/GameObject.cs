@@ -81,7 +81,9 @@ public sealed class GameObject : Object
         made.SetActive(activeSelf);
         made.transform.SetLocalPositionAndRotation(transform.localPosition, transform.localRotation);
         made.transform.localScale = transform.localScale;
-        foreach (var part in parts) if (part is not Transform) part.CopyTo(made);
+        // (Its body first: a collider made before it would get a body of its own, only to be taken off it again.)
+        moving?.CopyTo(made);
+        foreach (var part in parts) if (part is not Transform && !ReferenceEquals(part, moving)) part.CopyTo(made);
         foreach (var child in transform.children.ToArray())
         {
             var below = (GameObject)child.gameObject.Copy();

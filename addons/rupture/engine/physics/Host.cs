@@ -49,10 +49,11 @@ sealed class Host
         this.frame = frame; this.body = body;
         rid = PS.BodyCreate();
         all[rid.Id] = this;
-        PS.BodySetMode(rid, body is null ? PS.BodyMode.Static : PS.BodyMode.Rigid);
         PutOnLayers();
         PS.BodySetParam(rid, PS.BodyParameter.Friction, Friction);
-        PS.BodySetParam(rid, PS.BodyParameter.Bounce, 0f);
+        // (A new one can move, does not bounce, and one that moves is told its place as it comes into the space: a break makes thousands, and every word costs.)
+        if (body is not null) return;
+        PS.BodySetMode(rid, PS.BodyMode.Static);
         PS.BodySetState(rid, PS.BodyState.Transform, Pose(frame));
     }
 
@@ -143,7 +144,7 @@ sealed class Host
         for (int i = 0; i < shapes.Count; i++) if (shapes[i].changed) shapes[i].Put(this, i);
         if (aside) PS.BodySetSpace(rid, Physics.space);
         bool wanted = frame.gameObject.activeInHierarchy;
-        if (wanted != inSpace) { inSpace = wanted; PS.BodySetSpace(rid, wanted ? Physics.space : default); if (wanted) body?.Given(); }
+        if (wanted != inSpace) { inSpace = wanted; if (wanted) body?.HearOf(0); PS.BodySetSpace(rid, wanted ? Physics.space : default); if (wanted) body?.Given(); }
     }
 
     // The engine goes through all the shapes of a body in its space for every one of them that changes. A storey cut in small cubes has

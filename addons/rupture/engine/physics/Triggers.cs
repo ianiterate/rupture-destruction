@@ -46,12 +46,8 @@ static class Triggers
         var t = one.collider.transform;
         var place = (t.localToWorldMatrix * Matrix4x4.Translate(one.collider.Middle)).G;
         using var ask = new PhysicsShapeQueryParameters3D { ShapeRid = one.collider.Shape, Transform = place };
-        foreach (var hit in Physics.Direct.IntersectShape(ask, Most))
-        {
-            if (Adopted.Shape(hit["rid"].AsRid(), hit["shape"].AsInt32()) is not { } with) continue;
-            // (Not what it is part of itself: the machine that carries it.)
-            if (with.Solid && !with.transform.IsChildOf(t.root)) one.within.Add(with);
-        }
+        // (Not what it is part of itself: the machine that carries it.)
+        foreach (var with in Touched.By(ask, Most)) if (with.Solid && !with.transform.IsChildOf(t.root)) one.within.Add(with);
     }
 
     // In the same order each time: the engine tells of them in any.

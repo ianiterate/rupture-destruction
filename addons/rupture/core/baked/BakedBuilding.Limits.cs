@@ -55,6 +55,9 @@ namespace Rupture.Baked
         /// <summary>How many times a part was held to <see cref="MaxThrow"/> since play began (a measure of how violent the rubble is).</summary>
         public static int Tamed { get; internal set; }
 
+        // The number of the physics step, over all rounds.
+        static int step;
+
         /// <summary>
         /// Settled rubble is frozen where it lies, so it has to be told when what it lies on goes: every frozen part
         /// (of any baked building) over the place given starts to move again. Called by the library itself whenever
@@ -72,7 +75,7 @@ namespace Rupture.Baked
                     var body = building.bodies.all[i];
                     // (What hangs in a field lies on nothing. What came back out of the merged rubble knows what it lies on: see RubbleMemory.)
                     if (!body.active || !body.frozen || body.IsLeaving || body.left.Hangs || body.asMerged) continue;
-                    Vector3 c = body.Centre;
+                    Vector3 c = body.CentreAsItLies(step);
                     if (c.y < point.y - 0.5f) continue;
                     float reach = radius + body.radius + 0.5f;
                     float dx = c.x - point.x, dz = c.z - point.z;

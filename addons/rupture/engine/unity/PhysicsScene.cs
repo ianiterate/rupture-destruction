@@ -14,17 +14,18 @@ public readonly struct PhysicsScene
         Physics.SyncTransforms();
         using var ask = PhysicsRayQueryParameters3D.Create(from.G, (from + way * reach).G, (uint)layers);
         var skip = new Godot.Collections.Array<Rid>();
+        using var under = (Godot.Collections.Array)skip;
         int n = 0;
         while (n < into.Length)
         {
             using var hit = Physics.Direct.IntersectRay(ask);
             if (hit.Count == 0) break;
-            var rid = hit["rid"].AsRid();
+            var rid = hit[Touched.Body].AsRid();
             skip.Add(rid);
             ask.Exclude = skip;
-            if (Adopted.Shape(rid, hit["shape"].AsInt32()) is not { } met) continue;
-            var at = Vector3.From(hit["position"].AsVector3());
-            into[n++] = new RaycastHit { collider = met, point = at, normal = Vector3.From(hit["normal"].AsVector3()), distance = (at - from).magnitude };
+            if (Adopted.Shape(rid, hit[Touched.Shape].AsInt32()) is not { } met) continue;
+            var at = Vector3.From(hit[Touched.Point].AsVector3());
+            into[n++] = new RaycastHit { collider = met, point = at, normal = Vector3.From(hit[Touched.Normal].AsVector3()), distance = (at - from).magnitude };
         }
         return n;
     }
@@ -55,8 +56,7 @@ public readonly struct PhysicsScene
         Physics.SyncTransforms();
         using var ask = new PhysicsShapeQueryParameters3D { ShapeRid = shape, Transform = at, CollisionMask = (uint)layers };
         int n = 0;
-        foreach (var hit in Physics.Direct.IntersectShape(ask, into.Length))
-            if (Adopted.Shape(hit["rid"].AsRid(), hit["shape"].AsInt32()) is { } met) into[n++] = met;
+        foreach (var met in Touched.By(ask, into.Length)) into[n++] = met;
         return n;
     }
 

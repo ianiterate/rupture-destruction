@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Godot;
 using PS = Godot.PhysicsServer3D;
 
@@ -7,6 +8,7 @@ namespace UnityEngine;
 public sealed partial class Rigidbody
 {
     // The physics engine says where it is now, how fast it goes and what it touches.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal void Heard(PhysicsDirectBodyState3D state)
     {
         if (Time.StandsStill || isGone || (still && !host.theirs) || !gameObject.activeInHierarchy) return;

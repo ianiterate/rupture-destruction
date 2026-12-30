@@ -97,12 +97,16 @@ namespace Rupture.Baked
             BakedBody least = null;
             float mass = float.MaxValue;
             foreach (var building in BakedBuilding.All)
-                foreach (var b in building.bodies.all)
-                    if (IsCrumb(b) && b.rb.mass < mass)
+            {
+                var all = building.bodies.all;
+                var weights = building.bodies.weights;
+                for (int i = 0; i < all.Count; i++)
+                    if (weights[i] < mass && IsCrumb(all[i]))
                     {
-                        mass = b.rb.mass;
-                        least = b;
+                        mass = weights[i];
+                        least = all[i];
                     }
+            }
 
             if (least == null) return false;
             least.building.connectivity.Crumble(least);
@@ -131,10 +135,12 @@ namespace Rupture.Baked
             small.Clear();
         }
 
+        static float WeightOf(BakedBody b) => b.building.bodies.weights[b.id];
+
         // (Of two as heavy the older building's goes first, and the older of one building's: never the order Unity has them in.)
         static int LightestFirst(BakedBody a, BakedBody b)
         {
-            int by = a.rb.mass.CompareTo(b.rb.mass);
+            int by = WeightOf(a).CompareTo(WeightOf(b));
             if (by != 0) return by;
             return a.building == b.building ? a.id.CompareTo(b.id) : ((ITakesTurns)a.building).Place.CompareTo(((ITakesTurns)b.building).Place);
         }

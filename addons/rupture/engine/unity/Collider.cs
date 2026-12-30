@@ -11,6 +11,7 @@ public class Collider : Component
     // What the engine was last told of it.
     bool stops;
     Rid given;
+    bool isNew;             // it was added, in the middle of the body, and nothing was told of it since
     /// <summary>It stops nothing: what is in it is only told of (see Triggers).</summary>
     public bool isTrigger
     {
@@ -67,6 +68,7 @@ public class Collider : Component
         host ??= new Host(transform, null);
         host.shapes.Add(this);
         given = Shape;
+        isNew = true;
         stops = false;
         PS.BodyAddShape(host.rid, given, Transform3D.Identity, true);
     }
@@ -85,7 +87,10 @@ public class Collider : Component
         if (given != shape) PS.BodySetShape(h.rid, i, shape);
         given = shape;
         var own = ReferenceEquals(transform, h.frame) ? Matrix4x4.Scale(transform.lossyScale) : h.frame.worldToLocalMatrix * transform.localToWorldMatrix;
-        PS.BodySetShapeTransform(h.rid, i, (own * Matrix4x4.Translate(Middle)).G);
+        var place = (own * Matrix4x4.Translate(Middle)).G;
+        // (Told each time but the first: a body also wakes from it, and works out anew how it is balanced. A break makes thousands that lie in the middle.)
+        if (!isNew || place != Transform3D.Identity) PS.BodySetShapeTransform(h.rid, i, place);
+        isNew = false;
     }
 
     /// <summary>The box it fills in its own space.</summary>

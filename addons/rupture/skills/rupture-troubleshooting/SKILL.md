@@ -63,7 +63,8 @@ Or lower `pieces`, or do not strike it before `IsReady`. With `cut_ahead` off ev
 | What you see | Fix |
 | --- | --- |
 | A hitch at the first blow | `cut_ahead` on, or save the cut. |
-| A hitch when many objects break at once | `break_budget` on a `RuptureLimits`. |
+| A hitch at the first break of the game, and later ones go well | `<TieredPGO>false</TieredPGO>` in the first `<PropertyGroup>` of the `.csproj`: .NET then leaves out learning from new code while it runs. It holds for all C# in the game: say so. |
+| A hitch when many objects break at once | `break_budget` on a `RuptureLimits`, 2 ms to begin with. |
 | Frame rate drops as rubble piles up | `piece_life` and `piece_end` on objects, `max_loose_pieces` on the limits, fewer `pieces`. |
 | Small rubble of a building should disappear, or only its chunks do | `piece_life` (s) on the building; `piece_life_below` (kg) above `debris_below`. |
 | A collapse hitches | Larger `PieceMass` and a new bake, `max_bodies` down or `adapt_bodies` on, `debris_below` up, or bring it down over time with `Collapse`. |
