@@ -33,7 +33,7 @@ It works in Unity and in Godot. Your agent installs Rupture and eight skills tha
 **Your Godot game can be GDScript.** Rupture itself is C#, so it needs the .NET edition of Godot, but you write no C#:
 [using GDScript](godot/docs/manual.md#using-gdscript).
 
-Both run the same C# code. It is tested on macOS. The Windows builds have not been tried on a PC yet: if you do, please tell how it went.
+Both run the same C# code. It is mainly tested on macOS. People who tried it on Windows say it works fine: if something goes wrong there, please open an issue.
 
 ## What it does
 
