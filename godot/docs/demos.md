@@ -27,7 +27,7 @@ option of every node** in a panel at the right. Change an option while things fa
 | Playground | Every tool at once, and a dozer to drive |
 | Shooting range | Walked through in the first person, with a rifle, a cannon and grenades: a stand each for concrete, brick, timber, glass and steel, and a house that comes down once enough of its walls is gone |
 
-![Two rockets into the brick house](images/hall_house.jpg)
+![Rockets into the brick house](images/hall_house.jpg)
 
 ![Two columns taken away: what the others carry now](images/hall_loads.jpg)
 
