@@ -2,7 +2,7 @@
 
 All notable changes to this package are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - Unreleased
+## [0.2.0] - 2026-12-30
 
 ### Added
 - The testing hall lets the daylight in over its buildings: the roof is open there, and behind a great gate lie a yard and a town. The brick house has
@@ -27,6 +27,33 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - Benchmark: `RuptureBenchmark.marks` gives each building that falls so many bullet marks first, spread over its sides, to see what marks cost.
 - The benchmark's numbers are kept in `Documentation~/benchmarks`, and each change to Rupture is measured against them before it goes in: blocks, towers, a street, a tower with 500
   bullet marks and overloaded towers. `Documentation~/performance.md` shows them.
+
+### Changed
+- A `BreakableObject` of steel (a Ductile material) stays in one piece however hard it is hit: a blow, a bullet or a blast dents and bends it, where it
+  broke into pieces like stone. Blades, lasers, great heat and `Break` part it as before. `BreakableObject.blowsBreakSteel` lets blows break it again.
+- What is cut from a dented or bent object stays dented and bent, with the bullet marks on it. It was straight again after the cut.
+- A `BreakableObject` breaks in a shorter frame: its pieces are made while it stands, a few in each frame, and wait switched off. Ten blocks of 30 pieces in one frame: 7 ms in the
+  slowest frame where it was 10; a hundred: 24 where it was 32. They look and fall the same. `RuptureManager.piecesAhead` (3,000) says how many may wait in all; 0 makes them in
+  the blow, as before. Code that looks for switched-off objects (`FindObjectsInactive.Include`) finds those that wait too.
+- The slowest frame is shorter when many buildings come down at once, and nothing looks or falls differently. Four towers: 12 ms where it was 17. Four overloaded towers: 22 where it was 29. What was done for it:
+  - The mesh that loose parts are drawn as is made larger before it is full, one such mesh a frame for all buildings. A very large heap is drawn as a few meshes: making one for all of it held up a frame.
+  - At the limit on moving parts, finding the lightest one to make room for a new one takes less than half the time.
+  - Waking a settled heap looks up where each part lies once a step, not once for everything that goes from under it: 5 ms where it was 19 for a large heap.
+  - The pieces round a blow, which do not meet what struck them for a moment, are let go of in one go: under 1 ms where it was 5.
+  - The cracks of all sections that change in a frame are gathered in one pass.
+- An object that breaks asks Unity less in the frame it breaks in: the names of its pieces are known ahead. Nothing looks or falls differently.
+
+### Fixed
+- Rupture compiles in Unity 6.5 again: the scene check used a call that only newer versions of Unity have.
+- A blade cuts the long pieces of a baked building, such as a length of a column, wherever it goes through them. It passed through where it did not
+  come near their middle. (`RemoveBox` takes what it took before.)
+- Leaving a scene while a replay plays in it gave an error.
+
+## [0.1.0] - 2026-12-28
+
+The first public version.
+
+### Added
 - The sample **Testing Hall**: fourteen chapters with everything Rupture does, and every option of every component to turn while it plays. The last is a
   shooting range to walk through in the first person, with a rifle, a cannon and grenades. For Unity 6.7 with the Universal Render Pipeline; a window
   installs what a project lacks at one click. See `Documentation~/demos.md`.
@@ -150,10 +177,35 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - A sample tower (`SampleTower.Create`, GameObject > Rupture > Sample Tower): a concrete frame, floor plates, wall panels and glass, 4,795 pieces, set to crumble and to come down when a band of its columns is taken out. The `9 Tower` demo stands on it, with a 60 tonne ball. New sample materials: Sample Concrete, Sample Concrete Inside, Sample Tower Glass.
 - Rupture Dust also throws chips at every break (`chipsPerCubicMetre`, `mostChipsPerBreak`, `chipColour`, `ChipsThrown`).
 
+### Changed
+- A bake and a saved cut write the vertex colours of pieces as four bytes in place of four floats, a quarter of the size for the same picture. Colours brighter than 1 stay floats. A new bake makes a coloured building's asset smaller; an old one works as it is.
+- A part of a building with a number of its own in `BreakableElement.pieces` is cut into about that many. They used to be joined up again until each weighed as much as `pieceMass` asks for.
+- An object that breaks costs less in the frame it breaks in: the meshes of its pieces go to the graphics card as they are cut, ahead of the break.
+- The source of `BakedBuilding` and `BreakableObject` is made of small classes with one job each (see **Reading the source** in the README). Nothing changes for a game that uses them: the same calls, settings and falls.
+- The colours of a building's loads in the Scene view start at green for what a part was made to carry, whatever **Safety** is, and go over yellow to red at its limit. A building with little margin was yellow all over before anything had happened to it. In play, a part that is cut through is coloured only where it still stands: a column with its middle blown out was shown as a whole one.
+- Settings that a script makes on a class and not on a component (`BakedBuilding.SinkTime` is one), and whoever listens to `RuptureEvents` or to another static event, start afresh at every play, also in a project that does not load its scripts anew. Set them where the game starts.
+- A `RuptureBomb` counts its `delay` in physics steps, and an `Explode` while the fuse burns does nothing. Switching it off puts the fuse out.
+- With several Rupture Managers loaded one counts, and the next takes over when it goes.
+- `IRuptureActivatorTarget` is an `IRuptureBlastTarget`: a class that implements the first has to implement the second as well. It never worked without.
+- `MeltableObject` is a `RuptureComponent`. `RuptureStepMeter`, `RuptureWorldStep` and `RuptureBehindStep`, which Rupture puts on objects of its own, are no longer public.
+- Dust, chips, sounds, the chaos of a blast and the choice of a broken version draw from random numbers of Rupture's own. The game's `UnityEngine.Random` is never drawn from.
+- The package lists Unity's IMGUI, image conversion and JSON modules, which it uses.
+- `BakedBuilding`: a batch that holds one thing is drawn with `Graphics.RenderMesh`, no longer instanced, under the Universal and High Definition pipelines. On WebGL2 every instanced call sends its whole block of instance data, about 7.6 KB, whatever the count, and with `mergeDraws` off nearly every loose piece is a batch of one. The picture, the shadows and the number of draw calls stay the same. The Built-in pipeline keeps drawing all of them instanced: it lights instanced draws without the lamps, so a piece would have changed its looks as its batch grew or shrank.
+- On WebGL, iOS and Android at most 300 parts of baked buildings move at once by default, in place of 1,200: a web build has one thread for its physics. Collapses look nearly the same, with more of the rubble as visual debris. For the old number set **Max Bodies Web And Phones** on a Rupture Manager to 1200. Other platforms keep 1,200. The Editor uses the number of the build target.
+- The limit on moving parts holds. Settled rubble that was knocked awake, and large parts that came apart, could go past it; now the lightest small parts crumble into visual debris until it fits. Only parts of more than six pieces still go past it. A collapse that never reaches the limit is as it was.
+- Visual debris and chips that a striker knocks out of a baked building are held to the striker's own speed, no longer to 5 m/s level and 1.5 m/s upward, and the chips go as fast as the pieces (they went at half that). With the default settings nothing else changes than those chips, but for fast strikers: above about 20 m/s small debris may rise a little faster than 1.5 m/s, and above about 40 m/s it goes on faster than 5 m/s. What crumbles, falls or lands by itself keeps the old limits. Measured with a body of 2.5 t at 19 m/s through a brick wall with `strikeCarry` 0.8: half a second later the middle of the debris is 7.5 m beyond the wall (it was 2.6 m), and after two seconds 14.8 m (4.9 m), or 20.7 m with a `strikeLift` of 3. With `strikeCarryCost` 0 the body keeps its 19 m/s, with 1 it is left with 10.5.
+- Falling buildings come down lower: large parts no longer stay up on rubble or on stumps of wall (see `rubbleCarries`; 0 for the old fall).
+- `BreakableObject.Strike`, and any blow on an object that holds together: the piece that is struck comes loose first when the energy is enough for it, and the cheapest of the others after it. Before, small pieces further off went first. A blow too weak to free anything leaves the object whole.
+- Hexagon cuts leave no slivers at the edge (see `joinBelow`); the cells themselves lie where they did. A saved cut with this pattern is out of date and has to be saved again.
+- Buildings that fall over break up more as they land. Look again at `toppleLanding`, `toppleTilt`, `toppleTurn`, `proppedAbove` and `freezeAfterStill` where a game changed them.
+- Rupture's parts act after a game's own scripts in a physics step (execution orders 100 to 130, they were 0): what a script breaks in `FixedUpdate` falls in the same step. A script that reads a building there sees it as the last step left it.
+- What strikes a standing building from the side weighs on it only as far as it bears down on it. What comes straight down on a roof weighs as it did.
+- A falling part breaks out of another building only what the energy of its blow can pay for, as a ramming vehicle does, and only out of a building it touches. A tonne of rubble landing beside a house used to take a column of several tonnes with it.
+- After a playback that is stopped or runs to its end forwards, a baked building is as it was before the playback. `RuptureRecorder.Record` keeps pieces that would be removed, out of sight, until the next recording or `Forget`.
+- The vertex colours of a Breakable Decoration are kept.
+- Follow Bones: what a blow cuts off from the bone nearest the skeleton's root now falls, instead of staying on its bone in the air.
+
 ### Fixed
-- A blade cuts the long pieces of a baked building, such as a length of a column, wherever it goes through them. It passed through where it did not
-  come near their middle. (`RemoveBox` takes what it took before.)
-- Leaving a scene while a replay plays in it gave an error.
 - A building that was destroyed while rubble of its was being merged into the ground was taken off `BakedBuilding.FrozenBodies` twice. The count could go below zero, and `maxSettled` let more lie about than it says.
 - A blow or a blast on metal whose mesh is gone leaves nothing behind, and one on a mesh without normals dents it as any other.
 - With `showDents` off steel that is heated stays straight too. Steel that a blow is too light to bend no longer takes a place among what is bent.
@@ -252,44 +304,3 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - Manual: the Rupture Material page lists its density, strengths and energies, the Fracture Style page no longer repeats the material's settings, the materials' folder is given by its real path, and animated meshes are said to be cut ahead by default.
 - Break preview: on an object of more than 60 pieces whose cut was still to be made, dragging the slider showed nothing in the Scene view until the mouse was let go. The cut is now made when the drag starts and the pieces follow the slider.
 - A sliver of a piece could have a normal of no length, which showed as white glare in the break preview and on pieces under bloom. Every normal and tangent is now a unit direction.
-
-### Changed
-- A `BreakableObject` of steel (a Ductile material) stays in one piece however hard it is hit: a blow, a bullet or a blast dents and bends it, where it
-  broke into pieces like stone. Blades, lasers, great heat and `Break` part it as before. `BreakableObject.blowsBreakSteel` lets blows break it again.
-- What is cut from a dented or bent object stays dented and bent, with the bullet marks on it. It was straight again after the cut.
-- A `BreakableObject` breaks in a shorter frame: its pieces are made while it stands, a few in each frame, and wait switched off. Ten blocks of 30 pieces in one frame: 7 ms in the
-  slowest frame where it was 10; a hundred: 24 where it was 32. They look and fall the same. `RuptureManager.piecesAhead` (3,000) says how many may wait in all; 0 makes them in
-  the blow, as before. Code that looks for switched-off objects (`FindObjectsInactive.Include`) finds those that wait too.
-- The slowest frame is shorter when many buildings come down at once, and nothing looks or falls differently. Four towers: 12 ms where it was 17. Four overloaded towers: 22 where it was 29. What was done for it:
-  - The mesh that loose parts are drawn as is made larger before it is full, one such mesh a frame for all buildings. A very large heap is drawn as a few meshes: making one for all of it held up a frame.
-  - At the limit on moving parts, finding the lightest one to make room for a new one takes less than half the time.
-  - Waking a settled heap looks up where each part lies once a step, not once for everything that goes from under it: 5 ms where it was 19 for a large heap.
-  - The pieces round a blow, which do not meet what struck them for a moment, are let go of in one go: under 1 ms where it was 5.
-  - The cracks of all sections that change in a frame are gathered in one pass.
-- An object that breaks asks Unity less in the frame it breaks in: the names of its pieces are known ahead. Nothing looks or falls differently.
-- A bake and a saved cut write the vertex colours of pieces as four bytes in place of four floats, a quarter of the size for the same picture. Colours brighter than 1 stay floats. A new bake makes a coloured building's asset smaller; an old one works as it is.
-- A part of a building with a number of its own in `BreakableElement.pieces` is cut into about that many. They used to be joined up again until each weighed as much as `pieceMass` asks for.
-- An object that breaks costs less in the frame it breaks in: the meshes of its pieces go to the graphics card as they are cut, ahead of the break.
-- The source of `BakedBuilding` and `BreakableObject` is made of small classes with one job each (see **Reading the source** in the README). Nothing changes for a game that uses them: the same calls, settings and falls.
-- The colours of a building's loads in the Scene view start at green for what a part was made to carry, whatever **Safety** is, and go over yellow to red at its limit. A building with little margin was yellow all over before anything had happened to it. In play, a part that is cut through is coloured only where it still stands: a column with its middle blown out was shown as a whole one.
-- Settings that a script makes on a class and not on a component (`BakedBuilding.SinkTime` is one), and whoever listens to `RuptureEvents` or to another static event, start afresh at every play, also in a project that does not load its scripts anew. Set them where the game starts.
-- A `RuptureBomb` counts its `delay` in physics steps, and an `Explode` while the fuse burns does nothing. Switching it off puts the fuse out.
-- With several Rupture Managers loaded one counts, and the next takes over when it goes.
-- `IRuptureActivatorTarget` is an `IRuptureBlastTarget`: a class that implements the first has to implement the second as well. It never worked without.
-- `MeltableObject` is a `RuptureComponent`. `RuptureStepMeter`, `RuptureWorldStep` and `RuptureBehindStep`, which Rupture puts on objects of its own, are no longer public.
-- Dust, chips, sounds, the chaos of a blast and the choice of a broken version draw from random numbers of Rupture's own. The game's `UnityEngine.Random` is never drawn from.
-- The package lists Unity's IMGUI, image conversion and JSON modules, which it uses.
-- `BakedBuilding`: a batch that holds one thing is drawn with `Graphics.RenderMesh`, no longer instanced, under the Universal and High Definition pipelines. On WebGL2 every instanced call sends its whole block of instance data, about 7.6 KB, whatever the count, and with `mergeDraws` off nearly every loose piece is a batch of one. The picture, the shadows and the number of draw calls stay the same. The Built-in pipeline keeps drawing all of them instanced: it lights instanced draws without the lamps, so a piece would have changed its looks as its batch grew or shrank.
-- On WebGL, iOS and Android at most 300 parts of baked buildings move at once by default, in place of 1,200: a web build has one thread for its physics. Collapses look nearly the same, with more of the rubble as visual debris. For the old number set **Max Bodies Web And Phones** on a Rupture Manager to 1200. Other platforms keep 1,200. The Editor uses the number of the build target.
-- The limit on moving parts holds. Settled rubble that was knocked awake, and large parts that came apart, could go past it; now the lightest small parts crumble into visual debris until it fits. Only parts of more than six pieces still go past it. A collapse that never reaches the limit is as it was.
-- Visual debris and chips that a striker knocks out of a baked building are held to the striker's own speed, no longer to 5 m/s level and 1.5 m/s upward, and the chips go as fast as the pieces (they went at half that). With the default settings nothing else changes than those chips, but for fast strikers: above about 20 m/s small debris may rise a little faster than 1.5 m/s, and above about 40 m/s it goes on faster than 5 m/s. What crumbles, falls or lands by itself keeps the old limits. Measured with a body of 2.5 t at 19 m/s through a brick wall with `strikeCarry` 0.8: half a second later the middle of the debris is 7.5 m beyond the wall (it was 2.6 m), and after two seconds 14.8 m (4.9 m), or 20.7 m with a `strikeLift` of 3. With `strikeCarryCost` 0 the body keeps its 19 m/s, with 1 it is left with 10.5.
-- Falling buildings come down lower: large parts no longer stay up on rubble or on stumps of wall (see `rubbleCarries`; 0 for the old fall).
-- `BreakableObject.Strike`, and any blow on an object that holds together: the piece that is struck comes loose first when the energy is enough for it, and the cheapest of the others after it. Before, small pieces further off went first. A blow too weak to free anything leaves the object whole.
-- Hexagon cuts leave no slivers at the edge (see `joinBelow`); the cells themselves lie where they did. A saved cut with this pattern is out of date and has to be saved again.
-- Buildings that fall over break up more as they land. Look again at `toppleLanding`, `toppleTilt`, `toppleTurn`, `proppedAbove` and `freezeAfterStill` where a game changed them.
-- Rupture's parts act after a game's own scripts in a physics step (execution orders 100 to 130, they were 0): what a script breaks in `FixedUpdate` falls in the same step. A script that reads a building there sees it as the last step left it.
-- What strikes a standing building from the side weighs on it only as far as it bears down on it. What comes straight down on a roof weighs as it did.
-- A falling part breaks out of another building only what the energy of its blow can pay for, as a ramming vehicle does, and only out of a building it touches. A tonne of rubble landing beside a house used to take a column of several tonnes with it.
-- After a playback that is stopped or runs to its end forwards, a baked building is as it was before the playback. `RuptureRecorder.Record` keeps pieces that would be removed, out of sight, until the next recording or `Forget`.
-- The vertex colours of a Breakable Decoration are kept.
-- Follow Bones: what a blow cuts off from the bone nearest the skeleton's root now falls, instead of staying on its bone in the air.

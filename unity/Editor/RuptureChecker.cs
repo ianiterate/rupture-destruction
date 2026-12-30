@@ -41,7 +41,7 @@ namespace Rupture.Editor
         static void Doubtful(this List<RuptureFinding> found, Object about, string message, Action fix = null) =>
             found.Add(new RuptureFinding(false, message, about, fix));
 
-        static bool IsStatic(GameObject go) => GameObjectUtility.AnyStaticEditorFlagsSet(go, StaticEditorFlags.BatchingStatic);
+        static bool IsStatic(GameObject go) => (GameObjectUtility.GetStaticEditorFlags(go) & StaticEditorFlags.BatchingStatic) != 0;
 
         static void UntickStatic(GameObject go)
         {
