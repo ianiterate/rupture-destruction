@@ -145,7 +145,7 @@ In GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$H
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `merge_draws` | on | Draws everything loose or opened up as one mesh per material (a very large heap as a few) instead of one draw per piece. Far fewer draw calls in a collapse; the picture is the same, vertex colours included. What is see-through is still drawn by itself, and so is what has a shader of your own; below this setting the inspector says how much of this building that is, and why. |
+| `merge_draws` | on | Draws everything loose or opened up as one mesh per material instead of one draw per piece. Far fewer draw calls in a collapse; the picture is the same, vertex colours included. What is see-through is still drawn by itself, and so is what has a shader of your own; below this setting the inspector says how much of this building that is, and why. |
 | `shadows` | On | Whether what has come loose or been opened up casts shadows. |
 | `piece_shadow_distance` | 38 | Loose pieces farther from the camera than this (m) cast no shadow. Whole elements and standing structure always do. |
 | `piece_shadow_mass` | 50 | Loose pieces lighter than this (kg) cast no shadow at any distance. |
@@ -266,6 +266,7 @@ In GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$H
 | --- | --- | --- |
 | `show_cracks` | on | Whether it cracks before it breaks: where a bullet or a blow too weak to break it lands, where a Rupture Field damages it, and, with Hold Together, round what was struck out of it. Concrete cracks in a web, brick along its mortar, timber along the grain, a pane from edge to edge; steel does not. Only how it looks. The cracks run where it will come apart, so it has to be cut ahead; a skinned mesh shows none. |
 | `show_dents` | on | With a material that is Ductile (steel): whether blows dent it, bend it when it is long and thin, and leave its pieces bent. Only how it looks: it breaks, weighs and collides as before. A skinned mesh does not. For metal that nothing breaks there is Dentable Object. |
+| `blows_break_steel` | off | With a material that is Ductile (steel): whether a blow, a bullet or a blast can break it into pieces. Off: it is dented and bent, and stays in one piece, however hard it is hit. Blades and lasers cut it, great heat and Break part it, and a broken version of your own is shown, either way. |
 
 ### Its pieces after
 
@@ -366,6 +367,7 @@ In GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$H
 | `cut_layers` | all layers | The blade cuts only things on these layers. |
 | `thinnest_part` | 0.05 | Parts thinner than this are not cut again, m: stops a blade resting in a cut from shaving slivers. |
 | `kerf_width` | 0.1 | How wide a slot the blade takes out of a baked building, m. 0: it leaves buildings alone. |
+| `whole_pieces` | off | Whether the blade takes every piece of a baked building it touches out whole (on), or saws through them and leaves a slot as wide as its kerf (off). On suits a saw on a vehicle that has to drive through the gap. |
 | `strike_energy` | 2000 | The energy the blade strikes pieces that hold together with, J. 0: it leaves them alone. |
 | `Enabled` | on | Whether it works. Switched off, it does nothing until it is switched on again. |
 
@@ -640,6 +642,7 @@ In GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$H
 | --- | --- | --- |
 | `max_loose_pieces` | 0 | Most loose pieces of breakable objects in the scene at once (0: no limit). Past it, the oldest leave early, shrinking away. |
 | `break_budget` | 0 | The time breaking objects may take in one frame, ms (0: no limit). Once a frame has spent it, objects struck later in that frame break in the next one instead. |
+| `pieces_ahead` | 3000 | Most pieces of breakable objects that are made before anything strikes them and wait, switched off (0: none). Making its pieces is most of what the frame costs in which an object breaks. A few are made in each frame while the objects stand, the first to be cut first; an object whose pieces do not fit under the limit any more has them made when it breaks. Each waiting piece takes a few kB of memory. |
 
 # Resources
 

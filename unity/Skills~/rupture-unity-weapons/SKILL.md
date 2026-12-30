@@ -47,10 +47,12 @@ dentable.Dent(hit.point, way, energy, radius);    // J and m; collisions and bla
 
 - A `RuptureProjectile` no wider than `RuptureMarks.widest` (0.06 m) that strikes at `slowest` (20 m/s) or more leaves its
   mark by itself, so do not call `Leave` for it too. `leavesMarks` on the projectile turns it off.
+- `RuptureMaterial.Of(hit)` is what the ray hit is made of (null: not Rupture's), for your own sparks, dust or sound.
 - Add a `RuptureMarks` to the scene only to change `most` (500), `size` or `sheet`.
 - `DentableObject` is for metal that nothing breaks. A `BreakableObject` of a Ductile material and the steel in a
   `BakedBuilding` dent and bend by themselves (`showDents`), and everything else cracks before it breaks (`showCracks`).
 - All of this is a look: it changes neither what breaks nor how anything collides.
+- No shot, ball or blast breaks a `BreakableObject` of steel; a blade or a laser cuts it. `blowsBreakSteel` lets blows break it.
 
 ## An explosion
 
@@ -98,7 +100,7 @@ and `Sliced` does not come.
 
 Each part is a `BreakableObject` of its own. A `RuptureBlade` does it for whatever its collider passes
 through: give the blade a collider and a kinematic Rigidbody, and set `planeAxis` to the blade's axis that
-the cut is square to. On a baked building it takes out a slot `kerfWidth` wide.
+the cut is square to. On a baked building it saws a slot `kerfWidth` wide through the pieces; `wholePieces` takes out every piece it touches (for a saw on a vehicle).
 
 ## A cut with a shape
 

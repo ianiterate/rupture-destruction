@@ -19,7 +19,7 @@ namespace Rupture.Showcase
         private protected override object Works => pattern;
 
         /// <inheritdoc />
-        private protected override string[] First => new[] { "damage", "radius", "waveSpeed", "waveLength", "falloff", "outward", "lift", "weaken", "noise" };
+        private protected override string[] First => new[] { "damage", "radius", "lift", "weaken", "waveSpeed", "waveLength", "falloff", "outward", "noise" };
 
         // (As the ready-made one: near by it takes walls along, far off only glass.)
         void Awake() => pattern = Made.Of<RuptureField>(transform, "Shockwave", default, one =>

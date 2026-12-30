@@ -68,7 +68,8 @@ stays whole until it all goes.
 ![A tank before and after a blow, with the bullet marks on it gone in with the metal](images/dents.jpg)
 
 Steel does not crack. In a building, columns and beams of steel bow and twist where something heavy strikes near them and, with **Strain**, under more than
-their load. An object of steel dents, and the pieces it breaks into stay bent. `show_dents` turns it off.
+their load. An object of steel dents, bends and
+stays in one piece however hard it is hit; `blows_break_steel` on it lets blows break it, and its pieces are then bent too. `show_dents` turns the bending off.
 
 For metal that nothing breaks, a car, a container, a lamp post, put a **RuptureDentable** under its body (**Rupture > Dentable**). Every mesh under that body
 then dents where something strikes it, where it strikes something, and where a blast is near.

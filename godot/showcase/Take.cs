@@ -9,15 +9,18 @@ namespace Rupture.Showcase;
 /// Plays the showcase by itself, for a check or a film. After "--" on the command line: --chapter 6 begins in that one, --title yes at the title, --steps n ends it,
 /// --picture Medium draws it as fine as that,
 /// --shots folder saves a picture every --each steps, and --do "50:tool Ball; 60:use 0,3,4; 200:key T" does things in those physics steps:
-/// tool name, use x,y,z (press and let go there, in the bay), hold x,y,z, lead x,y,z, let, key name, down key, up key, seek s, play speed, deed n, view "yaw,pitch,distance",
-/// look x,y,z, set option value, tab n, point option, search word, list, go n, speed share, say. For whoever walks: catch yes or no, aim x,y,z (to look
+/// tool name, use x,y,z (press and let go there, in the bay), hold x,y,z, lead x,y,z, let, wheel notches, key name, down key, up key, seek s, play speed, deed n, view "yaw,pitch,distance",
+/// look x,y,z, set option value, tab n, point option, search word, advanced yes or no, list, go n, speed share, say. For whoever walks: catch yes or no, aim x,y,z (to look
 /// there), sights up or down, fire (until let).
 /// </summary>
 sealed class Take
 {
     readonly Showcase of;
     readonly List<(int step, string what, string with)> script = new();
+    readonly Pace pace = new();
     string folder;
+    ulong drawn;
+    bool over;
     int step, last, each = 1;
 
     Take(Showcase of) => this.of = of;
@@ -91,6 +94,7 @@ sealed class Take
             case "hold": of.Tools.Press(There(with)); break;
             case "lead": of.Tools.Lead(There(with)); break;
             case "let": of.Tools.Let(); break;
+            case "wheel": of.Tools.Wheel(Whole(with)); break;
             case "key": of.Press(Enum.Parse<Key>(with)); break;
             case "down" or "up": Input.ParseInputEvent(new InputEventKey { Keycode = Enum.Parse<Key>(with), PhysicalKeycode = Enum.Parse<Key>(with), Pressed = what == "down" }); break;
             case "seek": of.Times.Seek(with.ToFloat()); break;
@@ -106,6 +110,7 @@ sealed class Take
             case "speed": of.Screen.Time.Speed = with.ToFloat(); break;
             case "tab": of.Screen.Options.Turn(Whole(with)); break;
             case "point": of.Screen.Options.Point(with); break;
+            case "advanced": of.Screen.Options.Unfold(with != "no"); break;
             case "search": of.Screen.Options.Search(with); break;
             case "list": foreach (var one in of.Screen.Options.Now.Options) GD.Print($"{one.On.Title} / {one.Heading} / {one.Name} = {one.Read(one.Value)} [{one.Kind} {one.Span}] {(one.IsMoved ? "MOVED " : "")}{(one.Does ? "" : "(does nothing now)")}"); break;
             case "set": Set(with.Split(' ', 2)); break;
@@ -129,6 +134,13 @@ sealed class Take
             of.GetViewport().GetTexture().GetImage().SaveJpg($"{folder}/f_{step:0000}.jpg", 0.92f);
         }
 
-        if (last > 0 && step >= last) of.GetTree().Quit();
+        // (Without pictures: how long each frame took, by the clock on the wall.)
+        ulong now = Time.GetTicksUsec();
+        if (drawn > 0) pace.Add((now - drawn) * 1e-6f, step);
+        drawn = now;
+        if (last == 0 || step < last || over) return;
+        over = true;
+        if (folder == null) GD.Print($"Showcase: {pace}");
+        of.GetTree().Quit();
     }
 }

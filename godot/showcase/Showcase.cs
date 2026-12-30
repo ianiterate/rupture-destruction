@@ -53,6 +53,7 @@ public partial class Showcase : Node3D
         // (What the physics moves is drawn between its steps too, by Godot and by Rupture. The camera and all that goes by frames is not.)
         (GetTree().PhysicsInterpolation, PhysicsInterpolationMode) = (true, PhysicsInterpolationModeEnum.Off);
         HallLooks.Shade();
+        HallLooks.Deepen();
         AddChild(new Hall { Name = "Hall" });
         foreach (var one in new Node[] { eye, rig, common, tools, times, screen }) AddChild(one);
         eye.MakeCurrent();

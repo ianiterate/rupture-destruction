@@ -54,7 +54,7 @@ namespace Rupture.Showcase
                 var made = Stock.Crate(0.7f, which + 1);
                 made.transform.localRotation = Quaternion.Euler(0f, turned[which], 0f);
                 return made;
-            }, new Vector3[] { new(1.35f, 0f, 0.35f), new(1.45f, 0.7f, 0.4f), new(1f, 0f, -0.75f) }, "toughness", "pieces", "pieceLife", "pieceEnd");
+            }, new Vector3[] { new(1.35f, 0f, 0.35f), new(1.45f, 0.7f, 0.4f), new(1f, 0f, -0.75f) }, "toughness", "pieces", "pieceLife", "holdTogether", "pieceEnd");
         }
 
         // Three panes in a frame of steel, which holds what is left of them; before them seven bottles on a board.
@@ -63,10 +63,10 @@ namespace Rupture.Showcase
             const float wide = 0.92f, high = 1.95f, bar = 0.07f, pitch = wide + bar, z = 0.45f;
             for (int i = 0; i <= 3; i++) Stock.Solid(on, new Vector3((i - 1.5f) * pitch, bar + high / 2f, z), new Vector3(bar, high, 0.1f), "Steel");
             foreach (float y in new[] { bar / 2f, bar * 1.5f + high }) Stock.Solid(on, new Vector3(0f, y, z), new Vector3(3f * pitch + bar, bar, 0.1f), "Steel");
-            BreaksOn(on, "Panes", which => Pane(new Vector3(wide, high, 0.01f), which + 1), Enumerable.Range(-1, 3).Select(i => new Vector3(i * pitch, bar, z)).ToArray(), "toughness", "style.rings", "style.rays", "holdTogether", "damageAddsUp");
+            BreaksOn(on, "Panes", which => Pane(new Vector3(wide, high, 0.01f), which + 1), Enumerable.Range(-1, 3).Select(i => new Vector3(i * pitch, bar, z)).ToArray(), "style.rings", "style.rays", "toughness", "holdTogether", "damageAddsUp");
             Stock.Solid(on, new Vector3(0f, 0.8f, -0.95f), new Vector3(2.5f, 0.05f, 0.3f), "Timber");
             foreach (float x in new[] { -0.95f, 0.95f }) Stock.Solid(on, new Vector3(x, 0.3875f, -0.95f), new Vector3(0.09f, 0.775f, 0.24f), "Timber");
-            BreaksOn(on, "Bottles", which => Bottles.One(which, 30, 0.62f, 28), Enumerable.Range(0, Bottles.InARow).Select(i => new Vector3(-0.99f + i * 0.33f, 0.825f, -0.95f)).ToArray(), "pieces", "openSpeed", "toughness", "pieceLife", "pieceEnd");
+            BreaksOn(on, "Bottles", which => Bottles.One(which, 30, 0.62f, 28), Enumerable.Range(0, Bottles.InARow).Select(i => new Vector3(-0.99f + i * 0.33f, 0.825f, -0.95f)).ToArray(), "openSpeed", "toughness", "holdTogether", "pieceLife", "pieceEnd", "pieces");
         }
 
         // Tougher than a pane really is, so that a bullet shoots a part out of it.

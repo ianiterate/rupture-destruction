@@ -47,7 +47,7 @@ namespace Rupture.Showcase
             Stock.Plinth(transform, new Vector3(Left + Apart * 2.5f, 0f, 2.6f), new Vector3(Apart * 6f + 0.2f, Ledge, 1.5f));
             Stock.Plinth(transform, new Vector3(Left + Apart * 2.5f, 0f, -0.6f), new Vector3(Apart * 6f + 0.2f, 0.4f, 1.6f));
             for (int i = 0; i < slabs.Length; i++) Stock.Name(transform, slabs[i].ToString(), Place(i) + new Vector3(0f, -0.21f, i < 6 ? -0.81f : -0.76f), 0.17f, Style.Ink);
-            own = Breaks("Your own", () => Slab(new Vector3(3f, 3.7f, 0.6f), FracturePattern.Voronoi, 60, 3), new Vector3(6.3f, 0.4f, 0f), "style.pattern", "pieces", "seed", "style.axisMode", "style.axis", "style.strength", "style.rings", "style.rays", "style.cellSize", "style.jitter", "focusStrength", "clusters", "crackWidth");
+            own = Breaks("Your own", () => Slab(new Vector3(3f, 3.7f, 0.6f), FracturePattern.Voronoi, 60, 3), new Vector3(6.3f, 0.4f, 0f), "style.pattern", "pieces", "seed", "crackWidth", "style.axisMode", "style.axis", "style.strength", "style.rings", "style.rays", "style.cellSize", "style.jitter", "focusStrength", "clusters");
             Stock.Plinth(transform, new Vector3(6.3f, 0f, 0f), new Vector3(3.6f, 0.4f, 1.8f), "Your own");
             var twelve = Breaks("All twelve", i => Slab(new Vector3(1.5f, 1.75f, 0.42f), slabs[i], 40, i + 3), Enumerable.Range(0, slabs.Length).Select(Place).ToArray(), "pieces", "holdTogether", "crackWidth", "clusters", "focusStrength", "unevenness", "material");
             Offer("Joints of the bricks", twelve, _ => joints, nameof(BrickJoints.fromPicture), nameof(BrickJoints.tileSize), nameof(BrickJoints.rows), nameof(BrickJoints.bricksInARow), nameof(BrickJoints.rowOffset), nameof(BrickJoints.variation));

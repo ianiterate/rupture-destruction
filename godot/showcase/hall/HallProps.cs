@@ -13,12 +13,16 @@ sealed class HallProps
     internal HallProps(Hall hall, HallMesh blocks, HallMesh steel, HallMesh orange, HallMesh worn, HallMesh cream)
         => (this.hall, this.blocks, this.steel, this.orange, this.worn, this.cream) = (hall, blocks, steel, orange, worn, cream);
 
+    /// <summary>The size of a container, m.</summary>
+    internal static Vector3 Container => new(6.06f, 2.59f, 2.44f);
+
     /// <summary>Puts all of it in its place.</summary>
     internal void Place()
     {
         for (int bay = 0; bay < Hall.Bays; bay++) Fence(bay);
-        for (int bay = 0; bay < Hall.Bays; bay += 2) Rack(Hall.Bay(bay) * new Vector3(11.5f, 0f, -16.4f));
-        for (int bay = 1; bay < Hall.Bays; bay += 2) Pallets(Hall.Bay(bay) * new Vector3(11.5f, 0f, -16.2f), bay);
+        for (int bay = 0; bay < Hall.Bays; bay += 2)
+            if (bay != Gate.Bay) Rack(Hall.Bay(bay) * new Vector3(11.5f, 0f, -16.4f));
+        for (int bay = 1; bay < Hall.Bays; bay += 2) Pallets(Hall.Bay(bay) * new Vector3(bay == Gate.Bay - 1 ? 7.3f : 11.5f, 0f, -16.2f), bay);
         Store(Hall.Bay(Hall.Bays - 1));
         Door(Hall.West, -1f, true);
         Door(Hall.East, 1f, false);
@@ -28,18 +32,24 @@ sealed class HallProps
     // A bay without a chapter is where the hall keeps what is to be broken next: containers, two high, and rows of blocks.
     void Store(Transform3D bay)
     {
-        var size = new Vector3(6.06f, 2.59f, 2.44f);
+        var size = Container;
         var paints = new[] { Look.Orange, new Color("2f4a5c"), Look.Cream, new Color("5b6b4a") };
         var made = Array.ConvertAll(paints, one => ContainerMesh.Make(size, HallLooks.Painted(one, 0.55f)));
         foreach (var (paint, x, level, z, turn) in new[] { (0, -4.6f, 0, -6.4f, 0f), (1, 2.2f, 0, -6.5f, 0.01f), (2, -4.4f, 1, -6.4f, 0.02f), (3, -4.7f, 0, -3.4f, -0.015f), (1, 5.4f, 0, 0.6f, 1.52f) })
-        {
-            var at = bay * new Transform3D(new Basis(Vector3.Up, turn), new Vector3(x, level * size.Y, z));
-            hall.AddChild(new MeshInstance3D { Mesh = made[paint], Transform = at, GIMode = GeometryInstance3D.GIModeEnum.Static });
-            hall.Solid(at * new Transform3D(Basis.Identity, Vector3.Up * size.Y / 2f), size);
-        }
+            Put(hall, made[paint], bay * new Transform3D(new Basis(Vector3.Up, turn), new Vector3(x, level * size.Y, z)));
 
         Pallets(bay * new Vector3(-3.4f, 0f, 0.8f), 5);
         Pallets(bay * new Vector3(-3.2f, 0f, 3.4f), 8);
+    }
+
+    /// <summary>Puts a container somewhere.</summary>
+    /// <param name="hall">What it goes under.</param>
+    /// <param name="shape">Its mesh.</param>
+    /// <param name="at">The middle of its foot.</param>
+    internal static void Put(Hall hall, Mesh shape, Transform3D at)
+    {
+        hall.AddChild(new MeshInstance3D { Mesh = shape, Transform = at, GIMode = GeometryInstance3D.GIModeEnum.Static });
+        hall.Solid(at * new Transform3D(Basis.Identity, Vector3.Up * Container.Y / 2f), Container);
     }
 
     // Blocks along a bay's right side, with a gap to walk through.
@@ -119,7 +129,7 @@ sealed class HallProps
     // The control room, up on legs in a corner.
     void Cabin()
     {
-        const float x = Hall.East - 4.4f, z = -33.4f, foot = 5.4f;
+        const float x = Hall.East - 4.4f, z = 33.4f, foot = 5.4f;
         foreach (var leg in new[] { new Vector3(-2.6f, 0f, -3.4f), new Vector3(2.6f, 0f, -3.4f), new Vector3(-2.6f, 0f, 3.4f), new Vector3(2.6f, 0f, 3.4f) })
             steel.Beam(new Vector3(x, 0f, z) + leg, new Vector3(x, foot, z) + leg, 0.3f, 0.3f);
         steel.Box(new Vector3(x, foot, z), new Vector3(6f, 0.3f, 7.6f));

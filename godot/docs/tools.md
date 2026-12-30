@@ -62,7 +62,7 @@ A **RuptureSaw** cuts whatever breakable thing it passes through along its plane
 along its Plane Axis); the 3D view shows its plane. Then move it, or put it under the machine that carries it.
 
 - An **object** is sliced in two at the exact place, and each part can be sliced and broken again.
-- A **building** loses what is in the blade's slot (Kerf Width), and what no longer stands on anything comes down.
+- A **building** gets a slot as wide as Kerf Width, straight through its pieces, and what no longer stands on anything comes down. With Whole Pieces on it loses every piece the blade touches, for a saw on a vehicle that has to drive through the gap.
 
 `CutMade` tells of every cut. A cut that is level leaves the upper part standing on the lower one, as it would in reality. Tilt the blade, or set
 Push Apart, and it slides off.
@@ -201,6 +201,7 @@ A **RuptureLimits** bounds what may go on at once, for the whole scene. Without 
 | `adapt_bodies` | Lowers that limit while the physics takes more than `physics_share` of a frame at `frame_rate_to_keep`, or while parts are loose and whole frames are longer than that; at its lowest, settled rubble is merged sooner. For machines you do not know. |
 | `max_loose_pieces` | How many loose pieces of single objects there may be; the oldest go first. 0, the default: no limit. |
 | `break_budget` | How long breaking may take in one frame, ms; what does not fit breaks in the next one. 0, the default: no limit. |
+| `pieces_ahead` | How many pieces of single objects are made while they still stand (3000), so that the frame of a break is shorter. Each takes a few kB. 0: they are made in the blow. |
 | `max_steps_per_frame` | Under load the game slows down for a moment instead of falling behind. |
 | `freeze_behind`, `remove_behind` | For a camera that does not look back (a runner, a flight): what is out of view and behind it is stopped, or taken away. |
 | `vehicle_ignores_below` | Rubble lighter than this does not stop what is on the Vehicle Layer. |

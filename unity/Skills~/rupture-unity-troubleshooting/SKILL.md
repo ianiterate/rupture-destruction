@@ -67,7 +67,7 @@ like this.
 | What you see | Fix |
 | --- | --- |
 | A hitch at the first blow | `cutAhead` on, or save the cut. |
-| A hitch when many objects break at once | `breakBudget` on the Rupture Manager, 6 ms to begin with. |
+| A hitch when many objects break at once | `breakBudget` on the Rupture Manager, 4 ms to begin with. |
 | Frame rate drops as rubble piles up | `pieceLife` and `pieceEnd` on objects, `maxLoosePieces` on the manager, fewer `pieces`. |
 | Small rubble of a building should disappear, or only its chunks do | `pieceLife` (s) on the Baked Building; `pieceLifeBelow` (kg) above `debrisBelow`. |
 | A collapse hitches | Lower `maxBodies` on the Rupture Manager (`maxBodiesWebAndPhones` on WebGL and phones) or turn on `adaptBodies`, which follows the physics and the whole frame, raise `debrisBelow`, or bring it down over time with `Collapse`. |

@@ -48,6 +48,7 @@ As they are named in the Inspector. The name in code is the same in camelCase (`
 | Method | Returns | What it does |
 | --- | --- | --- |
 | `StrengthAt(float temperature)` | `float` | The share of its strength it has left at a temperature: 1 cold, 0 from the temperature at which it gives way. Returns: 0 to 1. |
+| `static Of(RaycastHit hit)` | `RuptureMaterial` | What a ray hit is made of, for the sparks, the dust or the sound of a shot: of an object, a loose piece, or that part of a building. Returns: its material. Null for what is not Rupture's, or was given none. |
 | `static CreateConcrete()` | `RuptureMaterial` | Plain concrete, made in code: what Rupture falls back on when no material is given. Returns: a new material. |
 | `static Create(string name, float density, float compressive, float tensile, float shear, float shatterEnergy, float crushEnergy, float cutEnergy, BreakBehaviour behaviour, FractureStyle style)` | `RuptureMaterial` | A material made in code (for games that keep their own material table). Returns: a new material. |
 

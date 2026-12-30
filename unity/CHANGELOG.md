@@ -5,6 +5,17 @@ All notable changes to this package are listed here. The format follows [Keep a 
 ## [0.1.0] - Unreleased
 
 ### Added
+- The testing hall lets the daylight in over its buildings: the roof is open there, and behind a great gate lie a yard and a town. The brick house has
+  painted windows, lintels and a green door, and brick, boards and broken faces have real depth.
+- The testing hall's saw is easy to steer: it can be seen before the button goes down, follows the mouse along a wall and round its corner at an even
+  depth, and turns the way it is drawn. The wheel sets how deep.
+- A `RuptureBlade` saws through a baked building and leaves a slot as wide as `kerfWidth`, straight through the pieces the building was cut into: each half
+  stays with what it hangs on, and what nothing holds any more comes down. It used to take out every piece it touched, whole, and still does with
+  `wholePieces` on, which suits a saw on a vehicle that has to drive through the gap. Glass still breaks out whole. `RemoveBox` is as it was.
+- A blade makes one cut in a thing as long as it stays in that cut: it does not shave the two parts as it is moved on. And its teeth take the upper part
+  along a little, so that a straight cut through something that stands can be seen.
+- `RuptureMaterial.Of(hit)`: what a ray hit is made of, an object, a loose piece or that part of a building, for the sparks, dust or sound of a shot. The
+  testing hall uses it: steel gives sparks wherever it is, where its frames and beams threw up the dust and chips of concrete.
 - The skills for AI coding agents have names of their own, `rupture-unity` and `rupture-unity-...` (`rupture-unity-buildings`, `rupture-unity-weapons`): the Godot version's had the same
   names, and a tool that lists skills by name kept only one of the two. Installing them takes away the eight copies under the old names, `rupture` and
   `rupture-...`, where they are Rupture's own and nothing else is in the folder.
@@ -140,6 +151,8 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - Rupture Dust also throws chips at every break (`chipsPerCubicMetre`, `mostChipsPerBreak`, `chipColour`, `ChipsThrown`).
 
 ### Fixed
+- A blade cuts the long pieces of a baked building, such as a length of a column, wherever it goes through them. It passed through where it did not
+  come near their middle. (`RemoveBox` takes what it took before.)
 - Leaving a scene while a replay plays in it gave an error.
 - A building that was destroyed while rubble of its was being merged into the ground was taken off `BakedBuilding.FrozenBodies` twice. The count could go below zero, and `maxSettled` let more lie about than it says.
 - A blow or a blast on metal whose mesh is gone leaves nothing behind, and one on a mesh without normals dents it as any other.
@@ -241,6 +254,12 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - A sliver of a piece could have a normal of no length, which showed as white glare in the break preview and on pieces under bloom. Every normal and tangent is now a unit direction.
 
 ### Changed
+- A `BreakableObject` of steel (a Ductile material) stays in one piece however hard it is hit: a blow, a bullet or a blast dents and bends it, where it
+  broke into pieces like stone. Blades, lasers, great heat and `Break` part it as before. `BreakableObject.blowsBreakSteel` lets blows break it again.
+- What is cut from a dented or bent object stays dented and bent, with the bullet marks on it. It was straight again after the cut.
+- A `BreakableObject` breaks in a shorter frame: its pieces are made while it stands, a few in each frame, and wait switched off. Ten blocks of 30 pieces in one frame: 7 ms in the
+  slowest frame where it was 10; a hundred: 24 where it was 32. They look and fall the same. `RuptureManager.piecesAhead` (3,000) says how many may wait in all; 0 makes them in
+  the blow, as before. Code that looks for switched-off objects (`FindObjectsInactive.Include`) finds those that wait too.
 - The slowest frame is shorter when many buildings come down at once, and nothing looks or falls differently. Four towers: 12 ms where it was 17. Four overloaded towers: 22 where it was 29. What was done for it:
   - The mesh that loose parts are drawn as is made larger before it is full, one such mesh a frame for all buildings. A very large heap is drawn as a few meshes: making one for all of it held up a frame.
   - At the limit on moving parts, finding the lightest one to make room for a new one takes less than half the time.

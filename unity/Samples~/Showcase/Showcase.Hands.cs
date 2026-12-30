@@ -46,6 +46,8 @@ namespace Rupture.Showcase
                 tools.Press();
             }
 
+            float wheel = mouse.scroll.ReadValue().y;
+            if (wheel != 0f && tools.Wheel(wheel > 0f ? 1 : -1)) return;
             if (drags || (!turns && !over)) eye.Take(mouse);
         }
 

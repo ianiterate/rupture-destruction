@@ -161,6 +161,22 @@ namespace Rupture.Baked
             Throw(lumps);
         }
 
+        /// <summary>A bit that was sawn off and hangs on nothing drops as lumps of its size. was: the body it rode, if it did. mass: kg.</summary>
+        internal void Crumbles(SawnBit bit, int was, float mass)
+        {
+            var shape = structure.shapes[structure.elements[bit.element].shape];
+            float reach = Mathf.Max(bit.bounds.extents.x, bit.bounds.extents.y, bit.bounds.extents.z);
+            Vector3 at = (was >= 0 ? bodies.all[was].transform : transform).TransformPoint(bit.bounds.center);
+            bool bricks = pieces.matter[shape.physical].debris == DebrisShape.Brick;
+            Throw(new Handful
+            {
+                point = at, velocity = Vector3.down, count = Mathf.Clamp(Mathf.RoundToInt(mass / (bricks ? 12f : 45f)), 1, 6),
+                material = bricks ? SurfaceOf(shape) : InsideOf(shape), shape = pieces.matter[shape.physical].debris, longest = reach * 2f,
+                size = bricks ? new Vector2(0.2f, 0.24f) : new Vector2(0.12f, Mathf.Clamp(reach * 0.8f, 0.2f, 0.6f)),
+                spread = 0.5f, scatter = reach * 0.5f, ground = GroundAt(at)
+            });
+        }
+
         // Glass does not travel as a pane: it goes to shards where it was, and they drop.
         // (A whole pane goes to as many of them when a great many pieces come loose at once: there are few panes in a
         // building, and a window that went to two was not seen to break.)

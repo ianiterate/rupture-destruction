@@ -53,6 +53,7 @@ $Car/Dentable.Dent(hit.position, way, 400.0)       # J; collisions and blasts de
 - `RuptureDentable` is for metal that nothing breaks, and goes under a RigidBody3D or StaticBody3D with a MeshInstance3D. A `RuptureObject` of steel and the
   steel in a `RuptureBuilding` dent and bend by themselves (`show_dents`), and everything else cracks before it breaks (`show_cracks`).
 - All of this is a look: it changes neither what breaks nor how anything collides.
+- No shot, ball or blast breaks a `RuptureObject` of steel; a blade or a laser cuts it. `blows_break_steel` lets blows break it.
 
 ## An explosion
 
@@ -81,7 +82,7 @@ RuptureObject.SliceMet(hit.rid, Plane(normal, point), 0.5) # whatever of Rupture
 ```
 
 A `RuptureSaw` does it for whatever it passes through: make it as large as the blade (Size, thin along `plane_axis`), and move it or put it under what carries the
-blade. Out of a building it takes a slot `kerf_width` wide. Signal `CutMade(cuts)`. A level cut leaves the upper part standing on the lower one: tilt the blade.
+blade. Through a building it saws a slot `kerf_width` wide; `whole_pieces` takes out every piece it touches (for a saw on a vehicle). Signal `CutMade(cuts)`. A level cut leaves the upper part standing on the lower one: tilt the blade.
 
 ## A cut with a shape
 

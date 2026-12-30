@@ -12,7 +12,7 @@ namespace Rupture.Showcase
         private protected override Grip Holds() => new()
         {
             Model = "Cannon", Looks = new[] { Paints.Gun, Paints.Rubber, Stores.Look("Orange") },
-            At = new Vector3(0.17f, -0.215f, 0.36f), Muzzle = new Vector3(0f, 0.036f, 0.81f), Kick = 1.6f, Push = 0.075f, Flare = 0.5f,
+            At = new Vector3(0.17f, -0.215f, 0.36f), Muzzle = new Vector3(0f, 0.036f, 0.81f), Port = new Vector3(0.015f, 0.06f, 0.05f), Kick = 1.6f, Push = 0.075f, Flare = 0.8f,
         };
 
         /// <inheritdoc />

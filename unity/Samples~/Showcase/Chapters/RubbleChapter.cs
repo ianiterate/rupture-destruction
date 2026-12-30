@@ -24,12 +24,12 @@ namespace Rupture.Showcase
         private protected override void Build()
         {
             tower = Raise("Tower", Vector3.zero);
-            Offer("Tower", tower, "rubbleBreaks", "largeToSmall", "safety", "landingCrackReach", "splitAbove", "crushAbove", "debrisBelow", "raggedBreak", "pieceLife");
+            Offer("Tower", tower, "rubbleBreaks", "largeToSmall", "safety", "raggedBreak", "landingCrackReach", "splitAbove", "crushAbove", "debrisBelow", "pieceLife");
             Offer("Dust", Common.Dust, "colour", "perCubicMetre", "mostPerBreak", "perBlast", "noneBelow");
-            Offer("Small rubble", Common.Debris, "capacity", "reserve", "bounce", "friction", "sinkTime", "shadowDistance");
+            Offer("Small rubble", Common.Debris, "capacity", "bounce", "friction", "sinkTime", "reserve", "shadowDistance");
             Offer("Rubble at rest", RubbleField.Instance, "maxTriangles", "shadows", "cellSize", "joinAbove", "joinTriangles");
-            Offer("Sound", Common.Sounds.Breaks, "volume", "fullAt", "silentBelow", "pitchSpread", "voices", "gap", "range");
-            Offer("Limits", Common.Limits, "maxBodies", "maxSettled", "rubbleMass", "adaptBodies", "physicsShare", "frameRateToKeep", "freezeBehind", "removeBehind");
+            Offer("Sound", Common.Sounds.Breaks, "volume", "range", "silentBelow", "pitchSpread", "fullAt", "voices", "gap");
+            Offer("Limits", Common.Limits, "maxBodies", "maxSettled", "adaptBodies", "freezeBehind", "rubbleMass", "physicsShare", "frameRateToKeep", "removeBehind");
             Does("Bring it down", () => tower.Collapse(1f, Seconds, CollapseOrder.BottomUp, 1));
             Does("From the top", () => tower.Collapse(1f, Seconds * 1.4f, CollapseOrder.TopDown, 1));
             Does("Take its foot away", () => TakeOut(tower, new Vector3(0f, 1.6f, -2.4f), new Vector3(14f, 1.2f, 6.4f)));

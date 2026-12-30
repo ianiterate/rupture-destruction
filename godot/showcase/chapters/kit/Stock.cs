@@ -134,8 +134,13 @@ static class Stock
     {
         const float flange = 0.05f, web = 0.035f;
         var made = Breaks("steel", "steel", ("pieces", 30));
-        foreach (float side in new[] { -1f, 1f }) RuptureSamples.Box(made, "Flange", new Vector3(0f, high / 2f, side * (wide - flange) / 2f), new Vector3(wide, high, flange), Surface("steel"));
-        RuptureSamples.Box(made, "Web", new Vector3(0f, high / 2f, 0f), new Vector3(web, high, wide - 2f * flange), Surface("steel"));
+        // (One mesh: a blow dents the mesh of an object, and not those beside it.)
+        var parts = new SurfaceTool();
+        foreach (var (at, size) in new[] { (new Vector3(0f, high / 2f, (flange - wide) / 2f), new Vector3(wide, high, flange)), (new Vector3(0f, high / 2f, (wide - flange) / 2f), new Vector3(wide, high, flange)), (Vector3.Up * high / 2f, new Vector3(web, high, wide - 2f * flange)) })
+            parts.AppendFrom(new RealBox { Size = size, From = at }, 0, new Transform3D(Basis.Identity, at));
+        var shape = parts.Commit();
+        shape.SurfaceSetMaterial(0, Surface("steel"));
+        made.AddChild(RuptureSamples.Drawn("Beam", Vector3.Zero, shape));
         return made;
     }
 

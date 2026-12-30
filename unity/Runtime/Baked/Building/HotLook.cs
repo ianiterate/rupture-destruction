@@ -113,7 +113,7 @@ namespace Rupture.Baked
             int m = pieces.elementOf[g];
             var e = structure.elements[m];
             var shape = structure.shapes[e.shape];
-            if (pieces.state[g] == Gone || !FrameOf(pieces.state[g], root, out var frame)) return;
+            if (pieces.state[g] == Gone || pieces.sawn.ContainsKey(g) || !FrameOf(pieces.state[g], root, out var frame)) return;
             var p = shape.pieces[g - e.firstPiece];
             var mesh = bendLook.PieceMesh(m);
             // (Inside a whole floor nothing of its broken sides shows.)

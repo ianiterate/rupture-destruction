@@ -1,6 +1,6 @@
 # Rupture Blade
 
-A blade: put it on an object with a collider (a trigger, or a solid one) and whatever breakable thing it passes through is cut along its plane. A `BreakableObject` is sliced in two, the parts sliceable again; pieces that hold together are struck loose along the cut; a baked building loses the pieces in the blade's kerf; a game's own breakable is cut through `IRuptureBladeTarget`. Move it by hand, by animation or on a vehicle. For one cut from code, call `Cut` or `BreakableObject.Slice`.
+A blade: put it on an object with a collider (a trigger, or a solid one) and whatever breakable thing it passes through is cut along its plane. A `BreakableObject` is sliced in two, the parts sliceable again; pieces that hold together are struck loose along the cut; a baked building is left with a slot; a game's own breakable is cut through `IRuptureBladeTarget`. Move it by hand, by animation or on a vehicle. For one cut from code, call `Cut` or `BreakableObject.Slice`.
 
 ![A blade that has passed through three columns](../images/blade.jpg)
 
@@ -30,6 +30,7 @@ As they are named in the Inspector. The name in code is the same in camelCase (`
 | Cut Layers | `Everything` | The blade cuts only things on these layers. |
 | Thinnest Part | `0.05` | Parts thinner than this are not cut again, m: stops a blade resting in a cut from shaving slivers. |
 | Kerf Width | `0.1` | How wide a slot the blade takes out of a baked building, m. 0: it leaves buildings alone. |
+| Whole Pieces | `off` | Whether the blade takes every piece of a baked building it touches out whole (on), or saws through them and leaves a slot as wide as its kerf (off). On suits a saw on a vehicle that has to drive through the gap. |
 | Strike Energy | `2000` | The energy the blade strikes pieces that hold together with, J. 0: it leaves them alone. |
 
 ## Properties

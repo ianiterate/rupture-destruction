@@ -21,7 +21,7 @@ public partial class TwisterTool : HandTool
     protected override GodotObject Works => twister;
 
     /// <inheritdoc />
-    protected override string[] First => ["radius", "height", "swirl", "pull", "lift", "eye", "heaviest"];
+    protected override string[] First => ["radius", "swirl", "lift", "pull", "height", "eye", "heaviest"];
 
     /// <inheritdoc />
     public override void _Ready()

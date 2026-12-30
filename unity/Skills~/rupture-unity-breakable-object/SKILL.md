@@ -173,7 +173,8 @@ Hold Together off. If it stays whole, read the `rupture-unity-troubleshooting` s
 ## Cracks and dents before it breaks
 
 A blow too weak to break it leaves cracks, by material and along the lines it will break on (`showCracks`), or in steel a
-dent (`showDents`). Both are on by default and only a look. The cracks need the object to be cut ahead (`cutAhead`, the
+dent (`showDents`). Steel (a Ductile material) stays in one piece however hard it is hit; `blowsBreakSteel` lets blows
+break it. A saw, a laser, great heat and `Break` part it either way. Cracks and dents are on by default and only a look. The cracks need the object to be cut ahead (`cutAhead`, the
 default) and a mesh that is not skinned.
 
 ## Bending and melting

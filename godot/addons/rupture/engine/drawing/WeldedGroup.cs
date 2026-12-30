@@ -12,10 +12,11 @@ sealed class WeldedGroup
     readonly WeldedCut cut;
     readonly Rid shown, skeleton;
     readonly Material[] looks;                  // of each surface, as soon as a piece shows it
-    readonly bool[] taken;
+    readonly bool[] taken, inSight;
     readonly UnityEngine.Rendering.ShadowCastingMode shadow;
     Godot.Vector3 origin;                       // the bones count from here, so that they are exact far from the middle of the world too
     int left;                                   // how many pieces have a place in it
+    int seen;                                   // how many of them are in sight: with none it is not drawn at all, as while they wait for the blow
     bool placed;
 
     /// <summary>Initializes a new instance of the <see cref="WeldedGroup"/> class.</summary>
@@ -28,12 +29,14 @@ sealed class WeldedGroup
         this.shadow = shadow;
         looks = new Material[surfaces];
         taken = new bool[cut.Count];
+        inSight = new bool[cut.Count];
         skeleton = RS.SkeletonCreate();
         RS.SkeletonAllocateData(skeleton, cut.Count);
         for (int i = 0; i < cut.Count; i++) RS.SkeletonBoneSetTransform(skeleton, i, Nowhere);
         shown = Stage.Show(cut.Mesh.GetRid());
         RS.InstanceAttachSkeleton(shown, skeleton);
         RS.InstanceGeometrySetCastShadowsSetting(shown, Drawn.Shadow(shadow));
+        RS.InstanceSetVisible(shown, false);
     }
 
     /// <summary>Gives a piece its place, if that is free and it is drawn as the others are.</summary>
@@ -69,10 +72,19 @@ sealed class WeldedGroup
 
         place.Origin -= origin;
         RS.SkeletonBoneSetTransform(skeleton, bone, place);
+        if (inSight[bone]) return;
+        inSight[bone] = true;
+        if (++seen == 1) RS.InstanceSetVisible(shown, true);
     }
 
     /// <summary>A piece is out of sight.</summary>
-    internal void Hide(int bone) => RS.SkeletonBoneSetTransform(skeleton, bone, Nowhere);
+    internal void Hide(int bone)
+    {
+        if (!inSight[bone]) return;
+        inSight[bone] = false;
+        RS.SkeletonBoneSetTransform(skeleton, bone, Nowhere);
+        if (--seen == 0) RS.InstanceSetVisible(shown, false);
+    }
 
     /// <summary>A piece is drawn here no more. With the last one the group goes.</summary>
     internal void Free(int bone)

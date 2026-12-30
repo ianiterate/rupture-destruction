@@ -17,6 +17,9 @@ namespace Rupture.Showcase
         /// <summary>Where its round leaves, seen from it, m.</summary>
         internal Vector3 Muzzle { get; set; }
 
+        /// <summary>Where it throws out its empty cases, seen from it, m; none: it keeps them.</summary>
+        internal Vector3? Port { get; set; }
+
         /// <summary>How far a shot throws up the view, degrees.</summary>
         internal float Kick { get; set; }
 

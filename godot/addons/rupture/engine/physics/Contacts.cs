@@ -79,7 +79,7 @@ static class Contacts
     {
         // (The physics runs on several threads, and tells of them in any order: always in the same one here, so that the
         // same blow gives the same fall.)
-        heard.Sort((a, b) => a.host.rid.Id.CompareTo(b.host.rid.Id));
+        heard.Sort((a, b) => Host.InTurn(a.host, b.host));
         for (int i = 0; i < heard.Count; i++) if (heard[i]) Tell(heard[i]);
         heard.Clear();
     }
@@ -122,7 +122,7 @@ static class Contacts
     /// <summary>Always the same one first, whatever order the engine tells of them in.</summary>
     internal static int InOrder(Collider a, Collider b)
     {
-        int by = a.host.rid.Id.CompareTo(b.host.rid.Id);
+        int by = Host.InTurn(a.host, b.host);
         return by != 0 ? by : a.host.shapes.IndexOf(a).CompareTo(b.host.shapes.IndexOf(b));
     }
 

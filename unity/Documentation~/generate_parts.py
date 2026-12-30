@@ -67,8 +67,9 @@ is a plain running bond.
 
 A blow too weak to break it shows. Concrete cracks in a web round the point, brick along its mortar, timber along the
 grain, glass from edge to edge, and the cracks run where it will come apart later. With **Hold Together** they also run on
-from the hole a blow left. Steel does not crack: it is dented, a long thin piece bends, and the pieces it breaks into stay
-bent. It is a look and no more. **Show Cracks** and **Show Dents** turn it off.
+from the hole a blow left. Steel does not crack: it is dented, a long thin piece bends, and it stays in one piece however
+hard it is hit, unless you switch on **Blows Break Steel**; the pieces are then bent too. Blades, lasers, great heat and
+`Break` part it either way. Cracks and dents are a look and no more. **Show Cracks** and **Show Dents** turn it off.
 
 - With **Damage Adds Up** the cracks and dents grow with the damage.
 - The cracks need the pieces, so the object must be cut ahead (it is, by default). A skinned mesh shows neither.

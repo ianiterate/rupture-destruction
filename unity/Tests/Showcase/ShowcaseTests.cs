@@ -128,6 +128,7 @@ namespace Rupture.Tests
                     Say(amiss, $"{where}: nothing is said of", one.Options.Where(option => string.IsNullOrWhiteSpace(option.Says)).Select(option => option.Name));
                     Say(amiss, $"{where}: moved before anyone touched it:", one.Options.Where(option => option.IsMoved).Select(option => option.Name));
                     Say(amiss, $"{where}: it has no", one.First.Where(name => one.Named(name) == null));
+                    Say(amiss, $"{where}: seen at once and does nothing:", one.Main.Where(option => !option.Does).Select(option => option.Name));
                 }
             }
 

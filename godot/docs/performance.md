@@ -144,9 +144,9 @@ Godot 4.8 with Forward+, on an Apple M5 Pro, 30 December 2026, the quickest of 5
 
 | What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 blocks of concrete | 300 | 0.9 | 1.0 | 1.3 | 2.8 | 0.9 |
-| 100 blocks | 3,000 | 0.9 | 6.9 | 10.6 | 19.8 | 3.3 |
-| 200 blocks | 6,000 | 0.9 | 13.5 | 22 | 45 | 4.8 |
+| 10 blocks of concrete | 300 | 0.9 | 1.0 | 1.3 | 2.0 | 0.9 |
+| 100 blocks | 3,000 | 0.9 | 6.5 | 11.1 | 15.3 | 3.2 |
+| 200 blocks | 6,000 | 0.9 | 14.0 | 26 | 40 | 4.9 |
 | A tower of 12 storeys | 4,692 | 0.8 | 2.7 | 6.0 | 6.9 | 1.3 |
 | Four towers | 18,768 | 0.9 | 4.0 | 8.7 | 13.9 | 1.9 |
 | A tower, 24 more standing by | 4,692 | 1.2 | 3.0 | 6.3 | 7.0 | 1.6 |
@@ -163,7 +163,7 @@ against these numbers, and does not go in when it is slower.
 - Loose pieces of single objects cost about 2 to 3 ms a frame for each thousand, most of it physics. The pieces of one object are drawn as one mesh, a draw for each
   material. Pieces that are seen through, wear a shader of your own or are stretched more one way than another are drawn one by one, which costs about twice as much. To keep their number down:
   `pieces`, `piece_life`, `max_loose_pieces`.
-- Breaking 100 of them in one frame makes one visible stutter. `break_budget` spreads it over more frames (see [Staying inside a frame](#staying-inside-a-frame)).
+- Breaking 200 of them in one frame makes one visible stutter. `break_budget` spreads it over more frames (see [Staying inside a frame](#staying-inside-a-frame)).
 
 **What the small debris costs**, the same tower brought down whole. This was measured earlier, in a game run from the editor with other programs at work,
 so read the difference and not the numbers:
@@ -243,7 +243,8 @@ seconds. An exported release, 1920 x 1080, with **Rubble Breaks** off and on, th
 
 | To lower | Do this |
 | --- | --- |
-| The stutter when many objects break in one frame | `break_budget` on a `RuptureLimits`, in ms: objects struck after a frame has spent it break in the next one. Begin with 2 ms: the slowest frame of 100 blocks struck at once is then about 16 ms, and 21 without it. What a script breaks with `Break()` does not wait. |
+| The stutter when many objects break in one frame | `break_budget` on a `RuptureLimits`, in ms: objects struck after a frame has spent it break in the next one. Begin with 1 ms: the slowest frame of 200 blocks struck at once is then about 31 ms, and 40 without it. A hundred take about 15 without it, and gain nothing. What a script breaks with `Break()` does not wait. |
+| The same, where more than a hundred objects stand ready to break | `pieces_ahead` on a `RuptureLimits`: 3,000 pieces are made while the objects stand, a few in each frame. An object beyond that has its pieces made in the blow, which takes about half as long again. Raise it, or give objects fewer pieces. |
 | The first break of a game, and of each kind of thing | `<TieredPGO>false</TieredPGO>` in your `.csproj` (see [What it needs](manual.md#what-it-needs)). |
 | The cost of loose pieces | Fewer `pieces`. `piece_life` with a `piece_end`, so that rubble leaves or stops being simulated. `max_loose_pieces` on the limits. `hold_together`, so that a blow frees only what it reaches. |
 | The graphics card's time | Cast Shadow off on small breakable things: their pieces take it over. Fewer pieces in view. |

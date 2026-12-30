@@ -15,7 +15,7 @@ static class Frames
     const float Bay = 4.6f, High = 2.7f, Column = 0.36f, Beam = 0.4f, Slab = 0.2f, Rim = 0.4f, Footing = 0.2f;      // m
 
     /// <summary>All of them: the name of the file, and what makes it.</summary>
-    internal static readonly IReadOnlyDictionary<string, Func<RuptureBuilding>> All = new Dictionary<string, Func<RuptureBuilding>> { ["frame"] = Open, ["tower"] = Tower, ["slim"] = Slim, ["low"] = () => Shaken("Low", 2), ["high"] = () => Shaken("High", 6), ["range"] = LowHouse.Make };
+    internal static readonly IReadOnlyDictionary<string, Func<RuptureBuilding>> All = new Dictionary<string, Func<RuptureBuilding>> { ["frame"] = Open, ["tower"] = Tower, ["slim"] = Slim, ["low"] = () => Shaken("Low", 2), ["high"] = () => Shaken("High", 6), ["range"] = BrickHouse.Low, ["house"] = BrickHouse.Tall };
 
     /// <summary>Half as wide and half as deep as the open frame is, from the middle of a corner column.</summary>
     internal static Vector3 Corner => new(Across * Bay / 2f, 0f, Deep * Bay / 2f);

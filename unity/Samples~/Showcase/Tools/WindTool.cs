@@ -19,7 +19,7 @@ namespace Rupture.Showcase
         private protected override object Works => wind;
 
         /// <inheritdoc />
-        private protected override string[] First => new[] { "strength", "gusts", "gustSize", "gustSpeed", "size", "heaviest", "movesDust" };
+        private protected override string[] First => new[] { "strength", "gusts", "size", "heaviest", "gustSize", "gustSpeed", "movesDust" };
 
         void Awake()
         {

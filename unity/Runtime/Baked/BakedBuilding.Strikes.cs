@@ -80,7 +80,7 @@ namespace Rupture.Baked
 
         /// <inheritdoc />
         bool IRuptureBladeTarget.CutBy(in BladeCut cut) =>
-            cut.Blade.kerfWidth > 0f && RemoveBox(cut.Centre, cut.Rotation, cut.HalfExtents) > 0f;
+            cut.Blade.kerfWidth > 0f && IsReady && strikes.SawnBy(cut) > 0f;
 
         /// <inheritdoc />
         float IRuptureActivatorTarget.Reached(Vector3 point, float radius, Vector3 velocity, float energy) => Break(point, radius, velocity);

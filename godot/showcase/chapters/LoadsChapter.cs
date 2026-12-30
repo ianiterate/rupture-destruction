@@ -27,7 +27,7 @@ public partial class LoadsChapter : Chapter
     protected override void Build()
     {
         frame = Raise("frame", Vector3.Zero);
-        Offer("Frame", frame, "ShowLoads", "strain", "safety", "give_way_time", "bending", "bending_safety", "ragged_break", "landing_crack_reach", "show_cracks");
+        Offer("Frame", frame, "strain", "safety", "bending", "ragged_break", "ShowLoads", "give_way_time", "bending_safety", "landing_crack_reach", "show_cracks");
         // (The front row from its middle out, then the middle row.)
         Offer("Take a column away", () => { if (taken < 8) Take(Column(taken++)); });
         Offer("Take the whole front row", () => { for (int i = 0; i < 4; i++) Take(Column(i)); taken = 4; });

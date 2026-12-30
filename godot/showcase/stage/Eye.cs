@@ -41,7 +41,7 @@ public partial class Eye : Camera3D
     internal View Now => now;
 
     /// <inheritdoc />
-    public override void _Ready() => (Fov, Near, Far, ProcessPriority) = (Sees, 0.05f, 260f, 900);
+    public override void _Ready() => (Fov, Near, Far, ProcessPriority) = (Sees, 0.05f, 420f, 900);
 
     /// <summary>Goes to a bay.</summary>
     /// <param name="bay">Where that is.</param>

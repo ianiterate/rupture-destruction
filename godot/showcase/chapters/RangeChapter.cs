@@ -38,7 +38,7 @@ public partial class RangeChapter : Chapter
         }
 
         house = Raise("range", Vector3.Forward * 13.5f);
-        Offer("House", house, "safety", "strain", "bending", "large_to_small", "ragged_break");
+        Offer("House", house, "large_to_small", "safety", "ragged_break", "strain", "bending");
         Offer("Bullet marks", Common.Marks, "size", "most", "Depth", "widest", "slowest");
         Sides();
         AddChild(walker);

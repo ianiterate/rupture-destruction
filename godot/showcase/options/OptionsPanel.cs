@@ -6,12 +6,14 @@ using Godot;
 namespace Rupture.Showcase;
 
 /// <summary>
-/// Every option of what stands in the chapter, live: those the chapter is about on top, the rest under the headings of the inspector.
-/// It can be searched, each option says what it does, and what was set can be copied as code.
+/// The options of what stands in the chapter, live. At first the few that change the most; "Advanced" unfolds every other one, under the
+/// headings of the inspector, and a search. Each option says what it does, and what was set can be copied as code.
 /// </summary>
 public partial class OptionsPanel : PanelContainer
 {
-    const string Here = "In this chapter";
+    const string Main = "", Here = "More for this chapter";
+    const int FewTabs = 5;
+    const float Below = -148f;      // where it ends above the foot of the screen
 
     readonly List<OptionRow> rows = new();
     readonly List<(Control head, Glyph fold, string name, List<OptionRow> under)> groups = new();
@@ -23,6 +25,7 @@ public partial class OptionsPanel : PanelContainer
     readonly ScrollContainer scroll = new() { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
     readonly Button copy = new() { Text = "Copy as code", SizeFlagsHorizontal = SizeFlags.ExpandFill }, reset = new() { Text = "Reset", SizeFlagsHorizontal = SizeFlags.ExpandFill }, tongue = new() { Text = "GD", TooltipText = "Copy as GDScript or as C#" };
     readonly OptionCard card = new();
+    readonly AdvancedHead advanced = new();
     Subject now;
     IReadOnlyList<Subject> all = [];
     bool sharp;
@@ -50,8 +53,6 @@ public partial class OptionsPanel : PanelContainer
         tabs.AddThemeConstantOverride("h_separation", 6);
         tabs.AddThemeConstantOverride("v_separation", 6);
         lines.AddChild(tabs);
-        lines.AddChild(search);
-        lines.AddChild(none);
         var room = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         room.AddThemeConstantOverride("margin_right", 14);
         list.AddThemeConstantOverride("separation", 9);
@@ -60,6 +61,7 @@ public partial class OptionsPanel : PanelContainer
         lines.AddChild(scroll);
         lines.AddChild(Foot());
         search.TextChanged += _ => Sift();
+        advanced.Pressed += () => Unfold(!advanced.Open);
         // (A layer of its own: a container would lay it out with the rest.)
         var over = new Control { MouseFilter = MouseFilterEnum.Ignore, TopLevel = false };
         AddChild(over);
@@ -90,7 +92,12 @@ public partial class OptionsPanel : PanelContainer
     internal void Show(IReadOnlyList<Subject> subjects)
     {
         all = subjects;
-        foreach (var one in tabs.GetChildren()) one.QueueFree();
+        foreach (var one in tabs.GetChildren())
+        {
+            tabs.RemoveChild(one);
+            one.QueueFree();
+        }
+
         tabs.Visible = subjects.Count > 1;
         var together = new ButtonGroup();
         if (subjects.Count > 1)
@@ -112,15 +119,25 @@ public partial class OptionsPanel : PanelContainer
         now = to;
         Visible = to != null;
         card.Leave();
-        foreach (var one in list.GetChildren()) one.QueueFree();
+        foreach (var one in list.GetChildren())
+        {
+            list.RemoveChild(one);
+            if (one != advanced && one != search && one != none) one.QueueFree();
+        }
+
         rows.Clear();
         groups.Clear();
         if (to == null) return;
         to.Changed += Follow;
         title.Text = to.Title.ToUpperInvariant();
-        var first = to.First.Select(name => to.Options.FirstOrDefault(one => one.Name == name)).Where(one => one != null).ToList();
+        var main = to.Main;
+        var first = to.First.Select(to.Named).Where(one => one != null).Except(main).ToList();
+        Group(Main, main);
+        list.AddChild(advanced);
+        list.AddChild(search);
+        list.AddChild(none);
         if (first.Count > 0) Group(Here, first);
-        foreach (var group in to.Options.Except(first).GroupBy(one => one.Heading)) Group(group.Key, group);
+        foreach (var group in to.Options.Except(main).Except(first).GroupBy(one => one.Heading)) Group(group.Key, group);
         scroll.ScrollVertical = 0;
         Refresh();
     }
@@ -129,7 +146,7 @@ public partial class OptionsPanel : PanelContainer
     {
         string key = $"{now.Title}/{name}";
         // (Next to what the chapter is about, the rest waits closed.)
-        if (name != Here && now.First.Count > 0) closed.Add(key);
+        if (name != Main && name != Here && now.First.Count > 0) closed.Add(key);
         var fold = new Glyph { Shows = Glyph.Sign.Fold, Open = !closed.Contains(key), MouseFilter = MouseFilterEnum.Ignore };
         var head = new Button { Flat = true, Alignment = HorizontalAlignment.Left, Text = name.ToUpperInvariant(), CustomMinimumSize = new Vector2(0f, 30f) };
         head.AddThemeFontOverride("font", Look.Heavy);
@@ -162,8 +179,9 @@ public partial class OptionsPanel : PanelContainer
     internal void Refresh()
     {
         foreach (var row in rows) row.Refresh();
-        int moved = now.Moved;
-        about.Text = moved == 0 ? $"{now.Options.Count} options, live" : $"{now.Options.Count} options, {moved} changed";
+        int moved = now.Moved, others = now.Options.Count - now.Main.Count;
+        about.Text = moved == 0 ? "Change them while it runs" : $"{moved} changed";
+        advanced.Tell(others, now.Options.Except(now.Main).Count(one => one.IsMoved));
         reset.Disabled = moved == 0;
         Sift();
     }
@@ -171,11 +189,11 @@ public partial class OptionsPanel : PanelContainer
     // Which rows are shown: those that do something now, under an open heading or with what is searched in their name or words.
     void Sift()
     {
-        string sought = search.Text.Trim();
+        string sought = advanced.Open ? search.Text.Trim() : "";
         bool any = false;
         foreach (var (head, fold, name, under) in groups)
         {
-            bool open = sought.Length > 0 || !closed.Contains($"{now.Title}/{name}"), some = false;
+            bool main = name == Main, seen = main || advanced.Open, open = seen && (main || sought.Length > 0 || !closed.Contains($"{now.Title}/{name}")), some = false;
             foreach (var row in under)
             {
                 bool fits = row.Of.Does && (sought.Length == 0 || Has(row.Of, sought));
@@ -183,13 +201,39 @@ public partial class OptionsPanel : PanelContainer
                 row.Visible = fits && open;
             }
 
-            head.Visible = some;
+            head.Visible = some && seen && !main;
             any |= some;
             fold.Open = open;
             fold.QueueRedraw();
         }
 
         none.Visible = !any;
+        Fit();
+    }
+
+    // With the main options alone it is only as tall as they are, and has the first things of many and the tool in hand, which is the last.
+    void Fit()
+    {
+        bool open = advanced.Open;
+        advanced.Visible = now.Options.Count > now.Main.Count;
+        search.Visible = open;
+        for (int i = 0; i < tabs.GetChildCount(); i++)
+        {
+            var tab = (Button)tabs.GetChild(i);
+            tab.Visible = open || all.Count <= FewTabs || i < FewTabs - 2 || i == all.Count - 1 || all[i] == now;
+        }
+
+        scroll.VerticalScrollMode = open ? ScrollContainer.ScrollMode.Auto : ScrollContainer.ScrollMode.Disabled;
+        (AnchorBottom, OffsetBottom) = open ? (1f, Below) : (0f, OffsetTop);
+    }
+
+    /// <summary>Shows the few main options, or all of them.</summary>
+    /// <param name="all">Which.</param>
+    internal void Unfold(bool all)
+    {
+        advanced.Open = all;
+        card.Leave();
+        Sift();
     }
 
     static bool Has(Option one, string sought) => one.Title.Contains(sought, StringComparison.OrdinalIgnoreCase) || one.Name.Contains(sought, StringComparison.OrdinalIgnoreCase)
@@ -230,10 +274,15 @@ public partial class OptionsPanel : PanelContainer
     internal void Search(string word)
     {
         search.Text = word;
-        Sift();
+        Unfold(true);
     }
 
     /// <summary>Points at an option, for a film.</summary>
     /// <param name="name">Its name.</param>
-    internal void Point(string name) { if (rows.Find(row => row.Of.Name == name) is { } row) card.Tell(row); }
+    internal void Point(string name)
+    {
+        if (rows.Find(row => row.Of.Name == name) is not { } row) return;
+        if (!now.Main.Contains(row.Of)) Unfold(true);
+        card.Tell(row);
+    }
 }

@@ -29,7 +29,7 @@ namespace Rupture.Showcase
         {
             frame = Raise("Open frame", Vector3.zero);
             var colours = LoadLook.Over(frame, Legend);
-            Offer("Frame", frame, "strain", "safety", "giveWayTime", "bending", "bendingSafety", "raggedBreak", "landingCrackReach", "showCracks");
+            Offer("Frame", frame, "strain", "safety", "bending", "raggedBreak", "giveWayTime", "bendingSafety", "landingCrackReach", "showCracks");
             // (The front row from its middle out, then the middle row.)
             Does("Take a column away", () => { if (taken < 8) Take(Column(taken++)); });
             Does("Take the whole front row", () =>

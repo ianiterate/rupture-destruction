@@ -8,6 +8,8 @@ shatter, crack and dent.
 Try it before you install anything: [the testing hall on itch.io](https://ianthedev.itch.io/rupture-testing-hall), fourteen chapters
 with every option to turn while it plays.
 
+See it in motion: [Rupture on YouTube](https://www.youtube.com/@RuptureDestruction).
+
 Free for anything that earns no money, [$15 once](https://ianthedev.itch.io/rupture-licence) if you do earn money with it: [licence](#licence).
 
 ## Let your AI do it
@@ -58,7 +60,7 @@ A frame while it falls, on an Apple M5 Pro at 1920 x 1080, average and slowest 1
 | A tower of 12 storeys, some 4,700 pieces | 2.5 / 5.7 | 2.7 / 6.0 |
 | Four such towers at once | 4.5 / 10.2 | 4.0 / 8.7 |
 | One tower, with 24 more that stay up | 3.2 / 6.5 | 3.0 / 6.3 |
-| 100 blocks of concrete, 3,000 pieces | 4.3 / 5.3 | 6.9 / 10.6 |
+| 100 blocks of concrete, 3,000 pieces | 4.3 / 5.4 | 6.5 / 11.1 |
 <!-- /short -->
 
 [All the numbers](BENCHMARKS.md), how they are measured, and what keeps a new version from being slower than the last.

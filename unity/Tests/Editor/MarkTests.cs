@@ -76,6 +76,10 @@ namespace Rupture.Tests
             Assert.That(RuptureMarks.Count, Is.EqualTo(1));
             Assert.That(wall.marks.Rides, Is.All.EqualTo(Standing));
             Assert.That(wall.StandingShare, Is.EqualTo(1f), "it frees nothing");
+            Physics.Raycast(marked + Vector3.back * 5f, Vector3.forward, out var met);
+            Assert.That(RuptureMaterial.Of(met), Is.Not.Null, "what was hit there is known");
+            Physics.Raycast(new Vector3(20f, 5f, 0f), Vector3.down, out var ground);
+            Assert.That(RuptureMaterial.Of(ground), Is.Null, "the ground is not Rupture's");
             yield return TestScene.Frames(2);
             // The row below goes, and what bears the mark comes down.
             for (float x = -1.8f; x < 2f; x += 0.4f) wall.Break(new Vector3(x, 1f, 0f), 0.45f, Vector3.zero);

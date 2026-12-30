@@ -25,7 +25,7 @@ public partial class PlaygroundChapter : Chapter
     protected override void Build()
     {
         towers = Enumerable.Range(0, 3).Select(i => Raise("slim", new Vector3((i - 1) * Apart, 0f, -2.5f))).ToArray();
-        Offer("Towers", towers, "safety", "topple_tilt", "topple_turn", "ragged_break", "landing_crack_reach", "debris_below", "piece_life");
+        Offer("Towers", towers, "safety", "ragged_break", "landing_crack_reach", "debris_below", "topple_tilt", "topple_turn", "piece_life");
         Breaks("Columns", _ => RuptureSamples.Column(), Enumerable.Range(0, 4).Select(i => new Vector3(-7.5f + i * 5f, 0f, 3f)).ToArray(), "toughness", "pieces");
         Breaks("Crates", i => Stock.Crate(0.9f, i + 1), Enumerable.Range(0, 6).Select(i => new Vector3(-3.4f + i % 3 * 1f, i / 3 * 0.9f, 5.6f)).ToArray(), "toughness", "pieces");
         Offer("Knock over the first", () => towers[0].RemoveBox(towers[0].GlobalTransform * new Transform3D(Basis.Identity, new Vector3(1.1f, 1.7f, 0f)), new Vector3(2.4f, 1.6f, 4f)));

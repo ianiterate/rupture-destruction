@@ -24,7 +24,7 @@ namespace Rupture.Showcase
         internal override Grip Grip => grip ??= new Grip
         {
             Model = "Launcher", Looks = new[] { Paints.Gun, Stores.Look("Orange"), Paints.Rubber },
-            At = new Vector3(0.155f, -0.225f, 0.33f), Muzzle = new Vector3(0f, 0.092f, 0.45f), Kick = 1.8f, Push = 0.06f, Flare = 0.22f,
+            At = new Vector3(0.155f, -0.225f, 0.33f), Muzzle = new Vector3(0f, 0.092f, 0.45f), Kick = 1.8f, Push = 0.06f, Flare = 0.34f,
         };
 
         /// <inheritdoc />

@@ -76,6 +76,7 @@ MonoBehaviour:
   mergeSettledAfter: 1.5
   mergeBatch: 12
   mergeBelowMass: 1500
+  rubbleBreaks: 0
   impactsPerStep: 3
   pieceLife: 0
   pieceLifeBelow: 50

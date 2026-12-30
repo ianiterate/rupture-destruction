@@ -37,11 +37,11 @@ public partial class BreakChapter : Chapter
     protected override void Build()
     {
         Stock.Plinth(this, Vector3.Zero, new Vector3(15.6f, Floor, 5f));
-        var column = Breaks("Column", Column, new Vector3(-6.2f, Floor, 0f), "pieces", "damage_adds_up", "toughness", "break_again", "piece_life", "piece_end", "seed");
-        Offer("Its material", column, _ => stone, "density", "tensile", "shatter_energy", "pattern", "cell_size");
+        var column = Breaks("Column", Column, new Vector3(-6.2f, Floor, 0f), "pieces", "toughness", "break_again", "damage_adds_up", "piece_life", "piece_end", "seed");
+        Offer("Its material", column, _ => stone, "tensile", "shatter_energy", "density", "pattern", "cell_size");
         Stock.Plinth(this, new Vector3(-3.9f, Floor, 0.3f), new Vector3(0.9f, 1f, 0.9f), "Vase");
-        Breaks("Vase", Vase, new Vector3(-3.9f, Floor + 1f, 0.3f), "pieces", "hold_together", "pattern", "open_speed", "unevenness", "seed");
-        Breaks("Crates", i => Stock.Crate(1.1f, i + 1), [new(-2f, Floor, 0f), new(-0.8f, Floor, 0.12f), new(-1.45f, Floor + 1.1f, 0.05f)], "pieces", "pattern", "axis", "strength", "hold_together", "toughness");
+        Breaks("Vase", Vase, new Vector3(-3.9f, Floor + 1f, 0.3f), "pieces", "pattern", "open_speed", "hold_together", "unevenness", "seed");
+        Breaks("Crates", i => Stock.Crate(1.1f, i + 1), [new(-2f, Floor, 0f), new(-0.8f, Floor, 0.12f), new(-1.45f, Floor + 1.1f, 0.05f)], "pieces", "pattern", "toughness", "hold_together", "axis", "strength");
         Hang(new Vector3(2.4f, Floor, 0f));
         Breaks("Swaying mast", Mast, new Vector3(6.1f, Floor, 0f), "pieces", "follow_bones", "skinned_cut", "hold_together", "seed");
         Offer("Break all of it", () => { foreach (var one in Things) one.Break(Middle(one), GlobalBasis * Vector3.Forward * Push); });
@@ -83,7 +83,7 @@ public partial class BreakChapter : Chapter
         foreach (float side in new[] { -1f, 1f }) Stock.Solid(this, at + new Vector3(side * (wide / 2f + 0.25f), (top + post) / 2f, 0f), new Vector3(post, top + post, post), Stock.Hall.Steel);
         Stock.Solid(this, at + new Vector3(0f, top + post / 2f, 0f), new Vector3(wide + 0.5f - post, post, post), Stock.Hall.Steel);
         foreach (float side in new[] { -1f, 1f }) Stock.Solid(this, at + new Vector3(side * wide * 0.36f, top - 0.16f, 0f), new Vector3(0.07f, 0.32f, 0.2f), Stock.Hall.Orange);
-        var sign = Breaks("Hanging sign", () => Sign(new Vector3(wide, high, 0.12f)), at + Vector3.Up * foot, "pieces", "hold_together", "pattern", "toughness", "seed");
+        var sign = Breaks("Hanging sign", () => Sign(new Vector3(wide, high, 0.12f)), at + Vector3.Up * foot, "pieces", "hold_together", "toughness", "seed", "pattern");
         Offer("What holds it", sign, one => one.GetNode("Held"), "size", "centre");
         Offer("Its letters", sign, one => one.GetNode("Letters/Decoration"), nameof(RuptureDecoration.WholeBelow));
     }

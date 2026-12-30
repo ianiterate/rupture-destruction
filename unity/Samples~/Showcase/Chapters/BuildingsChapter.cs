@@ -22,7 +22,7 @@ namespace Rupture.Showcase
         private protected override void Build()
         {
             house = Raise("Brick house", Vector3.zero);
-            Offer("Brick house", house, "largeToSmall", "safety", "giveWayTime", "raggedBreak", "landingCrackReach", "chunkSize", "pieceLife", "strain");
+            Offer("Brick house", house, "largeToSmall", "safety", "raggedBreak", "chunkSize", "giveWayTime", "landingCrackReach", "pieceLife", "strain");
             Does("Cut the ground floor", () => TakeOut(house, new Vector3(0f, 1.2f, -3f), new Vector3(14f, 0.8f, 7f)));
             Does("Bring it down", () => house.Collapse(1f, 2.5f, CollapseOrder.BottomUp, 1));
             Does("From the top", () => house.Collapse(1f, 3.5f, CollapseOrder.TopDown, 1));

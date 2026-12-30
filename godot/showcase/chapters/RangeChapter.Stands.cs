@@ -43,7 +43,7 @@ public partial class RangeChapter
     {
         BreaksOn(on, "Boards", _ => Stock.Block(new Vector3(2.6f, 1.92f, 0.07f), "timber", "timber", "timber", ("pieces", 150), ("own_style", true), ("pattern", (int)FracturePattern.Splinters), ("axis_mode", (int)AxisMode.Fixed), ("axis", (int)FractureAxis.X), ("strength", 0.2f)),
             [At(-0.55f, 0f, -0.3f)], "toughness", "pieces", "strength", "damage_adds_up", "hold_together");
-        BreaksOn(on, "Crates", which => Stock.Crate(0.7f, which + 1), [At(1.35f, 0f, -0.35f, -8f), At(1.45f, 0.7f, -0.4f, 13f), At(1f, 0f, 0.75f, -31f)], "toughness", "pieces", "piece_life", "piece_end");
+        BreaksOn(on, "Crates", which => Stock.Crate(0.7f, which + 1), [At(1.35f, 0f, -0.35f, -8f), At(1.45f, 0.7f, -0.4f, 13f), At(1f, 0f, 0.75f, -31f)], "toughness", "pieces", "piece_life", "hold_together", "piece_end");
     }
 
     // Three panes in a frame of steel, which holds what is left of them; before them seven bottles on a board.
@@ -52,10 +52,10 @@ public partial class RangeChapter
         const float wide = 0.92f, high = 1.95f, bar = 0.07f, pitch = wide + bar, z = -0.45f;
         for (int i = 0; i <= 3; i++) Stock.Solid(on, new Vector3((i - 1.5f) * pitch, bar + high / 2f, z), new Vector3(bar, high, 0.1f), Stock.Hall.Steel);
         foreach (float y in new[] { bar / 2f, bar * 1.5f + high }) Stock.Solid(on, new Vector3(0f, y, z), new Vector3(3f * pitch + bar, bar, 0.1f), Stock.Hall.Steel);
-        BreaksOn(on, "Panes", which => Pane(new Vector3(wide, high, 0.01f), which + 1), Enumerable.Range(-1, 3).Select(i => At(i * pitch, bar, z)).ToArray(), "toughness", "rings", "rays", "hold_together", "damage_adds_up");
+        BreaksOn(on, "Panes", which => Pane(new Vector3(wide, high, 0.01f), which + 1), Enumerable.Range(-1, 3).Select(i => At(i * pitch, bar, z)).ToArray(), "rings", "rays", "toughness", "hold_together", "damage_adds_up");
         Stock.Solid(on, new Vector3(0f, 0.8f, 0.95f), new Vector3(2.5f, 0.05f, 0.3f), Stock.Surface("timber"));
         foreach (float x in new[] { -0.95f, 0.95f }) Stock.Solid(on, new Vector3(x, 0.3875f, 0.95f), new Vector3(0.09f, 0.775f, 0.24f), Stock.Surface("timber"));
-        BreaksOn(on, "Bottles", which => Bottles.One(which, 30, 0.62f, 28), Enumerable.Range(0, Bottles.InARow).Select(i => At(-0.99f + i * 0.33f, 0.825f, 0.95f)).ToArray(), "pieces", "open_speed", "toughness", "piece_life", "piece_end");
+        BreaksOn(on, "Bottles", which => Bottles.One(which, 30, 0.62f, 28), Enumerable.Range(0, Bottles.InARow).Select(i => At(-0.99f + i * 0.33f, 0.825f, 0.95f)).ToArray(), "open_speed", "toughness", "hold_together", "piece_life", "piece_end", "pieces");
     }
 
     // Tougher than a pane really is, so that a bullet shoots a part out of it.

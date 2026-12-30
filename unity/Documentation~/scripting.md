@@ -32,6 +32,7 @@ building.Collapse(1f, 3f, Rupture.Baked.CollapseOrder.BottomUp);
 
 ```csharp
 if (Physics.Raycast(ray, out var hit)) Rupture.RuptureMarks.Leave(hit);   // a bullet hole, as its material has it
+var matter = Rupture.RuptureMaterial.Of(hit);   // what was hit, for your own sparks or sound; null: not Rupture's
 dentable.Dent(hit.point, ray.direction, energy: 400f);                    // metal that nothing breaks
 ```
 

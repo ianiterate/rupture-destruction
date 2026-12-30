@@ -35,7 +35,7 @@ public partial class GlassChapter : Chapter
         Offer("Break the shop front", () => { foreach (var one in front.All) one.Break(one.GlobalTransform * new Vector3(0.3f, 1.3f, 0f), GlobalBasis * Vector3.Forward * 4f); });
     }
 
-    static string[] Web => ["rings", "rays", "web_radius", "random_rings", "ring_focus", "random_rays", "hold_together", "toughness", "pattern", "pieces"];
+    static string[] Web => ["rings", "rays", "toughness", "hold_together", "web_radius", "random_rings", "ring_focus", "random_rays", "pattern", "pieces"];
 
     static RuptureObject Pane(Vector3 size, int seed, params (string Name, Variant Value)[] more)
         => Stock.Block(size, "glass", "glass", "glass", [("own_style", true), ("pattern", (int)FracturePattern.Radial), ("axis_mode", (int)AxisMode.Thinnest), ("rings", 7), ("rays", 18), ("seed", seed), .. more]);
@@ -61,6 +61,6 @@ public partial class GlassChapter : Chapter
         var timber = Stock.Surface("timber");
         Stock.Solid(this, at + new Vector3(0f, 0.96f, 0f), new Vector3(3f, 0.08f, 0.7f), timber);
         foreach (float x in new[] { -1.2f, 1.2f }) Stock.Solid(this, at + new Vector3(x, 0.46f, 0f), new Vector3(0.12f, 0.92f, 0.6f), timber);
-        Breaks("Bottles", i => Bottles.One(i, 45), Enumerable.Range(0, Bottles.InARow).Select(i => at + new Vector3(-1.2f + i * 0.4f, 1f, 0.08f * (i % 2 * 2 - 1))).ToArray(), "pieces", "open_speed", "toughness", "pattern", "piece_life", "piece_end");
+        Breaks("Bottles", i => Bottles.One(i, 45), Enumerable.Range(0, Bottles.InARow).Select(i => at + new Vector3(-1.2f + i * 0.4f, 1f, 0.08f * (i % 2 * 2 - 1))).ToArray(), "open_speed", "toughness", "hold_together", "piece_life", "piece_end", "pieces", "pattern");
     }
 }

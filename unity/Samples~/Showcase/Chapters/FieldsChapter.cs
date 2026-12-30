@@ -31,11 +31,11 @@ namespace Rupture.Showcase
         {
             quake = Zone("Earthquake", one => (one.shake, one.shakeRate, one.lasts) = (quakes[0].shake, quakes[0].rate, 9f));
             hold = Zone("Hold", one => one.hold = true);
-            Offer("Earthquake", quake, "shake", "shakeRate", "lasts", "waveSpeed", "waveLength", "weaken", "load", "damage");
+            Offer("Earthquake", quake, "shake", "shakeRate", "lasts", "weaken", "waveSpeed", "waveLength", "load", "damage");
             Offer("Hold", hold, "hold", "lasts", "lift", "spin", "outward", "forward", "heaviest", "wakesRubble", "temperature");
             low = Raise("Low building", new Vector3(-4.7f, 0f, 2.6f));
             high = Raise("High building", new Vector3(4.4f, 0f, 2.6f));
-            foreach (var one in new[] { low, high }) Offer(one.name, one, "largeToSmall", "strain", "safety", "bending", "raggedBreak", "landingCrackReach");
+            foreach (var one in new[] { low, high }) Offer(one.name, one, "largeToSmall", "strain", "safety", "raggedBreak", "bending", "landingCrackReach");
             Breaks("Crates", i => Stock.Crate(0.9f, i + 1), new Vector3[] { new(1.2f, 0f, -5.2f), new(2.3f, 0f, -5.5f), new(1.7f, 0.9f, -5.3f) }, "pieces", "toughness", "holdTogether");
             for (int i = 0; i < 4; i++) Cone.Put(transform, new Vector3(-3.6f + i * 1.15f, 0f, -6.1f - i % 2 * 0.35f));
             graph = Made.Of<Seismograph>(transform, "Seismograph", new Vector3(-6.9f, 0f, -7.6f));

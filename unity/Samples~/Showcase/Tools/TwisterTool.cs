@@ -21,7 +21,7 @@ namespace Rupture.Showcase
         private protected override object Works => vortex;
 
         /// <inheritdoc />
-        private protected override string[] First => new[] { "radius", "height", "swirl", "pull", "lift", "eye", "heaviest" };
+        private protected override string[] First => new[] { "radius", "swirl", "lift", "pull", "height", "eye", "heaviest" };
 
         void Awake()
         {

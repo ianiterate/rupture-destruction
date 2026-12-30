@@ -61,10 +61,7 @@ namespace Rupture.Baked
         internal Mark Take(Collider on, in MarkOrder order, Dice dice)
         {
             if (building.replay != null) return null;
-            var body = on.GetComponentInParent<BakedBody>();
-            int ride = body && body.active && body.building == building ? body.id : Standing;
-            Matrix4x4 frame = ride == Standing ? building.transform.localToWorldMatrix : body.Frame, back = frame.inverse;
-            int struck = Nearest(back.MultiplyPoint3x4(order.point), ride);
+            int struck = StruckBy(on, order.point, out int ride, out var frame, out var back);
             if (struck < 0) return null;
             var look = order.On(pieces.MatterOf(struck));
             if (look == MarkLook.None) return null;
@@ -78,6 +75,23 @@ namespace Rupture.Baked
             int piece = PieceUnder(mark, at);
             if (ride == Standing && piece >= 0) cracked.Shot(piece, order.calibre, at);
             return mark;
+        }
+
+        /// <summary>What it is made of at a point of one of its colliders. Null: there is nothing of it there.</summary>
+        internal RuptureMaterial MatterAt(Collider on, Vector3 point)
+        {
+            int struck = building.replay != null ? -1 : StruckBy(on, point, out _, out _, out _);
+            return struck < 0 ? null : pieces.MatterOf(struck);
+        }
+
+        // The piece that was struck, what it goes with, and where that is.
+        int StruckBy(Collider on, Vector3 point, out int ride, out Matrix4x4 frame, out Matrix4x4 back)
+        {
+            var body = on.GetComponentInParent<BakedBody>();
+            ride = body && body.active && body.building == building ? body.id : Standing;
+            frame = ride == Standing ? building.transform.localToWorldMatrix : body.Frame;
+            back = frame.inverse;
+            return Nearest(back.MultiplyPoint3x4(point), ride);
         }
 
         // On how many of the others that go with the same thing a new one lies. (The shares of one follow each other.)

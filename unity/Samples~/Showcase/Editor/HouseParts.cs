@@ -54,29 +54,34 @@ namespace Rupture.Showcase
 
         static void Brick(Transform under, string name, Vector3 at, Vector3 size) => Site.Part(under, name, at, size, "Brick", "Brick", "BrickInside");
 
-        static void Timber(Transform under, string name, Vector3 at, Vector3 size) => Site.Part(under, name, at, size, "Timber", "Timber", "Timber");
+        static void Painted(Transform under, string name, Vector3 at, Vector3 size, string paint = "Frame") => Site.Part(under, name, at, size, paint, "Timber", "Timber");
 
         // From the middle of a bay's foot; -Z is outside.
         static void Window(Transform bay)
         {
             Brick(bay, "Below", new Vector3(0f, 0.45f, 0f), new Vector3(3.65f, 0.9f, Thick));
-            Brick(bay, "Above", new Vector3(0f, 2.725f, 0f), new Vector3(3.65f, 0.55f, Thick));
+            Brick(bay, "Above", new Vector3(0f, 2.815f, 0f), new Vector3(3.65f, 0.37f, Thick));
+            Lintel(bay, 2.54f, 2.4f);
+            foreach (int side in new[] { -1, 1 }) Brick(bay, $"Beside {side}", new Vector3(side * 1.5125f, 2.54f, 0f), new Vector3(0.625f, 0.18f, Thick));
             Site.Part(bay, "Sill", new Vector3(0f, 0.94f, -0.06f), new Vector3(1.9f, 0.08f, 0.36f), "Concrete");
-            Timber(bay, "Frame top", new Vector3(0f, 2.415f, 0f), new Vector3(1.9f, 0.07f, 0.1f));
-            Timber(bay, "Frame middle", new Vector3(0f, 1.68f, 0f), new Vector3(0.07f, 1.4f, 0.1f));
+            Painted(bay, "Frame top", new Vector3(0f, 2.415f, 0f), new Vector3(1.9f, 0.07f, 0.1f));
+            Painted(bay, "Frame middle", new Vector3(0f, 1.68f, 0f), new Vector3(0.07f, 1.4f, 0.1f));
             foreach (int side in new[] { -1, 1 })
             {
                 Brick(bay, $"Pier {side}", new Vector3(side * 1.3875f, 1.675f, 0f), new Vector3(0.875f, 1.55f, Thick));
-                Timber(bay, $"Frame {side}", new Vector3(side * 0.915f, 1.68f, 0f), new Vector3(0.07f, 1.4f, 0.1f));
-                Site.Part(bay, $"Pane {side}", new Vector3(side * 0.4575f, 1.68f, 0f), new Vector3(0.845f, 1.4f, 0.02f), "Glass", "Glass");
+                Painted(bay, $"Frame {side}", new Vector3(side * 0.915f, 1.68f, 0f), new Vector3(0.07f, 1.4f, 0.1f));
+                Site.Part(bay, $"Pane {side}", new Vector3(side * 0.4575f, 1.68f, 0f), new Vector3(0.845f, 1.4f, 0.02f), "Pane", "Glass");
             }
         }
+
+        // What carries the bricks over an opening.
+        static void Lintel(Transform bay, float high, float wide) => Site.Part(bay, "Lintel", new Vector3(0f, high, -0.01f), new Vector3(wide, 0.18f, Thick + 0.02f), "Concrete");
 
         static void Door(Transform bay)
         {
             foreach (int side in new[] { -1, 1 }) Brick(bay, $"Pier {side}", new Vector3(side * 1.2375f, 1.15f, 0f), new Vector3(1.175f, 2.3f, Thick));
             Brick(bay, "Above", new Vector3(0f, 2.65f, 0f), new Vector3(3.65f, 0.7f, Thick));
-            Timber(bay, "Door", new Vector3(0f, 1.15f, 0.03f), new Vector3(1.3f, 2.3f, 0.06f));
+            Painted(bay, "Door", new Vector3(0f, 1.15f, 0.03f), new Vector3(1.3f, 2.3f, 0.06f), "Door");
             Site.Part(bay, "Canopy", new Vector3(0f, 2.4f, -0.55f), new Vector3(1.9f, 0.12f, 0.85f), "Concrete");
         }
 

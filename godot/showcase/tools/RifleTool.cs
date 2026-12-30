@@ -17,7 +17,7 @@ public partial class RifleTool : HandTool
     internal override string Hint => "Hold: fire";
 
     /// <inheritdoc />
-    protected override string[] First => [nameof(Calibre), nameof(BulletMass), nameof(MuzzleSpeed), nameof(RoundsPerMinute), nameof(Spread), nameof(LeavesMarks)];
+    protected override string[] First => [nameof(MuzzleSpeed), nameof(Calibre), nameof(BulletMass), nameof(RoundsPerMinute), nameof(Spread), nameof(LeavesMarks)];
 
     /// <summary>How thick a bullet is, m.</summary>
     [Export(PropertyHint.Range, "0.005,0.06,0.001")]
@@ -88,7 +88,7 @@ public partial class RifleTool : HandTool
         var bullet = new RigidBody3D { Name = "Bullet", Mass = BulletMass, ContinuousCd = true, GravityScale = 0f };
         bullet.AddChild(new CollisionShape3D { Shape = new SphereShape3D { Radius = Calibre / 2f } });
         bullet.AddChild(new RuptureStriker { LeavesMarks = LeavesMarks });
-        bullet.AddChild(new Tracer());
+        bullet.AddChild(new Tracer(way * MuzzleSpeed));
         Throw(bullet, from, way * MuzzleSpeed, 1.2f);
         In.Common.Sounds.Play(Sound.Clip, from, Sound.Loud, 0.04f);
         flash.At(from + way * 0.3f, 1.6f, 6f, 0.05f);

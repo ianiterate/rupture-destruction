@@ -33,12 +33,16 @@ namespace Rupture
         /// <summary>The ball that much energy could break, m.</summary>
         internal static float RadiusFor(float energy, float perM3) => Mathf.Pow(energy / Mathf.Max(1e-6f, perM3) * 3f / (4f * Mathf.PI), 1f / 3f);
 
+        /// <summary>Whether it is steel that no blow breaks, as long as nothing else did: it only gives.</summary>
+        internal bool OnlyGives => !target.blowsBreakSteel && !target.IsBroken && target.Material.behaviour == BreakBehaviour.Ductile && !target.HasBrokenVersion;
+
         /// <summary>
         /// Whether a first blow of this energy breaks it: all of its break energy for one that shatters whole, and enough to free a
         /// piece for one that holds together.
         /// </summary>
         internal bool Enough(Vector3 point, float energy)
         {
+            if (OnlyGives) return false;
             if (!target.holdTogether || target.HasBrokenVersion) return energy >= target.BreakEnergy;
             if (cutting.arrays == null || cutting.arrays.Count == 0) return energy >= target.BreakEnergy / pattern.PiecesToCome;
             foreach (var (cost, _) in Of(point, energy, out _)) if (Affords(energy, cost)) return true;

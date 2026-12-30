@@ -29,7 +29,7 @@ public partial class Hall : Node3D
     const float Pitch = 23f, Row = 19f, LowWall = 5f, Frame = 12f;
 
     readonly HallLooks looks = new();
-    HallMesh floor, wall, sheet, steel, orange, roof, lamps, blocks, cream, worn;
+    HallMesh floor, wall, sheet, steel, orange, roof, lamps, blocks, cream, worn, bare;
 
     /// <summary>Where a bay is: its middle on the floor, turned so that its front (+Z) faces the aisle.</summary>
     /// <param name="bay">Which, from 0; the first ones stand along the back wall from left to right, the others across from them.</param>
@@ -55,7 +55,7 @@ public partial class Hall : Node3D
     public override void _Ready()
     {
         (floor, wall, sheet, steel, orange) = (new(looks.Floor), new(looks.Wall), new(looks.Sheet), new(looks.Steel), new(looks.Orange));
-        (roof, lamps, blocks, cream, worn) = (new(looks.Roof), new(looks.Lamp), new(looks.Block), new(looks.Cream), new(looks.Worn));
+        (roof, lamps, blocks, cream, worn, bare) = (new(looks.Roof), new(looks.Lamp), new(looks.Block), new(looks.Cream), new(looks.Worn), new(looks.Steel));
         Shell();
         Bones();
         Lamps();
@@ -64,25 +64,20 @@ public partial class Hall : Node3D
         var props = new HallProps(this, blocks, steel, orange, worn, cream);
         props.Place();
         new RangeHall(this, props, blocks, orange, cream).Place();
+        new Gate(this, blocks, steel, orange, worn, wall, bare).Place();
         foreach (var one in new[] { wall, steel, orange, blocks, worn }) one.Finish(this);
         // (The shadows of ribs 9 cm deep would only crawl.)
-        foreach (var one in new[] { floor, roof, sheet, lamps, cream }) one.Finish(this, false);
+        foreach (var one in new[] { floor, roof, sheet, lamps, cream, bare }) one.Finish(this, false);
     }
 
     void Shell()
     {
         floor.Box(new Vector3(Middle, -0.05f, 0f), new Vector3(Wide, 0.1f, Deep));
         Solid(new Vector3(Middle, -1f, 0f), new Vector3(Wide + 40f, 2f, Deep + 40f));
-        roof.Box(new Vector3(Middle, High + 0.3f, 0f), new Vector3(Wide, 0.2f, Deep));
+        foreach (var (at, size) in Gate.Roof()) roof.Box(new Vector3(at.X, High + 0.1f, at.Y), new Vector3(size.X, 0.2f, size.Y));
         foreach (float side in new[] { -1f, 1f })
         {
-            float z = side * Deep / 2f, rest = High - LowWall, up = LowWall + rest / 2f;
-            wall.Box(new Vector3(Middle, LowWall / 2f, z), new Vector3(Wide, LowWall, 0.4f));
-            sheet.Box(new Vector3(Middle, up, z + side * 0.1f), new Vector3(Wide, rest, 0.2f));
-            orange.Box(new Vector3(Middle, LowWall + 0.1f, z - side * 0.2f), new Vector3(Wide, 0.3f, 0.12f));
-            // (The sheet is corrugated: a rib each 0.6 m.)
-            for (float at = West + 0.3f; at < Far; at += 0.6f) sheet.Box(new Vector3(at, up + 0.15f, z - side * 0.04f), new Vector3(0.22f, rest - 0.3f, 0.09f));
-            Solid(new Vector3(Middle, High / 2f, z + side), new Vector3(Wide + 4f, High, 2f));
+            foreach (var (from, to, low) in Stretches(side < 0f)) Long(from, to, low, side);
         }
 
         Across(West, -1f, false);
@@ -91,6 +86,21 @@ public partial class Hall : Node3D
         Solid(new Vector3(West - 1f, High / 2f, 0f), new Vector3(2f, High, Deep + 4f));
         Solid(new Vector3(Far + 1f, High / 2f, 0f), new Vector3(2f, High, Deep + 4f));
         foreach (var (from, to, low) in Beside(true)) Solid(new Vector3(East, (low + High) / 2f, (from + to) / 2f), new Vector3(0.4f, High - low, to - from));
+    }
+
+    // The stretches of a wall along the hall, and how high up each begins. The one behind the first row of bays has the gate.
+    static (float From, float To, float Low)[] Stretches(bool gate) => gate ? [(West, Gate.From, 0f), (Gate.From, Gate.To, Gate.High), (Gate.To, Far, 0f)] : [(West, Far, 0f)];
+
+    void Long(float from, float to, float low, float side)
+    {
+        float z = side * Deep / 2f, middle = (from + to) / 2f, wide = to - from, foot = Mathf.Max(low, LowWall), rest = High - foot;
+        sheet.Box(new Vector3(middle, foot + rest / 2f, z + side * 0.1f), new Vector3(wide, rest, 0.2f));
+        // (The sheet is corrugated: a rib each 0.6 m.)
+        for (float at = from + 0.3f; at < to; at += 0.6f) sheet.Box(new Vector3(at, foot + rest / 2f + 0.15f, z - side * 0.04f), new Vector3(0.22f, rest - 0.3f, 0.09f));
+        Solid(new Vector3(middle, (low + High) / 2f, z + side), new Vector3(wide, High - low, 2f));
+        if (low > 0f) return;
+        wall.Box(new Vector3(middle, LowWall / 2f, z), new Vector3(wide, LowWall, 0.4f));
+        orange.Box(new Vector3(middle, LowWall + 0.1f, z - side * 0.2f), new Vector3(wide, 0.3f, 0.12f));
     }
 
     // A wall from side to side. The one with the door in it is seen from both sides.
@@ -139,21 +149,25 @@ public partial class Hall : Node3D
         {
             foreach (float z in new[] { -end + 0.6f, end - 0.6f })
             {
+                if (z < 0f && x is > Gate.From and < Gate.To) continue;
                 steel.Beam(new Vector3(x, 0f, z), new Vector3(x, High, z), 0.5f, 0.8f);
+                Solid(new Vector3(x, High / 2f, z), new Vector3(0.5f, High, 0.8f));
                 steel.Box(new Vector3(x, 0.03f, z), new Vector3(0.9f, 0.06f, 1.1f));
             }
 
-            steel.Beam(new Vector3(x, top, -end), new Vector3(x, top, end), 0.4f, 0.4f);
-            steel.Beam(new Vector3(x, low, -end), new Vector3(x, low, end), 0.3f, 0.3f);
+            var truss = Gate.IsOpen(x, 0f) ? bare : steel;
+            truss.Beam(new Vector3(x, top, -end), new Vector3(x, top, end), 0.4f, 0.4f);
+            truss.Beam(new Vector3(x, low, -end), new Vector3(x, low, end), 0.3f, 0.3f);
             for (int k = 0; k < fields; k++)
             {
                 float z = -end + k * Deep / fields, next = z + Deep / fields;
                 bool falls = k % 2 == 1;
-                steel.Beam(new Vector3(x, falls ? top : low, z), new Vector3(x, falls ? low : top, next), 0.14f, 0.14f);
+                truss.Beam(new Vector3(x, falls ? top : low, z), new Vector3(x, falls ? low : top, next), 0.14f, 0.14f);
             }
         }
 
-        for (float z = -end + 4f; z < end; z += 8.5f) steel.Beam(new Vector3(West, High, z), new Vector3(Far, High, z), 0.2f, 0.3f);
+        for (float z = -end + 4f; z < end; z += 8.5f)
+            foreach (var (from, to) in Gate.Rails(z)) steel.Beam(new Vector3(from, High, z), new Vector3(to, High, z), 0.2f, 0.3f);
     }
 
     void Lamps()
@@ -161,6 +175,7 @@ public partial class Hall : Node3D
         for (float x = West + Frame / 2f; x < Far; x += Frame)
             foreach (float z in new[] { -28f, -14f, 0f, 14f, 28f })
             {
+                if (Gate.IsOpen(x, z)) continue;
                 steel.Box(new Vector3(x, High - 2.9f, z), new Vector3(0.7f, 0.2f, 9f));
                 lamps.Box(new Vector3(x, High - 3.02f, z), new Vector3(0.5f, 0.06f, 8.8f));
                 foreach (float end in new[] { -4f, 4f }) steel.Box(new Vector3(x, High - 1.5f, z + end), new Vector3(0.03f, 2.8f, 0.03f));
@@ -205,6 +220,7 @@ public partial class Hall : Node3D
         var flat = new Basis(Vector3.Right, -Mathf.Pi / 2f);
         Say(number, place * new Transform3D(flat, new Vector3(-7.1f, 0.012f, BayDeep / 2f + 2.4f)), 2.6f, Look.Cream);
         Say(name.ToUpperInvariant(), place * new Transform3D(flat, new Vector3(-5.2f, 0.012f, BayDeep / 2f + 2.65f)), 1.6f, Look.Cream, true);
+        if (bay == Gate.Bay) return;
         float back = -(Deep / 2f - Row) + 0.32f;
         Say(number, place * new Transform3D(Basis.Identity, new Vector3(-6f, 15.2f, back)), 6.5f, Look.Ink);
         Say(name.ToUpperInvariant(), place * new Transform3D(Basis.Identity, new Vector3(-9.2f, 9.4f, back)), 1.9f, Look.Orange, true);

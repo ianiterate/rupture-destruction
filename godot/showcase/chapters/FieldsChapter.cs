@@ -32,7 +32,7 @@ public partial class FieldsChapter : Chapter
         Zones();
         low = Raise("low", new Vector3(-4.7f, 0f, -2.6f));
         high = Raise("high", new Vector3(4.4f, 0f, -2.6f));
-        foreach (var (title, one) in new[] { ("Low building", low), ("High building", high) }) Offer(title, one, "large_to_small", "strain", "safety", "bending", "ragged_break", "landing_crack_reach");
+        foreach (var (title, one) in new[] { ("Low building", low), ("High building", high) }) Offer(title, one, "large_to_small", "strain", "safety", "ragged_break", "bending", "landing_crack_reach");
         Breaks("Crates", i => Stock.Crate(0.9f, i + 1), [new(1.2f, 0f, 5.2f), new(2.3f, 0f, 5.5f), new(1.7f, 0.9f, 5.3f)], "pieces", "toughness", "hold_together");
         for (int i = 0; i < 4; i++) AddChild(new Cone { Name = $"Cone{i + 1}", Position = new Vector3(-3.6f + i * 1.15f, 0f, 6.1f + i % 2 * 0.35f) });
         AddChild(graph);
@@ -54,7 +54,7 @@ public partial class FieldsChapter : Chapter
         RuptureSamples.Give(hold, ("hold", true));
         AddChild(quake);
         AddChild(hold);
-        Offer("Earthquake", quake, "shake", "shake_rate", "lasts", "wave_speed", "wave_length", "weaken", "load", "damage");
+        Offer("Earthquake", quake, "shake", "shake_rate", "lasts", "weaken", "wave_speed", "wave_length", "load", "damage");
         Offer("Hold", hold, "hold", "lasts", "lift", "spin", "outward", "forward", "heaviest", "wakes_rubble", "temperature");
     }
 

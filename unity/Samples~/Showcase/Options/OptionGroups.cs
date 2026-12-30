@@ -15,7 +15,7 @@ namespace Rupture.Showcase
             [typeof(BreakableObject)] = new[]
             {
                 ("What it is made of", new[] { nameof(BreakableObject.material), nameof(BreakableObject.toughness), nameof(BreakableObject.breakOnCollision), nameof(BreakableObject.holdTogether), nameof(BreakableObject.skinnedCut), nameof(BreakableObject.followBones) }),
-                ("Damage", new[] { nameof(BreakableObject.damageAddsUp), nameof(BreakableObject.ignoreBelow), nameof(BreakableObject.showCracks), nameof(BreakableObject.showDents) }),
+                ("Damage", new[] { nameof(BreakableObject.damageAddsUp), nameof(BreakableObject.ignoreBelow), nameof(BreakableObject.showCracks), nameof(BreakableObject.showDents), nameof(BreakableObject.blowsBreakSteel) }),
                 ("Loose pieces", new[] { nameof(BreakableObject.pieceLife), nameof(BreakableObject.lifeFromRest), nameof(BreakableObject.pieceEnd), nameof(BreakableObject.endTime), nameof(BreakableObject.breakAgain), nameof(BreakableObject.againPieces), nameof(BreakableObject.againMinSize) }),
                 (HowItBreaks, new[]
                 {

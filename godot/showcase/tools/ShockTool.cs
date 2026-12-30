@@ -19,7 +19,7 @@ public partial class ShockTool : HandTool
     protected override GodotObject Works => pattern;
 
     /// <inheritdoc />
-    protected override string[] First => ["damage", "radius", "wave_speed", "wave_length", "falloff", "outward", "lift", "weaken", "noise"];
+    protected override string[] First => ["damage", "radius", "lift", "weaken", "wave_speed", "wave_length", "falloff", "outward", "noise"];
 
     /// <inheritdoc />
     public override void _Ready()

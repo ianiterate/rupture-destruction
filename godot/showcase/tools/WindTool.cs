@@ -19,7 +19,7 @@ public partial class WindTool : HandTool
     protected override GodotObject Works => wind;
 
     /// <inheritdoc />
-    protected override string[] First => ["strength", "gusts", "gust_size", "gust_speed", "size", "heaviest", "moves_dust"];
+    protected override string[] First => ["strength", "gusts", "size", "heaviest", "gust_size", "gust_speed", "moves_dust"];
 
     /// <inheritdoc />
     public override void _Ready()

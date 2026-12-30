@@ -73,8 +73,9 @@ is a plain running bond.
 
 A blow too weak to break it shows. Concrete cracks in a web round the point, brick along its mortar, timber along the
 grain, glass from edge to edge, and the cracks run where it will come apart later. With **Hold Together** they also run on
-from the hole a blow left. Steel does not crack: it is dented, a long thin piece bends, and the pieces it breaks into stay
-bent. It is a look and no more. **Show Cracks** and **Show Dents** turn it off.
+from the hole a blow left. Steel does not crack: it is dented, a long thin piece bends, and it stays in one piece however
+hard it is hit, unless you switch on **Blows Break Steel**; the pieces are then bent too. Blades, lasers, great heat and
+`Break` part it either way. Cracks and dents are a look and no more. **Show Cracks** and **Show Dents** turn it off.
 
 - With **Damage Adds Up** the cracks and dents grow with the damage.
 - The cracks need the pieces, so the object must be cut ahead (it is, by default). A skinned mesh shows neither.
@@ -130,6 +131,7 @@ As they are named in the Inspector. The name in code is the same in camelCase (`
 | Ignore Below | `0.05` | With `damageAddsUp`, blows weaker than this share of what breaks it leave no mark, so resting and rolling never wear it down. |
 | Show Cracks | `on` | Whether it cracks before it breaks: where a bullet or a blow too weak to break it lands, where a `RuptureField` damages it, and, with `holdTogether`, round what was struck out of it. Concrete cracks in a web, brick along its mortar, timber along the grain, a pane from edge to edge; steel does not. Only how it looks. The cracks run where it will come apart, so it has to be cut ahead; a skinned mesh shows none. |
 | Show Dents | `on` | With a material that is Ductile (steel): whether blows dent it, bend it when it is long and thin, and leave its pieces bent. Only how it looks: it breaks, weighs and collides as before. A skinned mesh does not. For metal that nothing breaks there is `DentableObject`. |
+| Blows Break Steel | `off` | With a material that is Ductile (steel): whether a blow, a bullet or a blast can break it into pieces. Off: it is dented and bent, and stays in one piece, however hard it is hit. Blades and lasers cut it, great heat and `Break` part it, and a broken version of your own is shown, either way. |
 | Broken By | `Everything` | Only collisions with these layers break it (Break, Apply Damage and blasts always can). |
 | Inside Scale | `1` | How large the inside's texture is drawn on the broken faces: 1 one texture to a metre, 2 twice as fine. |
 | Use Inside Region | `off` | Draw each piece's broken faces from only one part of the texture (`insideRegion`), for a texture that holds several looks. |

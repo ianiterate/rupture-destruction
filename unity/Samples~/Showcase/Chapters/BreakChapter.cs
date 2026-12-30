@@ -38,11 +38,11 @@ namespace Rupture.Showcase
         {
             stone = Matters.Own("Concrete", "Stone of the column");
             Stock.Plinth(transform, Vector3.zero, new Vector3(15.6f, Floor, 5f));
-            column = Breaks("Column", Column, new Vector3(-6.2f, Floor, 0f), "pieces", "damageAddsUp", "toughness", "breakAgain", "pieceLife", "pieceEnd", "seed");
-            Offer("Its material", column, _ => stone, "density", "tensile", "shatterEnergy", "style.pattern", "style.cellSize");
+            column = Breaks("Column", Column, new Vector3(-6.2f, Floor, 0f), "pieces", "toughness", "breakAgain", "damageAddsUp", "pieceLife", "pieceEnd", "seed");
+            Offer("Its material", column, _ => stone, "tensile", "shatterEnergy", "density", "style.pattern", "style.cellSize");
             Stock.Plinth(transform, new Vector3(-3.9f, Floor, -0.3f), new Vector3(0.9f, 1f, 0.9f), "Vase");
-            Breaks("Vase", Vase, new Vector3(-3.9f, Floor + 1f, -0.3f), "pieces", "holdTogether", "style.pattern", "openSpeed", "unevenness", "seed");
-            Breaks("Crates", i => Stock.Crate(1.1f, i + 1), new Vector3[] { new(-2f, Floor, 0f), new(-0.8f, Floor, -0.12f), new(-1.45f, Floor + 1.1f, -0.05f) }, "pieces", "style.pattern", "style.axis", "style.strength", "holdTogether", "toughness");
+            Breaks("Vase", Vase, new Vector3(-3.9f, Floor + 1f, -0.3f), "pieces", "style.pattern", "openSpeed", "holdTogether", "unevenness", "seed");
+            Breaks("Crates", i => Stock.Crate(1.1f, i + 1), new Vector3[] { new(-2f, Floor, 0f), new(-0.8f, Floor, -0.12f), new(-1.45f, Floor + 1.1f, -0.05f) }, "pieces", "style.pattern", "toughness", "holdTogether", "style.axis", "style.strength");
             Hang(new Vector3(2.4f, Floor, 0f));
             Breaks("Swaying mast", () => Sway.Mast(Stores.Look("StoneInside")), new Vector3(6.1f, Floor, 0f), "pieces", "followBones", "skinnedCut", "holdTogether", "seed");
             things = GetComponentsInChildren<Recut>();
@@ -82,7 +82,7 @@ namespace Rupture.Showcase
             }
 
             Stock.Solid(transform, at + new Vector3(0f, top + post / 2f, 0f), new Vector3(wide + 0.5f - post, post, post), "Steel");
-            var sign = Breaks("Hanging sign", () => Sign(new Vector3(wide, high, 0.12f)), at + Vector3.up * foot, "pieces", "holdTogether", "style.pattern", "toughness", "seed");
+            var sign = Breaks("Hanging sign", () => Sign(new Vector3(wide, high, 0.12f)), at + Vector3.up * foot, "pieces", "holdTogether", "toughness", "seed", "style.pattern");
             Offer("What holds it", sign, one => one.GetComponentInChildren<RuptureFoundation>(true), "size", "centre");
             Offer("Its letters", sign, one => one.GetComponentInChildren<BreakableDecoration>(true), "wholeBelow");
         }

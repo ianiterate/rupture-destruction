@@ -24,11 +24,11 @@ public partial class RubbleChapter : Chapter
     protected override void Build()
     {
         tower = Raise("tower", Vector3.Zero);
-        Offer("Tower", tower, "rubble_breaks", "large_to_small", "safety", "landing_crack_reach", "split_above", "crush_above", "debris_below", "ragged_break", "piece_life");
+        Offer("Tower", tower, "rubble_breaks", "large_to_small", "safety", "ragged_break", "landing_crack_reach", "split_above", "crush_above", "debris_below", "piece_life");
         Offer("Dust", Common.Dust, "colour", "per_cubic_metre", "most_per_break", "per_blast", "most_in_the_air", "none_below");
-        Offer("Small rubble", Common.Debris, "capacity", "reserve", "bounce", "friction", "sink_time", "shadow_distance");
-        Offer("Sound", Common.Sounds.Breaks, "volume", "full_at", "silent_below", "pitch_spread", "voices", "gap", "range");
-        Offer("Limits", Common.Limits, "max_bodies", "max_settled", "rubble_mass", "adapt_bodies", "physics_share", "frame_rate_to_keep", "freeze_behind", "remove_behind");
+        Offer("Small rubble", Common.Debris, "capacity", "bounce", "friction", "sink_time", "reserve", "shadow_distance");
+        Offer("Sound", Common.Sounds.Breaks, "volume", "range", "silent_below", "pitch_spread", "full_at", "voices", "gap");
+        Offer("Limits", Common.Limits, "max_bodies", "max_settled", "adapt_bodies", "freeze_behind", "rubble_mass", "physics_share", "frame_rate_to_keep", "remove_behind");
         Offer("Bring it down", () => tower.Collapse(1f, Seconds, CollapseOrder.BottomUp, 1));
         Offer("From the top", () => tower.Collapse(1f, Seconds * 1.4f, CollapseOrder.TopDown, 1));
         Offer("Take its foot away", () => tower.RemoveBox(tower.GlobalTransform * new Transform3D(Basis.Identity, new Vector3(0f, 1.6f, 2.4f)), new Vector3(14f, 1.2f, 6.4f)));

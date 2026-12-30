@@ -9,7 +9,8 @@ namespace Rupture.Showcase;
 /// </summary>
 public partial class Rig : Node3D
 {
-    static readonly Color warm = new("fff0da"), cool = new("dfeaff");
+    static readonly Color warm = new("fff0da"), cool = new("dfeaff"), sky = new("c4d8ff");
+    const float Sunny = 2.2f, Near = 50f;       // how bright the sun is; m from the gate
 
     // The three on a bay, and those on the range, which is wider and is seen from its middle: where they hang, what they shine on, half their angle.
     static readonly Hung[] bay =
@@ -22,16 +23,24 @@ public partial class Rig : Node3D
         new(new(-9f, 22f, 21f), new(-0.5f, 1f, 5f), 47f, warm, 25f, 1.4f, 0.9f), new(new(15f, 21f, 20f), new(2f, 1f, 6f), 47f, cool, 8f, 1.2f, 0.4f), new(new(-7f, 22f, 6f), new(0f, 2.5f, -11f), 40f, warm, 26f, 1f, 1f),
     ];
 
+    // The bay under the open roof has the sun. The lamps only fill in what it leaves dark, as the sky does.
+    static readonly Hung[] day =
+    [
+        new(new(-22f, 21f, 24f), new(0f, 4.5f, 0f), 32f, sky, 8f, 1.4f, 0.2f), new(new(20f, 20f, 22f), new(1f, 4.5f, 0f), 32f, sky, 0f, 1.2f, 0f), new(new(-2f, 21f, -17f), new(0f, 6f, 1f), 38f, sky, 9f, 1f, 0.2f),
+    ];
+
     readonly List<SpotLight3D> big = new();
     readonly WorldEnvironment air = new();
+    readonly DirectionalLight3D sun = new() { LightColor = new Color("fff1d8"), LightVolumetricFogEnergy = 0.5f, ShadowEnabled = true, ShadowBias = 0.04f, ShadowBlur = 2f, DirectionalShadowMode = DirectionalLight3D.ShadowMode.Parallel2Splits, DirectionalShadowSplit1 = 0.3f, DirectionalShadowMaxDistance = 110f };
+    SpotLight3D yard;
     Transform3D next;
-    float share;
+    float share, high = 1f;
     bool here = true;
 
     // Soft: how large the lamp is, m; Fog: how much of its light hangs in the air.
     readonly record struct Hung(Vector3 At, Vector3 To, float Angle, Color Colour, float Strength, float Soft, float Fog);
 
-    Hung[] Now => next.Origin.X > Hall.East ? range : bay;
+    Hung[] Now => next.Origin.X > Hall.East ? range : next.IsEqualApprox(Hall.Bay(Gate.Bay)) ? day : bay;
 
     /// <summary>The air and how the picture is developed.</summary>
     internal Environment Air => air.Environment;
@@ -44,19 +53,26 @@ public partial class Rig : Node3D
     {
         air.Environment = Made();
         AddChild(air);
+        sun.Basis = Basis.LookingAt(-Gate.Sun);
+        AddChild(sun);
+        // (What the sky gives the yard, which the bounced light does not reach.)
+        yard = Spot(this, new Vector3((Gate.From + Gate.To) / 2f, 17f, -40f), new Vector3((Gate.From + Gate.To) / 2f, 0f, -56f), 70f, sky, 50f, 1f, false, 0f);
         foreach (var one in bay) big.Add(Spot(this, one.At, one.To, one.Angle, one.Colour, 80f, one.Soft, true, one.Fog));
         for (int i = 0; i < Chapters.All.Count; i++)
         {
             var place = Hall.Of(i);
-            Spot(this, place * new Vector3(0f, 21f, -6f), place * new Vector3(-1f, 9.5f, -18.6f), 32f, warm, 40f, 0.6f, false, 0.3f).LightEnergy = 7f;
+            // (The name of the buildings is up on the beam of the gate.)
+            bool gate = i == Gate.Bay;
+            Spot(this, place * new Vector3(gate ? -2f : 0f, gate ? 15f : 21f, -6f), place * new Vector3(gate ? -2f : -1f, gate ? Gate.High + 2.9f : 9.5f, -18.6f), gate ? 45f : 32f, warm, 40f, 0.6f, false, 0.3f).LightEnergy = 7f;
             Spot(this, place * new Vector3(0f, 21.4f, 3f), place * Vector3.Zero, 30f, warm, 32f, 0.6f, false, 0.25f).LightEnergy = 4f;
         }
     }
 
     static Environment Made() => new()
     {
-        BackgroundMode = Environment.BGMode.Color,
-        BackgroundColor = new Color("0c0d10"),
+        BackgroundMode = Environment.BGMode.Sky,
+        Sky = new Sky { SkyMaterial = new PanoramaSkyMaterial { Panorama = HallLooks.Outside("sky.jpg") } },
+        ReflectedLightSource = Environment.ReflectionSource.Disabled,
         AmbientLightSource = Environment.AmbientSource.Color,
         AmbientLightColor = new Color("c9d2e0"),
         AmbientLightEnergy = 0.12f,
@@ -118,7 +134,15 @@ public partial class Rig : Node3D
         float time = (float)Clock.Real(delta);
         share = Mathf.MoveToward(share, here ? 1f : 0f, time * (here ? 1.1f : 2.2f));
         if (!here && share <= 0f) Settle();
-        for (int i = 0; i < big.Count; i++) big[i].LightEnergy = Now[i].Strength * share * share * (3f - 2f * share) * Nearer(big[i], Now[i].At);
+        // (It costs a shadow map in each picture, so it goes down where one is too far from the gate to see what it shines on.)
+        high = Mathf.MoveToward(high, next.Origin.X < Hall.East && next.Origin.X > Hall.Bay(Gate.Bay).Origin.X - Near ? 1f : 0f, time * 0.8f);
+        (sun.LightEnergy, sun.Visible) = (Sunny * high, high > 0f);
+        (yard.LightEnergy, yard.Visible) = (6f * high, high > 0f);
+        for (int i = 0; i < big.Count; i++)
+        {
+            big[i].Visible = Now[i].Strength > 0f;
+            big[i].LightEnergy = Now[i].Strength * share * share * (3f - 2f * share) * Nearer(big[i], Now[i].At);
+        }
     }
 
     // (One that hangs nearer than it should shines less.)
@@ -137,6 +161,8 @@ public partial class Rig : Node3D
             var from = next * at;
             from.X = Mathf.Clamp(from.X, west + 2f, east - 2f);
             big[i].LookAtFromPosition(from, next * to);
+            // (By day they stand for the sky, which casts none, and hundreds of falling parts are not drawn for them too.)
+            big[i].ShadowEnabled = Now != day;
             (big[i].SpotAngle, big[i].LightColor, big[i].LightSize, big[i].LightVolumetricFogEnergy) = (angle, colour, soft, fog);
         }
     }

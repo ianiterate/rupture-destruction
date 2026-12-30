@@ -19,7 +19,7 @@ namespace Rupture.Showcase
         private protected override object Works => pattern;
 
         /// <inheritdoc />
-        private protected override string[] First => new[] { "energy", "delay", "options.radius", "options.falloff", "options.chaos" };
+        private protected override string[] First => new[] { "energy", "delay", "options.radius", "options.chaos", "options.falloff" };
 
         void Awake() => pattern = Made.Of<RuptureBomb>(transform, "Charge", default, one => (one.energy, one.delay, one.options.radius) = (8e6f, 1.6f, 4.5f));
 

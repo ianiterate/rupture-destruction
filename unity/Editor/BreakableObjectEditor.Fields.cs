@@ -16,7 +16,7 @@ namespace Rupture.Editor
                 nameof(BreakableObject.material), nameof(BreakableObject.toughness), nameof(BreakableObject.breakOnCollision),
                 nameof(BreakableObject.holdTogether), nameof(BreakableObject.skinnedCut), nameof(BreakableObject.followBones),
             }),
-            ("Damage", new[] { nameof(BreakableObject.brokenBy), nameof(BreakableObject.damageAddsUp), nameof(BreakableObject.ignoreBelow), nameof(BreakableObject.showCracks), nameof(BreakableObject.showDents) }),
+            ("Damage", new[] { nameof(BreakableObject.brokenBy), nameof(BreakableObject.damageAddsUp), nameof(BreakableObject.ignoreBelow), nameof(BreakableObject.showCracks), nameof(BreakableObject.showDents), nameof(BreakableObject.blowsBreakSteel) }),
             ("Loose pieces", new[]
             {
                 nameof(BreakableObject.pieceLife), nameof(BreakableObject.lifeFromRest), nameof(BreakableObject.pieceEnd), nameof(BreakableObject.endTime),

@@ -87,11 +87,12 @@ public partial class Toolbox : Node3D
         hands.Take(grip);
     }
 
-    /// <summary>The left mouse button.</summary>
+    /// <summary>The left mouse button, and the wheel while it is held.</summary>
     /// <param name="input">What the mouse did.</param>
     /// <returns>Whether that was for the tool.</returns>
     internal bool Use(InputEvent input)
     {
+        if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } wheel) return Wheel(wheel.ButtonIndex == MouseButton.WheelUp ? 1 : -1);
         if (input is not InputEventMouseButton { ButtonIndex: MouseButton.Left } button) return false;
         if (button.Pressed) Press();
         else Let();
@@ -114,6 +115,11 @@ public partial class Toolbox : Node3D
 
     /// <summary>Turns the one in hand.</summary>
     internal void Turn() => Now?.Turn();
+
+    /// <summary>The wheel turns while the button is held.</summary>
+    /// <param name="by">1 away from the hand, -1 towards it.</param>
+    /// <returns>Whether the tool had a use for it.</returns>
+    internal bool Wheel(int by) => held && Now?.Wheel(by) == true;
 
     /// <summary>Lets the button go.</summary>
     internal void Let()

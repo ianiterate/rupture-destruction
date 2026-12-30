@@ -36,6 +36,14 @@ namespace Rupture
             curve = new BentCurve { axis = axis, low = bounds.min[axis], length = bounds.size[axis], centre = bounds.center, knee = 0.5f };
         }
 
+        /// <summary>The same shape for a part that was cut from the thing: from here on each is bent by itself.</summary>
+        internal BentShape Copy()
+        {
+            var copy = new BentShape(default) { dented = dented, curve = curve, bowed = bowed, Changes = Changes, Folds = Folds };
+            copy.dents.AddRange(dents);
+            return copy;
+        }
+
         /// <summary>Goes up with every change.</summary>
         internal int Changes { get; private set; }
 

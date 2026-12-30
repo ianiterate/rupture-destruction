@@ -14,24 +14,25 @@ namespace Rupture
         readonly BentMesh bent;
         MadeMeshes made;
 
-        DentedMesh(MeshFilter filter, Mesh mesh)
+        DentedMesh(MeshFilter filter, Mesh mesh, BentShape was)
         {
             this.filter = filter;
             Straight = mesh;
             Vector3 scale = filter.transform.lossyScale;
             box = Geometry.Scaled(mesh.bounds, scale);
-            shape = new BentShape(box);
+            shape = was?.Copy() ?? new BentShape(box);
             bent = new BentMesh(mesh, scale, shape);
             MadeMeshes.Take(bent.Mesh);
         }
 
         /// <summary>Makes ready to dent what a mesh filter shows.</summary>
         /// <param name="filter">The mesh filter.</param>
+        /// <param name="was">How it is bent already: it was cut from something that was. Null: it is straight.</param>
         /// <returns>Null when its mesh is not there, not readable, or flat in more than one way.</returns>
-        internal static DentedMesh Of(MeshFilter filter)
+        internal static DentedMesh Of(MeshFilter filter, BentShape was = null)
         {
             var mesh = filter ? filter.sharedMesh : null;
-            return mesh && mesh.isReadable && mesh.vertexCount > 0 && filter.transform.lossyScale.x * filter.transform.lossyScale.y * filter.transform.lossyScale.z != 0f ? new DentedMesh(filter, mesh) : null;
+            return mesh && mesh.isReadable && mesh.vertexCount > 0 && filter.transform.lossyScale.x * filter.transform.lossyScale.y * filter.transform.lossyScale.z != 0f ? new DentedMesh(filter, mesh, was) : null;
         }
 
         /// <summary>The mesh it was made with.</summary>
@@ -39,6 +40,9 @@ namespace Rupture
 
         /// <summary>How it is bent, in the object's own space at real size.</summary>
         internal BentShape Shape => shape;
+
+        /// <summary>How long it is, m. (Its shape may be that of something longer, which it was cut from.)</summary>
+        internal float Length => box.size[Geometry.Longest(box.size)];
 
         /// <summary>How many dents are in it.</summary>
         internal int Dents => shape.Dents;

@@ -38,7 +38,7 @@ namespace Rupture.Showcase
             }
 
             house = Raise("Range house", new Vector3(0f, 0f, 13.5f));
-            Offer("House", house, "safety", "strain", "bending", "largeToSmall", "raggedBreak");
+            Offer("House", house, "largeToSmall", "safety", "raggedBreak", "strain", "bending");
             Offer("Bullet marks", Common.Marks, "size", "most", "widest", "slowest");
             Sides();
             walker = Walker.Put(transform, Vector3.forward * RangeHall.Line);

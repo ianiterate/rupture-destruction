@@ -7,6 +7,8 @@ namespace Rupture.Showcase
     /// <summary>One thing of a chapter whose options can be changed: a component of Rupture, by the name the chapter gives it; or several alike, that are changed together.</summary>
     sealed class Subject
     {
+        const int MostMain = 4;
+
         readonly List<Option> options;
         IReadOnlyList<object> all;
 
@@ -18,6 +20,7 @@ namespace Rupture.Showcase
         {
             (Title, this.all, First) = (title, all, first);
             options = OptionList.Of(this);
+            Main = (First.Count > 0 ? First.Select(Named).Where(one => one != null) : options).Take(MostMain).ToList();
             Look();
         }
 
@@ -27,8 +30,11 @@ namespace Rupture.Showcase
         /// <summary>What it is called on screen.</summary>
         internal string Title { get; }
 
-        /// <summary>The names of the options the chapter is about.</summary>
+        /// <summary>The names of the options the chapter is about, those that change the most first.</summary>
         internal IReadOnlyList<string> First { get; }
+
+        /// <summary>The few options that are seen at once: the first of those the chapter is about. Where it names none, the first there are.</summary>
+        internal IReadOnlyList<Option> Main { get; }
 
         /// <summary>Everything about it that can be changed.</summary>
         internal IReadOnlyList<Option> Options => options;

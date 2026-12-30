@@ -38,6 +38,7 @@ As they are named in the Inspector. The name in code is the same in camelCase (`
 | **Breakable objects** |  |  |
 | Max Loose Pieces | `0` | Most loose pieces of breakable objects in the scene at once (0: no limit). Past it, the oldest leave early, shrinking away. |
 | Break Budget | `0` | The time breaking objects may take in one frame, ms (0: no limit). Once a frame has spent it, objects struck later in that frame break in the next one instead. |
+| Pieces Ahead | `3000` | Most pieces of breakable objects that are made before anything strikes them and wait, switched off (0: none). Making its pieces is most of what the frame costs in which an object breaks. A few are made in each frame while the objects stand, the first to be cut first; an object whose pieces do not fit under the limit any more has them made when it breaks. Each waiting piece takes a few kB of memory. |
 
 ## Properties
 

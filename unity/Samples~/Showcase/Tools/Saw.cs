@@ -22,6 +22,12 @@ namespace Rupture.Showcase
             set => Blade.enabled = edge.enabled = drawn.enabled = value;
         }
 
+        /// <summary>Whether what it touches is cut. (It may spin and wait.)</summary>
+        internal bool Cuts { get => edge.enabled; set => edge.enabled = value; }
+
+        /// <summary>Whether it can be seen; it may stand still then.</summary>
+        internal bool Seen { get => drawn.enabled; set => drawn.enabled = value; }
+
         /// <summary>Puts one there. It does not run yet.</summary>
         /// <param name="under">What it goes under.</param>
         /// <param name="radius">m.</param>
@@ -33,7 +39,7 @@ namespace Rupture.Showcase
             var box = made.gameObject.AddComponent<BoxCollider>();
             (box.isTrigger, box.size, made.edge) = (true, new Vector3(2f * radius, 0.03f, 2f * radius), box);
             made.Blade = made.gameObject.AddComponent<RuptureBlade>();
-            made.Blade.planeAxis = BladeAxis.Y;
+            (made.Blade.planeAxis, made.Blade.kerfWidth) = (BladeAxis.Y, 0.05f);
             made.drawn = SawMesh.Make(radius, 0.024f).Under(made.transform, "Disc");
             made.disc = made.drawn.transform;
             made.Runs = false;

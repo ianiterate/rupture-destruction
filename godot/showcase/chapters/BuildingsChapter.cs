@@ -21,9 +21,8 @@ public partial class BuildingsChapter : Chapter
     /// <inheritdoc />
     protected override void Build()
     {
-        house = (RuptureBuilding)Lend("house", Vector3.Zero, "House")[0];
-        house.Set("large_to_small", true);
-        Offer("Brick house", house, "large_to_small", "safety", "give_way_time", "ragged_break", "landing_crack_reach", "chunk_size", "piece_life", "strain");
+        house = Raise("house", Vector3.Zero);
+        Offer("Brick house", house, "large_to_small", "safety", "ragged_break", "chunk_size", "give_way_time", "landing_crack_reach", "piece_life", "strain");
         Offer("Cut the ground floor", () => house.RemoveBox(house.GlobalTransform * new Transform3D(Basis.Identity, new Vector3(0f, 1.2f, 3f)), new Vector3(14f, 0.8f, 7f)));
         Offer("Bring it down", () => house.Collapse(1f, 2.5f, CollapseOrder.BottomUp, 1));
         Offer("From the top", () => house.Collapse(1f, 3.5f, CollapseOrder.TopDown, 1));

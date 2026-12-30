@@ -43,7 +43,7 @@ A frame while it falls, on an Apple M5 Pro at 1920 x 1080, average and slowest 1
 | A tower of 12 storeys, some 4,700 pieces | 2.5 / 5.7 | 2.7 / 6.0 |
 | Four such towers at once | 4.5 / 10.2 | 4.0 / 8.7 |
 | One tower, with 24 more that stay up | 3.2 / 6.5 | 3.0 / 6.3 |
-| 100 blocks of concrete, 3,000 pieces | 4.3 / 5.3 | 6.9 / 10.6 |
+| 100 blocks of concrete, 3,000 pieces | 4.3 / 5.4 | 6.5 / 11.1 |
 <!-- /short -->
 
 The average frame of a collapse is not far apart; the slowest frames are longer in Godot. Loose pieces of single objects cost three to four times as much in Godot: each is a node's worth of drawing and a body that

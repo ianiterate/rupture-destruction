@@ -57,8 +57,14 @@ namespace Rupture
         /// <summary>The materials a piece is drawn in, sub-mesh by sub-mesh.</summary>
         internal Material[] Wear(MeshSlicer.Part.Arrays a)
         {
-            if (wornFaces == null) Materials(out wornFaces, out wornInsides);
+            Read();
             return Wear(a, wornFaces, wornInsides);
+        }
+
+        /// <summary>Reads the materials, unless they are known.</summary>
+        internal void Read()
+        {
+            if (wornFaces == null) Materials(out wornFaces, out wornInsides);
         }
 
         /// <summary>The same, from these materials and the inside of each.</summary>

@@ -24,6 +24,9 @@ namespace Rupture.Showcase
         /// <summary>The bullet marks.</summary>
         internal RuptureMarks Marks { get; private set; }
 
+        /// <summary>What is seen where a bullet hits.</summary>
+        internal Impacts Impacts { get; private set; }
+
         /// <summary>How much there may be of it all.</summary>
         internal RuptureManager Limits { get; private set; }
 
@@ -45,6 +48,7 @@ namespace Rupture.Showcase
             made.Dust = Made.Of<RuptureDust>(at, "Dust");
             made.Debris = Made.Of<RuptureDebris>(at, "Small rubble");
             made.Marks = Made.Of<RuptureMarks>(at, "Bullet marks");
+            made.Impacts = Made.Of<Impacts>(at, "Impacts");
             made.Sounds = Made.Of<Sounds>(at, "Sounds");
             made.Replay = Made.Of<RuptureRecorder>(at, "Replay", default, one => (one.keepLast, one.longest, one.ignoreTimeScale) = (true, 30f, false));
             return made;

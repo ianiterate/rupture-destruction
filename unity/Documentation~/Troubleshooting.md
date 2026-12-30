@@ -50,7 +50,7 @@ Measure first: **Window > Rupture > Benchmark** says what breaking costs on your
 | What you see | Why | What to do |
 | --- | --- | --- |
 | A hitch at the first blow. | The object is cut at that moment (**Cut Ahead** is off, or it is a skinned mesh). | Tick **Cut Ahead**, or press **Save Cut** so it is cut in the Editor. |
-| A hitch when many objects break in one frame. | Each break makes its pieces at once. | Set **Break Budget** on the Rupture Manager, 6 ms to begin with: breaks past the budget wait for the next frame. |
+| A hitch when many objects break in one frame. | Each break makes its pieces at once. | Set **Break Budget** on the Rupture Manager, 4 ms to begin with: breaks past the budget wait for the next frame. |
 | The frame rate drops as rubble piles up. | Every loose piece is a body. | Give objects a **Piece Life** and a **Piece End**, set **Max Loose Pieces** on the Rupture Manager, and use fewer **Pieces**. |
 | Rubble that lies on the ground cannot be broken any more. | It is merged into the ground once it lies still. | Tick **Rubble Breaks** on its [Baked Building](components/BakedBuilding.md) and bake it again. |
 | The small rubble of a building stays for ever, or is in the way. | It stays unless you say otherwise. | Set **Piece Life** on its [Baked Building](components/BakedBuilding.md), in seconds. Pieces lighter than **Piece Life Below** then leave, and the chunks. |

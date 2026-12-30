@@ -14,6 +14,7 @@ namespace Rupture
         readonly PieceBones bones;
         readonly PieceThrow throwing;
         readonly PieceMaker maker;
+        readonly ReadyPieces ahead;
         readonly BreakingAgain again;
         readonly HeldPieces held;
         readonly WholeObject whole;
@@ -36,6 +37,7 @@ namespace Rupture
             bones = target.Bones;
             throwing = target.Throwing;
             maker = target.Maker;
+            ahead = target.Ahead;
             again = target.Again;
             held = target.Held;
             whole = target.Whole;
@@ -53,6 +55,7 @@ namespace Rupture
             if (!cutting.Complete(point)) return;
             cutting.WaitForCooking();
             looks.Forget();
+            ahead.Check();
             if (!target.holdTogether) dents.Struck(point, velocity, energy, Blunt);
             target.IsBroken = true;
             if (target.holdTogether) BreakHeld(point, velocity, energy);
@@ -68,10 +71,10 @@ namespace Rupture
             Vector3 spin = target.body ? target.body.angularVelocity : Vector3.zero;
             float reach = throwing.Reach;
             throwing.FindMiddle();
-            var mould = new PieceMould(t, sources.shown, t.parent, cutting.arrays.Count, true);
+            var mould = maker.MouldForRest(t, sources.shown, t.parent, cutting.arrays.Count, true);
             for (int i = 0; i < cutting.arrays.Count; i++)
             {
-                var go = maker.Make(i, mould);
+                var go = maker.Make(i, mould, t.parent);
                 dents.Made(i, go);
                 var rb = go.GetComponent<Rigidbody>();
                 // Pieces near the point struck are thrown with what struck them, the rest keep the object's own motion (or their bone's).
@@ -84,6 +87,7 @@ namespace Rupture
                 RuptureManager.Track(rb, target.pieceLife, target.pieceEnd, target.endTime, target.lifeFromRest);
                 again.Let(go, i);
             }
+            ahead.Drop();
             whole.Gone(point, energy);
         }
 
@@ -93,6 +97,7 @@ namespace Rupture
         {
             throwing.FindMiddle();
             held.Stand();
+            ahead.Drop();
             for (int i = 0; i < held.objects.Length; i++) dents.Made(i, held.objects[i]);
             whole.Gone(point, energy, false);
             Strike(point, velocity, energy <= 0f ? target.BreakEnergy * 0.25f : energy);
@@ -105,7 +110,7 @@ namespace Rupture
         {
             if (held.objects == null)
             {
-                if (target.IsBroken || (target.holdTogether && energy > 0f && !costs.Enough(point, energy))) return false;
+                if (target.IsBroken || costs.OnlyGives || (target.holdTogether && energy > 0f && !costs.Enough(point, energy))) return false;
                 target.Break(point, velocity, energy);
                 return held.objects != null ? maker.spawned.Count > 0 : target.IsBroken;
             }

@@ -40,7 +40,7 @@ public partial class PatternsChapter : Chapter
         Stock.Plinth(this, new Vector3(Left + Apart * 2.5f, 0f, -2.6f), new Vector3(Apart * 6f + 0.2f, Ledge, 1.5f));
         Stock.Plinth(this, new Vector3(Left + Apart * 2.5f, 0f, 0.6f), new Vector3(Apart * 6f + 0.2f, 0.4f, 1.6f));
         for (int i = 0; i < slabs.Length; i++) Stock.Name(this, slabs[i].Name, Place(i) + new Vector3(0f, -0.21f, i < 6 ? 0.81f : 0.76f), 0.17f, Look.Ink);
-        own = Breaks("Your own", () => Slab(new Vector3(3f, 3.7f, 0.6f), FracturePattern.Voronoi, 60, 3), new Vector3(6.3f, 0.4f, 0f), "pattern", "pieces", "seed", "axis_mode", "axis", "strength", "rings", "rays", "cell_size", "jitter", "focus_strength", "clusters", "crack_width");
+        own = Breaks("Your own", () => Slab(new Vector3(3f, 3.7f, 0.6f), FracturePattern.Voronoi, 60, 3), new Vector3(6.3f, 0.4f, 0f), "pattern", "pieces", "seed", "crack_width", "axis_mode", "axis", "strength", "rings", "rays", "cell_size", "jitter", "focus_strength", "clusters");
         Stock.Plinth(this, new Vector3(6.3f, 0f, 0f), new Vector3(3.6f, 0.4f, 1.8f), "Your own");
         twelve = Breaks("All twelve", i => Slab(new Vector3(1.5f, 1.75f, 0.42f), slabs[i].Pattern, 40, i + 3), Enumerable.Range(0, slabs.Length).Select(Place).ToArray(), "pieces", "hold_together", "crack_width", "clusters", "focus_strength", "unevenness", "Matter");
         Offer("Joints of the bricks", twelve, one => one.Bricks, nameof(RuptureBricks.HeightMap), nameof(RuptureBricks.TileSize), nameof(RuptureBricks.Rows), nameof(RuptureBricks.BricksInARow), nameof(RuptureBricks.RowOffset), nameof(RuptureBricks.Variation));

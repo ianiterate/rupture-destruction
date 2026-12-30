@@ -47,7 +47,7 @@ namespace Rupture.Showcase
         void Awake()
         {
             Camera = GetComponent<Camera>();
-            (Camera.fieldOfView, Camera.nearClipPlane, Camera.farClipPlane) = (Sees, 0.05f, 320f);
+            (Camera.fieldOfView, Camera.nearClipPlane, Camera.farClipPlane, Camera.clearFlags) = (Sees, 0.05f, 400f, CameraClearFlags.Skybox);
         }
 
         /// <summary>Goes to a bay.</summary>

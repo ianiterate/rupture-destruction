@@ -28,7 +28,7 @@ public partial class BlastChapter : Chapter
     protected override void Build()
     {
         Bomb();
-        Offer("Bomb", bomb, "energy", "radius", "falloff", "chaos", "delay");
+        Offer("Bomb", bomb, "energy", "radius", "chaos", "delay", "falloff");
         // (One stands behind a wall of the hall's own blocks, as far away as the others.)
         Stock.Solid(this, new Vector3(-2f, 1.35f, 0f), new Vector3(0.6f, 2.7f, 2.4f), Stock.Hall.Block).CollisionLayer = 1u | Shield;
         AddChild(new MeshInstance3D { Mesh = new Godot.BoxMesh { Size = new Vector3(0.62f, 0.14f, 2.42f), Material = Stock.Hall.Orange }, Position = new Vector3(-2f, 2.5f, 0f) });
@@ -42,7 +42,7 @@ public partial class BlastChapter : Chapter
         fan.Wind.Position = new Vector3(0f, 2.2f, -8.6f);
         fan.Wind.Set("size", new Vector3(8f, 4.4f, 16f));
         fan.Wind.Set("strength", 15f);
-        Offer("Wind", fan.Wind, "strength", "gusts", "gust_size", "gust_speed", "heaviest", "moves_dust", "size");
+        Offer("Wind", fan.Wind, "strength", "gusts", "size", "heaviest", "gust_size", "gust_speed", "moves_dust");
         Offer("Set off the bomb", bomb.Explode);
         Offer("Fan on and off", () => fan.Runs = !fan.Runs);
     }

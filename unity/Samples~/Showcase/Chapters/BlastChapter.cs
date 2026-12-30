@@ -27,7 +27,7 @@ namespace Rupture.Showcase
         private protected override void Build()
         {
             Bomb();
-            Offer("Bomb", bomb, "energy", "options.radius", "options.falloff", "options.chaos", "delay");
+            Offer("Bomb", bomb, "energy", "options.radius", "options.chaos", "delay", "options.falloff");
             // (One stands behind a wall of the hall's own blocks, as far away as the others.)
             Stock.Solid(transform, new Vector3(-2f, 1.35f, 0f), new Vector3(0.6f, 2.7f, 2.4f), "Block").layer = Shield;
             Stock.Shown(transform, new Pose(new Vector3(-2f, 2.5f, 0f), Quaternion.identity), new Vector3(0.62f, 0.14f, 2.42f), "Orange");
@@ -40,7 +40,7 @@ namespace Rupture.Showcase
             fan.transform.localRotation = Quaternion.LookRotation(new Vector3(1f, 0f, -0.42f));
             fan.Wind.transform.localPosition = new Vector3(0f, 2.2f, 8.6f);
             (fan.Wind.size, fan.Wind.strength) = (new Vector3(8f, 4.4f, 16f), 15f);
-            Offer("Wind", fan.Wind, "strength", "gusts", "gustSize", "gustSpeed", "heaviest", "movesDust", "size");
+            Offer("Wind", fan.Wind, "strength", "gusts", "size", "heaviest", "gustSize", "gustSpeed", "movesDust");
             Does("Set off the bomb", bomb.Explode);
             Does("Fan on and off", () => fan.Runs = !fan.Runs);
         }

@@ -142,9 +142,9 @@ Unity 6.7 with its Universal Render Pipeline, on an Apple M5 Pro, 30 December 20
 
 | What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 blocks of concrete | 300 | 0.2 | 0.6 | 0.7 | 9.7 | 0.2 |
-| 100 blocks | 3,000 | 0.2 | 4.3 | 5.3 | 32 | 1.4 |
-| 200 blocks | 6,000 | 0.2 | 8.1 | 9.8 | 63 | 2.6 |
+| 10 blocks of concrete | 300 | 0.2 | 0.6 | 0.8 | 6.6 | 0.2 |
+| 100 blocks | 3,000 | 0.2 | 4.3 | 5.4 | 24 | 1.3 |
+| 200 blocks | 6,000 | 0.3 | 8.1 | 9.7 | 56 | 2.2 |
 | A tower of 12 storeys | 4,796 | 0.2 | 2.5 | 5.7 | 7.4 | 1.1 |
 | Four towers | 19,184 | 0.3 | 4.5 | 10.2 | 12.1 | 1.9 |
 | A tower, 24 more standing by | 4,796 | 0.5 | 3.2 | 6.5 | 7.7 | 1.6 |
@@ -358,7 +358,8 @@ step in which they all go takes about 4 ms, once. Watching takes 0.3 ms a step, 
 
 | To lower | Do this |
 | --- | --- |
-| The stutter when many objects break in one frame | Set **Break Budget** on the [Rupture Manager](components/RuptureManager.md), in ms: objects struck after a frame has spent it break in the next frame. With 6 ms the slowest frame of 100 blocks struck at once is 16 ms, and of 200 too; without it they take 34 and 62. What a script breaks with `Break()` does not wait. |
+| The stutter when many objects break in one frame | Set **Break Budget** on the [Rupture Manager](components/RuptureManager.md), in ms: objects struck after a frame has spent it break in the next frame. With 4 ms the slowest frame of 100 blocks struck at once is about 14 ms, and of 200 about 15; without it they take 24 and 56. What a script breaks with `Break()` does not wait. |
+| The same, where more than a hundred objects stand ready to break | **Pieces Ahead** on the Rupture Manager: 3,000 pieces are made while the objects stand, a few in each frame. An object beyond that has its pieces made in the blow, which takes about half as long again. Raise it, or give objects fewer pieces. |
 | The cost of loose pieces | Fewer **Pieces**. A **Piece Life** with a **Piece End**, so rubble leaves or stops being simulated. **Max Loose Pieces** on the Rupture Manager. **Hold Together**, so a blow frees only what it reaches. |
 | The graphics card's time | Turn **Cast Shadows** off on small breakable things: their pieces take the setting over. Fewer pieces in view: see the row above. |
 | The wait as a level starts, and the memory of objects that stand ready | Press **Save Cut** on objects with many pieces, or untick **Cut Ahead** where a pause at the first blow is fine. Objects are cut a few at a time, in the order they were switched on: `CutNext()` puts what the player comes to next in front. |

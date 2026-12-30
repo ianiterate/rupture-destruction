@@ -10,7 +10,7 @@ namespace Rupture.Showcase
     {
         const float Wide = 2.5f, High = 2.3f, Post = 0.12f, Foot = 0.35f, Left = -7.6f, Thick = 0.012f;
 
-        static readonly string[] web = { "style.rings", "style.rays", "style.webRadius", "style.randomRings", "style.ringFocus", "style.randomRays", "holdTogether", "toughness", "style.pattern", "pieces" };
+        static readonly string[] web = { "style.rings", "style.rays", "toughness", "holdTogether", "style.webRadius", "style.randomRings", "style.ringFocus", "style.randomRays", "style.pattern", "pieces" };
         Recut front;
 
         /// <inheritdoc />
@@ -60,7 +60,7 @@ namespace Rupture.Showcase
         {
             Stock.Solid(transform, at + new Vector3(0f, 0.96f, 0f), new Vector3(3f, 0.08f, 0.7f), "Timber");
             foreach (float x in new[] { -1.2f, 1.2f }) Stock.Solid(transform, at + new Vector3(x, 0.46f, 0f), new Vector3(0.12f, 0.92f, 0.6f), "Timber");
-            Breaks("Bottles", i => Bottles.One(i, 45), Enumerable.Range(0, Bottles.InARow).Select(i => at + new Vector3(-1.2f + i * 0.4f, 1f, 0.08f - i % 2 * 0.16f)).ToArray(), "pieces", "openSpeed", "toughness", "style.pattern", "pieceLife", "pieceEnd");
+            Breaks("Bottles", i => Bottles.One(i, 45), Enumerable.Range(0, Bottles.InARow).Select(i => at + new Vector3(-1.2f + i * 0.4f, 1f, 0.08f - i % 2 * 0.16f)).ToArray(), "openSpeed", "toughness", "holdTogether", "pieceLife", "pieceEnd", "pieces", "style.pattern");
         }
     }
 }

@@ -35,13 +35,14 @@ public partial class CutChapter : Chapter
         Breaks("Timber", Timber, [new(2f, Floor + 0.87f, 0f), new(2.1f, Floor + 1.24f, 0f)], "toughness", "pieces", "inside_scale");
         Breaks("Steel beam", () => Stock.Beam(3f, 0.6f), new Vector3(6f, Floor, 0f), "toughness", "pieces");
         blade.Set("plane_axis", (int)BladeAxis.Y);
+        blade.Set("kerf_width", 0.05f);
         blade.Set("push_apart", 0.8f);
         disc.AddChild(new MeshInstance3D { Mesh = SawMesh.Make(Radius, 0.024f) });
         blade.AddChild(disc);
         blade.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.On;
         AddChild(blade);
         Park();
-        Offer("Blade", blade, "push_apart", "kerf_width", "cut_on_leaving", "thinnest_part", "strike_energy", "cooldown");
+        Offer("Blade", blade, "push_apart", "kerf_width", "strike_energy", "cut_on_leaving", "thinnest_part", "cooldown", "whole_pieces");
         Offer("Run the blade through the row", () => { Park(); runs = blade.Enabled = blade.Visible = true; });
     }
 

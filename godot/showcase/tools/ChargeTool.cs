@@ -20,7 +20,7 @@ public partial class ChargeTool : HandTool
     protected override GodotObject Works => pattern;
 
     /// <inheritdoc />
-    protected override string[] First => ["energy", "delay", "radius", "falloff", "chaos"];
+    protected override string[] First => ["energy", "delay", "radius", "chaos", "falloff"];
 
     /// <inheritdoc />
     public override void _Ready()

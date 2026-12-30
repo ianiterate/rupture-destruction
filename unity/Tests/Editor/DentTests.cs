@@ -214,6 +214,47 @@ namespace Rupture.Tests
             yield return new ExitPlayMode();
         }
 
+        // Struck, shot and blasted with far more than would break it: one post as it is, and one that blows may break.
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator NoBlowBreaksSteelUnlessItMay([Values(false, true)] bool together)
+        {
+            TestScene.WithGround();
+            foreach (string name in new[] { "Steel", "Brittle" })
+            {
+                var one = TestScene.Cube(name, new Vector3(name == "Steel" ? 0f : 20f, 0.5f, 0f), new Vector3(1f, 1f, 0.2f)).AddComponent<BreakableObject>();
+                one.material = BreakableBuildingBaker.Preset("Steel");
+                (one.pieces, one.cutAhead, one.holdTogether, one.damageAddsUp, one.blowsBreakSteel) = (12, true, together, true, name == "Brittle");
+            }
+
+            yield return new EnterPlayMode();
+            Time.captureDeltaTime = Time.fixedDeltaTime;
+            BreakableObject steel = GameObject.Find("Steel").GetComponent<BreakableObject>(), brittle = GameObject.Find("Brittle").GetComponent<BreakableObject>();
+            yield return new WaitUntil(() => steel.IsReady && brittle.IsReady);
+            float much = steel.BreakEnergy * 20f;
+            foreach (var one in new[] { steel, brittle })
+            {
+                Vector3 at = one.transform.position + new Vector3(0.1f, 0.1f, -0.1f);
+                one.Strike(at, Vector3.forward, much);
+                one.ApplyDamage(much, at, Vector3.forward);
+                RuptureBlast.At(at + Vector3.back, much * 20f);
+                var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere).AddComponent<Rigidbody>();
+                (ball.position, ball.mass) = (at + (Vector3.back * 2f), 2000f);
+                ball.linearVelocity = Vector3.forward * 20f;
+            }
+
+            yield return TestScene.Seconds(1f);
+            Assert.That(brittle.IsBroken, "with the setting on it breaks");
+            Assert.That(steel.IsBroken, Is.False, "without it nothing breaks it");
+            Assert.That(steel.Dents.Count, Is.GreaterThan(0));
+            var parts = steel.Slice(new Plane(Vector3.right, steel.transform.position), 0.5f);
+            Assert.That(steel.IsBroken, "a blade can");
+            Assert.That(parts.All(part => part.Dents.Count > 0 && part.GetComponent<MeshFilter>().sharedMesh.name.EndsWith("(bent)", System.StringComparison.Ordinal)), "and its parts are bent as it was");
+            foreach (var part in parts) part.Break(part.transform.position, Vector3.zero, much);
+            Assert.That(parts.All(part => part.IsBroken), "and a script can");
+            yield return new ExitPlayMode();
+        }
+
         [UnityTest]
         [Timeout(300000)]
         public IEnumerator AnObjectOfSteelIsDentedAndSoAreItsPieces([Values(false, true)] bool together)

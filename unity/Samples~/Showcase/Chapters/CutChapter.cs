@@ -32,7 +32,7 @@ namespace Rupture.Showcase
             Breaks("Steel beam", () => Stock.Beam(3f, 0.6f), new Vector3(6f, Floor, 0f), "toughness", "pieces");
             saw = Saw.Put(transform, Radius);
             saw.Blade.pushApart = 0.8f;
-            Offer("Blade", saw.Blade, "pushApart", "kerfWidth", "cutOnLeaving", "thinnestPart", "strikeEnergy", "cooldown");
+            Offer("Blade", saw.Blade, "pushApart", "kerfWidth", "strikeEnergy", "cutOnLeaving", "thinnestPart", "cooldown", "wholePieces");
             Does("Run the blade through the row", () =>
             {
                 along = -Reach;

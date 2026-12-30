@@ -164,6 +164,32 @@ public partial class Suite
         plain.Free();
     }
 
+    /// <summary>No blow and no blast breaks an object of steel: it dents and stays in one piece. With blows_break_steel they do, and Break always does.</summary>
+    [Test]
+    public async Task NoBlowBreaksSteelUnlessItMay()
+    {
+        Ground();
+        RuptureObject steel = Enter(Column("steel"), Vector3.Zero), may = Enter(Column("steel"), new Vector3(20f, 0f, 0f));
+        may.Set("blows_break_steel", true);
+        await UntilCut(steel);
+        await UntilCut(may);
+        float much = steel.BreakEnergy * 20f;
+        foreach (var one in new[] { steel, may })
+        {
+            Vector3 at = one.GlobalPosition + new Vector3(0f, 1f, 0.2f);
+            one.Strike(at, Vector3.Forward, much);
+            one.ApplyDamage(much, at, Vector3.Forward);
+            RuptureBuilding.Blast(at + Vector3.Back, much * 20f);
+        }
+
+        await Steps(30);
+        Check(may.IsBroken, "with the setting on it breaks");
+        Check(!steel.IsBroken, "without it nothing breaks it");
+        steel.Break(steel.GlobalPosition + Vector3.Up);
+        await Steps(5);
+        Check(steel.IsBroken, "a script can");
+    }
+
     /// <summary>A body of metal of the game's own dents where it is struck, in its own mesh, says so, and is straight again when it is put back.</summary>
     [Test]
     public async Task ADentableDentsTheGamesOwnMesh()

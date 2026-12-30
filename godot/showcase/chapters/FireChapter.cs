@@ -28,7 +28,7 @@ public partial class FireChapter : Chapter
     {
         frame = (RuptureBuilding)Lend("heat", new Vector3(9f, 0f, -0.6f), "SteelFrame")[0];
         fire = Put(new Torch(3.4f), new Vector3(-1f, 1f, -1.6f), 1150f, 7.5f, 0.8f);
-        Offer("Steel frame", frame, "safety", "bending", "bending_safety", "strain", "give_way_time", "show_dents");
+        Offer("Steel frame", frame, "safety", "strain", "bending", "give_way_time", "bending_safety", "show_dents");
         Offer("Fire", fire.Flame, "temperature", "radius", "speed");
         Singles();
         Offer("Light the fire", () => fire.Burns = true);

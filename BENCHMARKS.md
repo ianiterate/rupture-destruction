@@ -16,9 +16,9 @@ Unity 6.7 with its Universal Render Pipeline, on an Apple M5 Pro, 30 December 20
 
 | What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 blocks of concrete | 300 | 0.2 | 0.6 | 0.7 | 9.7 | 0.2 |
-| 100 blocks | 3,000 | 0.2 | 4.3 | 5.3 | 32 | 1.4 |
-| 200 blocks | 6,000 | 0.2 | 8.1 | 9.8 | 63 | 2.6 |
+| 10 blocks of concrete | 300 | 0.2 | 0.6 | 0.8 | 6.6 | 0.2 |
+| 100 blocks | 3,000 | 0.2 | 4.3 | 5.4 | 24 | 1.3 |
+| 200 blocks | 6,000 | 0.3 | 8.1 | 9.7 | 56 | 2.2 |
 | A tower of 12 storeys | 4,796 | 0.2 | 2.5 | 5.7 | 7.4 | 1.1 |
 | Four towers | 19,184 | 0.3 | 4.5 | 10.2 | 12.1 | 1.9 |
 | A tower, 24 more standing by | 4,796 | 0.5 | 3.2 | 6.5 | 7.7 | 1.6 |
@@ -33,9 +33,9 @@ Godot 4.8 with Forward+, on an Apple M5 Pro, 30 December 2026, the quickest of 5
 
 | What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 blocks of concrete | 300 | 0.9 | 1.0 | 1.3 | 2.8 | 0.9 |
-| 100 blocks | 3,000 | 0.9 | 6.9 | 10.6 | 19.8 | 3.3 |
-| 200 blocks | 6,000 | 0.9 | 13.5 | 22 | 45 | 4.8 |
+| 10 blocks of concrete | 300 | 0.9 | 1.0 | 1.3 | 2.0 | 0.9 |
+| 100 blocks | 3,000 | 0.9 | 6.5 | 11.1 | 15.3 | 3.2 |
+| 200 blocks | 6,000 | 0.9 | 14.0 | 26 | 40 | 4.9 |
 | A tower of 12 storeys | 4,692 | 0.8 | 2.7 | 6.0 | 6.9 | 1.3 |
 | Four towers | 18,768 | 0.9 | 4.0 | 8.7 | 13.9 | 1.9 |
 | A tower, 24 more standing by | 4,692 | 1.2 | 3.0 | 6.3 | 7.0 | 1.6 |

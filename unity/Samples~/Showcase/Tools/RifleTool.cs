@@ -41,7 +41,7 @@ namespace Rupture.Showcase
         internal override string Hint => "Hold: fire";
 
         /// <inheritdoc />
-        private protected override string[] First => new[] { nameof(calibre), nameof(bulletMass), nameof(muzzleSpeed), nameof(roundsPerMinute), nameof(spread), nameof(leavesMarks) };
+        private protected override string[] First => new[] { nameof(muzzleSpeed), nameof(calibre), nameof(bulletMass), nameof(roundsPerMinute), nameof(spread), nameof(leavesMarks) };
 
         /// <inheritdoc />
         internal override Grip Grip => grip ??= Holds();
@@ -50,7 +50,7 @@ namespace Rupture.Showcase
         private protected virtual Grip Holds() => new()
         {
             Model = "Rifle", Looks = new[] { Paints.Gun, Paints.Rubber, Stores.Look("Orange"), Stores.Look("Glass") },
-            At = new Vector3(0.135f, -0.165f, 0.3f), Muzzle = new Vector3(0f, 0.043f, 0.57f), Kick = 0.35f, Push = 0.022f, Flare = 0.26f,
+            At = new Vector3(0.135f, -0.165f, 0.3f), Muzzle = new Vector3(0f, 0.043f, 0.57f), Port = new Vector3(0.012f, 0.05f, 0.02f), Kick = 0.35f, Push = 0.022f, Flare = 0.42f,
         };
 
         /// <summary>What a shot sounds like: the clip, and how loud.</summary>
@@ -78,7 +78,7 @@ namespace Rupture.Showcase
             bullet.transform.rotation = Quaternion.LookRotation(way);
             bullet.gameObject.AddComponent<SphereCollider>().radius = calibre / 2f;
             bullet.gameObject.AddComponent<RuptureProjectile>().leavesMarks = leavesMarks;
-            Tracer.Give(bullet);
+            Tracer.Give(bullet, way * muzzleSpeed, In.Common.Impacts);
             Throw(bullet, way * muzzleSpeed);
             In.Common.Sounds.Play(Sound.Clip, from, Sound.Loud, 0.04f);
             flash.At(from + way * 0.3f, 4f, 6f, 0.05f);

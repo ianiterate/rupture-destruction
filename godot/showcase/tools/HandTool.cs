@@ -61,6 +61,11 @@ public abstract partial class HandTool : Node3D
     /// <summary>The button was let go, or the tool was put away.</summary>
     internal virtual void Let() { }
 
+    /// <summary>The wheel of the mouse while the button is held.</summary>
+    /// <param name="by">1 away from the hand, -1 towards it.</param>
+    /// <returns>Whether it is for the tool; else it moves the camera.</returns>
+    internal virtual bool Wheel(int by) => false;
+
     /// <summary>It is at hand and points somewhere: a tool that has a shape shows it there.</summary>
     internal virtual void Point(in Aim aim) { }
 

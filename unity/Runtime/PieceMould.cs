@@ -20,17 +20,18 @@ namespace Rupture
         /// <param name="parent">What the pieces hang under, or null.</param>
         /// <param name="count">How many of them there will be.</param>
         /// <param name="loose">Whether each is a body of its own.</param>
-        internal PieceMould(Transform whole, Renderer drawn, Transform parent, int count, bool loose)
+        /// <param name="shelf">What they wait under until they hang under that parent. Null: they go there at once.</param>
+        internal PieceMould(Transform whole, Renderer drawn, Transform parent, int count, bool loose, Transform shelf = null)
         {
             left = count; Loose = loose;
             empty = new GameObject(whole.name) { layer = whole.gameObject.layer };
             // (Switched off until it is complete, so the physics engine hears of each piece once.)
             empty.SetActive(false);
             var t = empty.transform;
-            t.SetParent(parent, false);
+            t.SetParent(shelf ? shelf : parent, false);
             t.SetPositionAndRotation(whole.position, whole.rotation);
             // The pieces are cut at their real size: no scale of their own in the world.
-            if (parent) t.localScale = new Vector3(1f / parent.lossyScale.x, 1f / parent.lossyScale.y, 1f / parent.lossyScale.z);
+            if (parent) t.localScale = ScaleUnder(parent);
             // (Convex before it has a mesh, or the mesh is cooked twice: once as it is, once as a hull.)
             var solid = empty.AddComponent<MeshCollider>();
             solid.cookingOptions = HullBaker.Cooking;
@@ -39,6 +40,13 @@ namespace Rupture
             var look = empty.AddComponent<MeshRenderer>();
             if (drawn) look.shadowCastingMode = drawn.shadowCastingMode;
             if (loose) empty.AddComponent<Rigidbody>();
+        }
+
+        /// <summary>The scale that gives something its real size under a parent.</summary>
+        internal static Vector3 ScaleUnder(Transform parent)
+        {
+            Vector3 above = parent.lossyScale;
+            return new Vector3(1f / above.x, 1f / above.y, 1f / above.z);
         }
 
         /// <summary>The next piece, still switched off.</summary>

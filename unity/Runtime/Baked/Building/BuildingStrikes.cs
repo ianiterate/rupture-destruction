@@ -7,6 +7,7 @@ namespace Rupture.Baked
     sealed class BuildingStrikes
     {
         const float Touch = 0.05f;      // m, round the point of a blow
+        const float Block = 0.5f;       // of its box: what fills at least this much of it is a block, no shard
         const float IntoSteel = 0.05f;  // of a blast: what bends the steel round it
 
         readonly BakedBuilding building;
@@ -169,7 +170,25 @@ namespace Rupture.Baked
         }
 
         /// <summary>Saws everything inside a box to rubble. Returns its mass, kg.</summary>
+        /// <param name="centre">The middle of the box, in the world.</param>
+        /// <param name="rotation">How it is turned.</param>
+        /// <param name="halfExtents">Half its size, m.</param>
         internal float SawBox(Vector3 centre, Quaternion rotation, Vector3 halfExtents)
+        {
+            Reach(centre, rotation, halfExtents, false);
+            return TakeOut(centre);
+        }
+
+        /// <summary>A blade goes through it: it leaves a slot in what it can saw, or takes out whole what it touches. Returns the mass that goes, kg.</summary>
+        internal float SawnBy(in BladeCut cut)
+        {
+            Reach(cut.Centre, cut.Rotation, cut.HalfExtents, true);
+            float sawn = cut.Blade.wholePieces ? 0f : building.saw.Cut(reached.all, cut);
+            return sawn + TakeOut(cut.Centre);
+        }
+
+        // Finds the pieces a box passes through.
+        void Reach(Vector3 centre, Quaternion rotation, Vector3 halfExtents, bool blade)
         {
             float radius = halfExtents.magnitude;
             memory.Wake(centre, radius);
@@ -180,16 +199,41 @@ namespace Rupture.Baked
             // inside a thin slot, a blade cut next to nothing and the vehicle stood against the wall.)
             reached.all.RemoveAll(g =>
             {
-                Vector3 at = pieces.state[g] >= 0 ? bodies.all[pieces.state[g]].transform.TransformPoint(pieces.centre[g]) : transform.TransformPoint(pieces.centre[g]);
+                Transform on = pieces.state[g] >= 0 ? bodies.all[pieces.state[g]].transform : transform;
+                Vector3 at = on.TransformPoint(pieces.centre[g]);
+                if (blade && Through(g, on, centre, inverse, halfExtents)) return false;
                 Vector3 local = inverse * (at - centre);
                 float half = 0.45f * Mathf.Pow(pieces.mass[g] / Mathf.Max(1f, pieces.MatterOf(pieces.elementOf[g]).density), 1f / 3f);
                 return Mathf.Abs(local.x) > halfExtents.x + half || Mathf.Abs(local.y) > halfExtents.y + half || Mathf.Abs(local.z) > halfExtents.z + half;
             });
+        }
+
+        float TakeOut(Vector3 centre)
+        {
             if (reached.all.Count == 0) return 0f;
             // What a blade cuts does not vanish and does not become blocks in the vehicle's way: it falls as rubble.
             float mass = breaker.Free(reached.all, centre, Loosening.Sawn);
             building.TellBroke(reached.all.Count, centre);
             return mass;
+        }
+
+        // Whether a box goes through a piece that is a block, wherever that is. (A shard fills little of its own box: that says nothing of it.)
+        bool Through(int g, Transform on, Vector3 centre, Quaternion inverse, Vector3 halfExtents)
+        {
+            var box = pieces.BoundsOf(g);
+            Matrix4x4 place = building.structure.elements[pieces.elementOf[g]].toStructure;
+            Vector3 size = box.size;
+            float full = size.x * size.y * size.z * Mathf.Abs(place.determinant) * pieces.MatterOf(pieces.elementOf[g]).density;
+            if (pieces.mass[g] < Block * full) return false;
+            Vector3 off = inverse * (on.TransformPoint(place.MultiplyPoint3x4(box.center)) - centre), reach = halfExtents;
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 edge = Vector3.zero;
+                edge[i] = box.extents[i] * 0.95f;
+                reach += Geometry.Abs(inverse * on.TransformVector(place.MultiplyVector(edge)));
+            }
+
+            return Mathf.Abs(off.x) <= reach.x && Mathf.Abs(off.y) <= reach.y && Mathf.Abs(off.z) <= reach.z;
         }
 
         /// <summary>Cuts everything a beam sweeps through to rubble. Returns its mass, kg.</summary>

@@ -117,7 +117,7 @@ namespace Rupture
             transform.GetLocalPositionAndRotation(out start.position, out start.rotation);
         }
 
-        void OnDisable() { Slicing.CallOff(); RuptureBlast.Unregister(this); RuptureHeat.Unregister(this); RuptureField.Unregister(this); all.Remove(this); }
+        void OnDisable() { Slicing.CallOff(); Ahead.Drop(); RuptureBlast.Unregister(this); RuptureHeat.Unregister(this); RuptureField.Unregister(this); all.Remove(this); }
 
 #if UNITY_EDITOR
         // Added in the editor: broken faces get the package's rough inside (glass keeps its own surface, see PieceLooks).
@@ -145,6 +145,7 @@ namespace Rupture
         {
             Cutting.Take();
             Waiting.BreakIfReady();
+            Ahead.MakeSome();
         }
 
         // (After the animation has moved the bones.)

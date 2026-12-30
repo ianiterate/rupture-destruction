@@ -6,6 +6,12 @@ All notable changes to the Godot version. What changes in the shared code is in 
 ## [0.1.0] - Unreleased
 
 ### Added
+- The testing hall lets the daylight in over its buildings: the roof is open there, and behind a great gate lie a yard and a town. The brick house has
+  painted windows, lintels and a green door, and brick, boards and broken faces have real depth.
+- The testing hall's saw is easy to steer: it can be seen before the button goes down, follows the mouse along a wall and round its corner at an even
+  depth, and turns the way it is drawn. The wheel sets how deep.
+- **RuptureSaw** saws a slot as wide as Kerf Width through a building, where it took out every piece it touched. **Whole Pieces** (`whole_pieces`) keeps
+  the old way, for a saw on a vehicle.
 - The skills for AI coding agents have names of their own, `rupture-godot` and `rupture-godot-...` (`rupture-godot-buildings`, `rupture-godot-weapons`): the Unity version's had the same
   names, and a tool that lists skills by name kept only one of the two. Installing them takes away the eight copies under the old names, `rupture` and
   `rupture-...`, where they are Rupture's own and nothing else is in the folder.
@@ -94,6 +100,12 @@ All notable changes to the Godot version. What changes in the shared code is in 
 - 20 demo scenes with a list to choose from, the automatic tests, a manual of eight pages and a page with every setting.
 
 ### Changed
+- No blow, bullet or blast breaks a `RuptureObject` of steel, or of another Ductile material, any more: it dents and bends. Blades, lasers, great heat and `Break`
+  still part it. **Blows Break Steel** (`blows_break_steel`), off by default, gives the old way.
+- A `RuptureObject` breaks in a shorter frame: its pieces are made while it stands, a few in each frame, and wait out of the physics. A hundred blocks of 30 pieces in one frame: about 15 ms
+  in the slowest frame where it was 20. `pieces_ahead` on a `RuptureLimits` (3,000) says how many may wait in all; 0 makes them in the blow, as before.
+- Pieces take part in the physics in the order in which they come into it, not in which they were made. Loose pieces of single objects may come to lie a little differently than
+  before; the same blows still give the same fall every time. Buildings fall as they did.
 - The slowest frame of a break is shorter, mostly half as long or less, and nothing looks or falls differently. A tower that comes down: 7 ms where it was 28. Four towers at once: 14 where it
   was 27. A hundred blocks that break into 3,000 pieces in one frame: 20 where it was 58, and 7 ms on average where it was 13. What was done for it:
   - The pieces of one object are drawn as one mesh, one draw for each material: 462 draws for those 3,000 pieces, and it was 12,300. What is seen through, has a shader of the game's own or

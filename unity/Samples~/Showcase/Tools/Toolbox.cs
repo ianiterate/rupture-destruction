@@ -99,6 +99,7 @@ namespace Rupture.Showcase
             foreach (var one in all) one.Held = null;
             if (grip != null) Now.Held = hands;
             hands.Take(grip);
+            if (grip != null) hands.Ready(Now.In.Common.Impacts);
         }
 
         /// <summary>Presses the button.</summary>
@@ -116,6 +117,11 @@ namespace Rupture.Showcase
 
         /// <summary>Turns the one in hand.</summary>
         internal void Turn() { if (Now) Now.Turn(); }
+
+        /// <summary>The wheel turns while the button is held.</summary>
+        /// <param name="by">1 away from the hand, -1 towards it.</param>
+        /// <returns>Whether the tool had a use for it.</returns>
+        internal bool Wheel(int by) => held && Now && Now.Wheel(by);
 
         /// <summary>Lets the button go.</summary>
         internal void Let()

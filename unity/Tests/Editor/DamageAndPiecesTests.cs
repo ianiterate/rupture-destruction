@@ -74,7 +74,8 @@ namespace Rupture.Tests
             Assert.That(Object.FindObjectsByType<Rigidbody>(FindObjectsInactive.Exclude).Length, Is.GreaterThan(first), "the piece is now several");
             Assert.That(BreakableObject.RestoreAll(), Is.EqualTo(1), "only the object itself is restored, not its pieces one by one");
             yield return null;
-            Assert.That(Object.FindObjectsByType<Rigidbody>(FindObjectsInactive.Include).Length, Is.Zero, "restored, nothing of either break is left");
+            // (But for the pieces that wait, switched off, for its next break.)
+            Assert.That(Object.FindObjectsByType<Rigidbody>(FindObjectsInactive.Include).Length - cube.Ahead.Count, Is.Zero, "restored, nothing of either break is left");
             Assert.That(cube.IsBroken, Is.False);
             yield return new ExitPlayMode();
         }

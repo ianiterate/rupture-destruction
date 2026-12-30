@@ -65,7 +65,8 @@ sealed class Choices : System.IDisposable
         air.VolumetricFogEnabled = how != Picture.Low;
         air.SdfgiEnabled = how != Picture.Low;
         air.AmbientLightEnergy = how == Picture.Low ? 0.42f : 0.12f;
-        RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftLow);
+        RenderingServer.DirectionalSoftShadowFilterSetQuality(how switch { Picture.High => RenderingServer.ShadowQuality.SoftHigh, Picture.Medium => RenderingServer.ShadowQuality.SoftMedium, _ => RenderingServer.ShadowQuality.SoftLow });
+        RenderingServer.DirectionalShadowAtlasSetSize(how == Picture.Low ? 2048 : 4096, true);
         view.PositionalShadowAtlasSize = how == Picture.Low ? 2048 : 4096;
         Fit();
     }

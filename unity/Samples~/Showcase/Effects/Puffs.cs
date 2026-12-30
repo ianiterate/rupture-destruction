@@ -115,6 +115,11 @@ namespace Rupture.Showcase
             return made;
         }
 
+        /// <summary>One comes that is too small to see, so that the graphics card has their look ready before they are needed. (It lives through the long frames of a chapter that begins.)</summary>
+        /// <param name="of">They.</param>
+        /// <param name="at">Where it is in sight, in the world.</param>
+        internal static void Ready(this ParticleSystem of, Vector3 at) => of.Emit(new ParticleSystem.EmitParams { position = at, velocity = Vector3.zero, startSize = 0.0005f, startLifetime = 3f }, 1);
+
         /// <summary>They come from now on, or come no more.</summary>
         /// <param name="of">They.</param>
         /// <param name="come">Which.</param>

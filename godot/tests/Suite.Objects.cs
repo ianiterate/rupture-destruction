@@ -324,6 +324,30 @@ public partial class Suite
         Check(frame.StandingShare < 0.3f, $"the frame comes down: {frame.StandingShare}");
     }
 
+    /// <summary>A blade cuts a column at whatever height it goes through it, and not only near the middle of one of its pieces.</summary>
+    [Test]
+    public async Task BladeCutsColumnAtAnyHeight()
+    {
+        var saw = new RuptureSaw { Size = new Vector3(2f, 0.03f, 2f) };
+        saw.Set("plane_axis", (int)BladeAxis.Y);
+        AddChild(saw);
+        var missed = new List<string>();
+        for (float high = 0.15f; high < 2.9f; high += 0.25f)
+        {
+            var column = new RuptureBuilding { Name = "Column" };
+            Part(column, "Post", new Vector3(0f, 1.5f, 0f), new Vector3(0.35f, 3f, 0.35f));
+            Stand(column);
+            saw.Position = new Vector3(0f, 20f, 0f);
+            await Steps(2);
+            saw.Position = new Vector3(0f, high, 0f);
+            if (!saw.Cut(column)) missed.Add($"{high:0.00}");
+            column.QueueFree();
+            await Steps(1);
+        }
+
+        Check(missed.Count == 0, $"it went through without cutting at {string.Join(", ", missed)} m");
+    }
+
     /// <summary>Every setting of an object has a tooltip, and a scene keeps only those that were changed.</summary>
     [Test]
     public static void ObjectSettingsAreExplained()

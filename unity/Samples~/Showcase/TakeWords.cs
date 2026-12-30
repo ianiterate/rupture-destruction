@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 namespace Rupture.Showcase
 {
     /// <summary>
-    /// What a film can have done: tool name, use x,y,z (press and let go there, in the bay), hold x,y,z, lead x,y,z, let, key name, down name, up name,
+    /// What a film can have done: tool name, use x,y,z (press and let go there, in the bay), hold x,y,z, lead x,y,z, let, wheel notches, key name, down name, up name,
     /// seek s, play speed, rewind, back, deed n, view yaw,pitch,distance, look x,y,z, go n, speed share, menu, enter, title, set option value, tab n,
     /// point option, search word, list, say. For whoever walks: catch yes or no, aim x,y,z (to look there), sights up or down, fire (until let).
     /// </summary>
@@ -49,6 +49,7 @@ namespace Rupture.Showcase
                 case "hold": of.Tools.Press(There(with)); return true;
                 case "lead": of.Tools.Lead(There(with)); return true;
                 case "let": of.Tools.Let(); return true;
+                case "wheel": of.Tools.Wheel((int)Number(with)); return true;
                 case "key": of.Press(Enum.Parse<Key>(with)); return true;
                 case "down" or "up": Keys.Hold(Enum.Parse<Key>(with), what == "down"); return true;
                 case "aim": eye.Walker.LookAt(There(with)); return true;
@@ -84,6 +85,7 @@ namespace Rupture.Showcase
             {
                 case "tab": options.Turn((int)Number(with)); return true;
                 case "point": options.Point(with); return true;
+                case "advanced": options.Unfold(with != "no"); return true;
                 case "search": options.Search(with); return true;
                 case "set": Set(options.Now, with.Split(space, 2)); return true;
                 case "list": foreach (var one in options.Now.Options) Debug.Log($"Take: {one.On.Title} / {one.Heading} / {one.Name} = {one.Say(one.Value)} [{one.Kind}] {(one.IsMoved ? "MOVED " : "")}{(one.Does ? "" : "(does nothing now)")}"); return true;

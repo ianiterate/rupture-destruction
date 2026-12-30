@@ -19,6 +19,8 @@ namespace Rupture.Baked
         readonly BuildingBends bendLook;
         readonly BuildingCracks crackLook;
         readonly BuildingMarks marks;
+        readonly SawnPieces sawn;
+        readonly SawnLook sawnLook;
 
         // Which of a building's meshes is drawn: a shape's pieces, a shape whole, or a decoration.
         enum Drawn { Pieces, Whole, Decoration, Smaller }
@@ -76,6 +78,8 @@ namespace Rupture.Baked
             bendLook = building.bendLook;
             crackLook = building.crackLook;
             marks = building.marks;
+            sawn = building.sawn;
+            sawnLook = building.sawnLook;
         }
 
         /// <summary>
@@ -93,6 +97,7 @@ namespace Rupture.Baked
             hotLook.Draw(root);
             crackLook.Draw(root);
             marks.Draw(root);
+            sawnLook.Draw(root);
             if (building.replay == null) KeepStanding(root);
             moving.Clear();
             adding = moving;
@@ -145,6 +150,7 @@ namespace Rupture.Baked
 
         void AddPiece(int g, Matrix4x4 frame, bool loose)
         {
+            if (sawn.Has(g)) return;     // (it has a mesh of its own)
             var mod = structure.elements[pieces.elementOf[g]];
             var shape = structure.shapes[mod.shape];
             bool smaller = pieces.IsSmaller(g);

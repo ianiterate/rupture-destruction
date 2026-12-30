@@ -78,7 +78,17 @@ namespace Rupture
             Vector3 at = back.MultiplyPoint3x4(point), own = way == Vector3.zero ? whole.Shape.Middle - at : back.MultiplyVector(way);
             if (own == Vector3.zero) own = back.MultiplyVector(Vector3.down);
             var blow = new SteelGives.Blow { at = at, way = own.normalized, energy = Mathf.Min(energy, MostEnergy * target.BreakEnergy), radius = radius };
-            whole.TakeOwn(blow, new SteelGives.Metal { section = target.Volume / Mathf.Max(1e-3f, whole.Shape.Length), yield = target.Material.tensile, softer = 1f, dents = Most });
+            whole.TakeOwn(blow, new SteelGives.Metal { section = target.Volume / Mathf.Max(1e-3f, whole.Length), yield = target.Material.tensile, softer = 1f, dents = Most });
+        }
+
+        /// <summary>It was cut from something that may be bent: it is bent as that was.</summary>
+        /// <param name="from">The dents of that.</param>
+        internal void Inherit(ObjectDents from)
+        {
+            if (from.whole == null || !from.whole.Shape.IsBent || !Dents) return;
+            whole = DentedMesh.Of(solid.filter, from.whole.Shape);
+            failed = whole == null;
+            Follow();
         }
 
         /// <summary>It broke: from here on it is its pieces that are bent.</summary>

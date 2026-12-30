@@ -16,8 +16,9 @@ namespace Rupture.Showcase
         internal void Place()
         {
             for (int bay = 0; bay < Hall.Bays; bay++) Fence(bay);
-            for (int bay = 0; bay < Hall.Bays; bay += 2) Rack(Hall.Bay(bay).At(new Vector3(11.5f, 0f, 16.4f)));
-            for (int bay = 1; bay < Hall.Bays; bay += 2) Pallets(Hall.Bay(bay).At(new Vector3(11.5f, 0f, 16.2f)), bay);
+            for (int bay = 0; bay < Hall.Bays; bay += 2)
+                if (bay != Gate.Bay) Rack(Hall.Bay(bay).At(new Vector3(11.5f, 0f, 16.4f)));
+            for (int bay = 1; bay < Hall.Bays; bay += 2) Pallets(Hall.Bay(bay).At(new Vector3(bay == Gate.Bay - 1 ? 7.3f : 11.5f, 0f, 16.2f)), bay);
             Store(Hall.Bay(Hall.Bays - 1));
             Door(Hall.West, -1f, true);
             Door(Hall.East, 1f, false);
@@ -31,17 +32,27 @@ namespace Rupture.Showcase
             var shape = ContainerMesh.Make(size);
             foreach (var (paint, x, level, z, turn) in new[] { (Style.Orange, -4.6f, 0, 6.4f, 0f), (Style.Hex("2f4a5c"), 2.2f, 0, 6.5f, 0.6f), (Style.Cream, -4.4f, 1, 6.4f, 1.1f), (Style.Hex("5b6b4a"), -4.7f, 0, 3.4f, -0.9f), (Style.Hex("2f4a5c"), 5.4f, 0, -0.6f, 87f) })
             {
-                var box = Made.Of<BoxCollider>(hall.transform, "Container", bay.At(new Vector3(x, level * size.y, z)));
-                box.transform.localRotation = bay.rotation * Quaternion.Euler(0f, -turn, 0f);
-                (box.center, box.size) = (Vector3.up * (size.y / 2f), size);
-                box.gameObject.AddComponent<MeshFilter>().sharedMesh = shape;
-                var drawn = box.gameObject.AddComponent<MeshRenderer>();
-                drawn.sharedMaterial = Paints.Steel(paint, 0.55f);
-                (drawn.renderingLayerMask, drawn.gameObject.layer) = (drawn.renderingLayerMask | HallMesh.Bounces, HallMesh.Mirrored);
+                Container(hall, shape, new Pose(bay.At(new Vector3(x, level * size.y, z)), bay.rotation * Quaternion.Euler(0f, -turn, 0f)), paint);
             }
 
             Pallets(bay.At(new Vector3(-3.4f, 0f, -0.8f)), 5);
             Pallets(bay.At(new Vector3(-3.2f, 0f, -3.4f)), 8);
+        }
+
+        /// <summary>Puts a container somewhere.</summary>
+        /// <param name="hall">What it goes under.</param>
+        /// <param name="shape">Its mesh.</param>
+        /// <param name="at">The middle of its foot.</param>
+        /// <param name="paint">Its colour.</param>
+        internal static void Container(Hall hall, Mesh shape, Pose at, Color paint)
+        {
+            var box = Made.Of<BoxCollider>(hall.transform, "Container", at.position);
+            box.transform.localRotation = at.rotation;
+            (box.center, box.size) = (Vector3.up * (Steelwork.Long.y / 2f), Steelwork.Long);
+            box.gameObject.AddComponent<MeshFilter>().sharedMesh = shape;
+            var drawn = box.gameObject.AddComponent<MeshRenderer>();
+            drawn.sharedMaterial = Paints.Steel(paint, 0.55f);
+            (drawn.renderingLayerMask, drawn.gameObject.layer) = (drawn.renderingLayerMask | HallMesh.Bounces, HallMesh.Mirrored);
         }
 
         // Blocks along a bay's right side, with a gap to walk through.
@@ -122,7 +133,7 @@ namespace Rupture.Showcase
         // The control room, up on legs in a corner.
         void Cabin()
         {
-            const float x = Hall.East - 4.4f, z = 33.4f, foot = 5.4f;
+            const float x = Hall.East - 4.4f, z = -33.4f, foot = 5.4f;
             foreach (var leg in new Vector3[] { new(-2.6f, 0f, -3.4f), new(2.6f, 0f, -3.4f), new(-2.6f, 0f, 3.4f), new(2.6f, 0f, 3.4f) })
                 steel.Beam(new Vector3(x, 0f, z) + leg, new Vector3(x, foot, z) + leg, 0.3f, 0.3f);
             steel.Box(new Vector3(x, foot, z), new Vector3(6f, 0.3f, 7.6f));
