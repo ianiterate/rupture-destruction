@@ -26,6 +26,7 @@ sealed class Specks
     {
         this.solid = solid;
         drawn = new Many(of.mesh, of.look, false, true);
+        if (!solid) drawn.Plain();
     }
 
     internal int Count => alive.Count;

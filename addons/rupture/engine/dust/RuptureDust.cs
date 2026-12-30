@@ -59,6 +59,9 @@ public class RuptureDust : RuptureComponent
     void OnEnable()
     {
         all.Add(this);
+        // (Now, and not at the first break: the graphics card needs time to get their looks ready, a second and a half on a Mac that never drew them.)
+        puffs ??= new Specks(DustLook.Puff, false);
+        chips ??= new Specks(DustLook.Chip, true);
         RuptureEvents.Fractured += OnFractured;
         RuptureEvents.Exploded += OnExploded;
     }
@@ -90,7 +93,6 @@ public class RuptureDust : RuptureComponent
     {
         if (count <= 0) return;
         Note(() => Puff(at, count, spread));
-        puffs ??= new Specks(DustLook.Puff, false);
         float ground = GroundRay.Under(at + Vector3.up * 0.5f, 100f);
         for (int i = 0; i < count; i++)
         {
@@ -118,7 +120,6 @@ public class RuptureDust : RuptureComponent
     {
         if (count <= 0) return;
         Note(() => Chips(at, count, spread));
-        chips ??= new Specks(DustLook.Chip, true);
         float ground = GroundRay.Under(at + Vector3.up * 0.5f, 100f);
         for (int i = 0; i < count; i++)
         {

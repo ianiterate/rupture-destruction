@@ -20,6 +20,7 @@ public partial class RupturePlugin : EditorPlugin
     ObjectGizmos grips;
     MarkGizmos marks;
     PlayLink game;
+    UpdateDialog updates;
 
     /// <inheritdoc />
     public override void _EnterTree()
@@ -39,13 +40,16 @@ public partial class RupturePlugin : EditorPlugin
         grips = new ObjectGizmos(edits);
         marks = new MarkGizmos();
         foreach (var one in new EditorNode3DGizmoPlugin[] { gizmos, grips, marks }) AddNode3DGizmoPlugin(one);
-        menu = CreateMenu.For(edits);
+        updates = UpdateDialog.For(GetPluginVersion());
+        EditorInterface.Singleton.GetBaseControl().AddChild(updates);
+        menu = CreateMenu.For(edits, updates);
         AddControlToContainer(CustomControlContainer.SpatialEditorMenu, menu);
         export = new ExportCheck();
         AddExportPlugin(export);
         check = CheckDock.For(edits);
         AddDock(check);
         AutoBake.Offer();
+        _ = updates.LookByItself();
     }
 
     /// <inheritdoc />
@@ -73,6 +77,7 @@ public partial class RupturePlugin : EditorPlugin
         foreach (var one in new EditorNode3DGizmoPlugin[] { gizmos, grips, marks }) RemoveNode3DGizmoPlugin(one);
         RemoveControlFromContainer(CustomControlContainer.SpatialEditorMenu, menu);
         menu.QueueFree();
+        updates.QueueFree();
         RemoveDebuggerPlugin(game);
         RemoveExportPlugin(export);
         RemoveDock(check);
