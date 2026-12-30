@@ -1,5 +1,5 @@
 ---
-name: rupture-buildings
+name: rupture-godot-buildings
 description: Make a building destructible with Rupture in Godot so it stands on its supports and collapses by physics. Covers RuptureBuilding over separate meshes, matters per building and per part, foundations, decoration, baking from a command line, the calls (Break, Remove, RemoveBox, Collapse, Restore), signals, loads that move to the neighbours, bending, and the settings that decide how it falls. Use for houses, towers, bridges, walls and any structure made of many meshes that should lose pieces and fall when its support is gone.
 ---
 
@@ -37,7 +37,7 @@ script = ExtResource("RuptureElement.cs")
 Matter = ExtResource("glass.tres")
 ```
 
-(Write real ids in `ExtResource`: see the `rupture` skill.) A `RuptureElement` directly under a mesh says what differs for that part: `Matter`, `Inside`,
+(Write real ids in `ExtResource`: see the `rupture-godot` skill.) A `RuptureElement` directly under a mesh says what differs for that part: `Matter`, `Inside`,
 `Pieces`, `Cut` (0 by its matter: steel stays whole; 1 cut; 2 kept whole), `Foundation = true` (never falls for want of support), `Ignore = true` (no part of the building). Then:
 
 ```bash
@@ -68,7 +68,7 @@ house.Restore()                                    # whole again, nothing cut ag
 ```
 
 A body with a `RuptureStriker` breaks it by its own mass and speed with no call; `RuptureBuilding.Blast(point, energy)` and a `RuptureCharge` reach every building and
-object near (skill `rupture-weapons`). Fire: skill `rupture-heat`.
+object near (skill `rupture-godot-weapons`). Fire: skill `rupture-godot-heat`.
 
 - `StandingShare`, 0 to 1: for scores and win conditions. `Broke(count, at)`, `CollapseStarted`, `Restored` are its signals.
 - `collapse_below`: once less than this share stands, the rest comes down by itself over `collapse_time`.

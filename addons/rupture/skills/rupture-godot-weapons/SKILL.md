@@ -1,5 +1,5 @@
 ---
-name: rupture-weapons
+name: rupture-godot-weapons
 description: Break things with Rupture in Godot. Covers RuptureStriker for bodies that break what they hit (wrecking ball, vehicle, thrown object), explosions with RuptureCharge and Blast, slicing with RuptureSaw and Slice, cutting holes with RuptureCarver and Cut, scripted destruction with RuptureTouch, and shots from raycasts. Use when writing a weapon, tool, vehicle, trap or cutscene that destroys RuptureObjects or RuptureBuildings.
 ---
 
@@ -90,7 +90,7 @@ reaches. The shape must be convex, and simple: every face is a slice. `CutSoon` 
 
 ## Heat
 
-A flame or a hot laser weakens and melts instead of breaking at once: see the `rupture-heat` skill.
+A flame or a hot laser weakens and melts instead of breaking at once: see the `rupture-godot-heat` skill.
 
 ## Scripted destruction
 
@@ -99,7 +99,7 @@ no striker. To bring a building down on cue use `Collapse`.
 
 ## Rules
 
-- A blow in the first second or two can find a `RuptureObject` still being cut, and the break then comes late: save its cut (`rupture-breakable-object`).
+- A blow in the first second or two can find a `RuptureObject` still being cut, and the break then comes late: save its cut (`rupture-godot-breakable-object`).
 - Choose energies from the target: `BreakEnergy` is what one blow needs to shatter it whole. A body's energy is half its mass times its speed squared.
 - One weapon, one route: a striker, or a call, not both for the same hit.
 - Strike in physics steps (`_physics_process`), not on timers.

@@ -1,5 +1,5 @@
 ---
-name: rupture-scene
+name: rupture-godot-scene
 description: Set up the scene-wide parts of Rupture in Godot. Covers dust and sound at every break (RuptureDustCloud, RuptureSounds), signals for score and camera shake (RuptureWatcher), small debris, wind and twister forces on loose pieces, fields such as a shockwave, an earthquake, a gust or a weak zone (RuptureZone), recording and rewinding a break (RuptureReplay), restarting a level by restoring everything, the same collapse every round (RuptureRepeat), limits and time budgets (RuptureLimits) and the physics layers. Use when adding effects, an earthquake, a shockwave, score, replay, level restart or performance limits around destruction.
 ---
 
@@ -92,7 +92,7 @@ For a killcam set `record_at_start` and `keep_last`: only the last `longest` sec
 Without the node the usual limits hold; add one to change them.
 
 - `max_bodies` (1200; `max_bodies_web_and_phones`, 300, on phones): most parts of buildings that move at once. Past it the smallest become small debris.
-- `max_settled` (1500): most settled rubble kept. To clear small rubble after a time, use `piece_life` on the building (`rupture-buildings`), not this.
+- `max_settled` (1500): most settled rubble kept. To clear small rubble after a time, use `piece_life` on the building (`rupture-godot-buildings`), not this.
 - `max_loose_pieces` (0, no limit): most loose pieces of single objects; the oldest leave first.
 - `break_budget` (0, no limit): ms that breaking may take in one frame; later breaks wait for the next frame. 2 is a good value.
 - `max_steps_per_frame` (2): under load the game slows for a moment instead of running more physics steps.

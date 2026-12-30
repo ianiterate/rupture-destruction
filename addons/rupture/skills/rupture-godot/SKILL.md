@@ -1,6 +1,6 @@
 ---
-name: rupture
-description: Start here for any work with the Rupture destruction addon in Godot 4 (.NET edition, addons/rupture). Says what Rupture does, which node or call fits a task, which other rupture-* skill to read, how to work with it without the editor's buttons, and the rules that apply to all of them. Use when asked to make something breakable, destructible, shatter, collapse, explode, be sliced, cut or melted, or when a scene or script mentions Rupture, RuptureBuilding or RuptureObject.
+name: rupture-godot
+description: Start here for any work with the Rupture destruction addon in Godot 4 (.NET edition, addons/rupture). Says what Rupture does, which node or call fits a task, which other rupture-godot-* skill to read, how to work with it without the editor's buttons, and the rules that apply to all of them. Use when asked to make something breakable, destructible, shatter, collapse, explode, be sliced, cut or melted, or when a scene or script mentions Rupture, RuptureBuilding or RuptureObject.
 ---
 
 # Rupture for Godot
@@ -13,20 +13,20 @@ the addon's repository (`docs/`).
 
 | The task | Use | Skill |
 | --- | --- | --- |
-| One thing breaks: crate, column, pane, statue, rock, character | `RuptureObject` over its mesh | `rupture-breakable-object` |
-| A building of many meshes stands on its supports and collapses | `RuptureBuilding`, baked | `rupture-buildings` |
-| A body breaks what it hits (ball, vehicle, thrown thing) | `RuptureStriker` under the RigidBody3D | `rupture-weapons` |
-| An explosion | `RuptureCharge`, or `RuptureBuilding.Blast(point, energy)` | `rupture-weapons` |
-| A saw, sword or laser cut | `RuptureSaw`, `Slice` | `rupture-weapons` |
-| A hole, notch or core | `RuptureCarver`, `Cut`, `RemoveBox` | `rupture-weapons` |
-| Fire, melting, red-hot steel, a heat ray | `RuptureFlame`; `RuptureMeltable` round a mesh that sags and melts | `rupture-heat` |
-| Bullet holes | `RuptureBulletMarks.Leave(hit)`; by itself for a small `RuptureStriker` | `rupture-weapons` |
-| Dents in a car, a container, a lamp post | `RuptureDentable` under its body; steel that breaks dents by itself | `rupture-weapons` |
-| Scripted destruction with no striker | `RuptureTouch`, `Collapse` | `rupture-weapons` |
-| A shockwave, an earthquake, a zone that weakens or holds | `RuptureZone` | `rupture-scene` |
-| Dust, sound, score, wind, replay, restart, limits | one node each in the scene | `rupture-scene` |
-| What a change will cost, asked or not: many buildings, smaller pieces, more at once | the forecast, before making it | `rupture-impact` |
-| It does not break, breaks late or is slow | the scene check | `rupture-troubleshooting` |
+| One thing breaks: crate, column, pane, statue, rock, character | `RuptureObject` over its mesh | `rupture-godot-breakable-object` |
+| A building of many meshes stands on its supports and collapses | `RuptureBuilding`, baked | `rupture-godot-buildings` |
+| A body breaks what it hits (ball, vehicle, thrown thing) | `RuptureStriker` under the RigidBody3D | `rupture-godot-weapons` |
+| An explosion | `RuptureCharge`, or `RuptureBuilding.Blast(point, energy)` | `rupture-godot-weapons` |
+| A saw, sword or laser cut | `RuptureSaw`, `Slice` | `rupture-godot-weapons` |
+| A hole, notch or core | `RuptureCarver`, `Cut`, `RemoveBox` | `rupture-godot-weapons` |
+| Fire, melting, red-hot steel, a heat ray | `RuptureFlame`; `RuptureMeltable` round a mesh that sags and melts | `rupture-godot-heat` |
+| Bullet holes | `RuptureBulletMarks.Leave(hit)`; by itself for a small `RuptureStriker` | `rupture-godot-weapons` |
+| Dents in a car, a container, a lamp post | `RuptureDentable` under its body; steel that breaks dents by itself | `rupture-godot-weapons` |
+| Scripted destruction with no striker | `RuptureTouch`, `Collapse` | `rupture-godot-weapons` |
+| A shockwave, an earthquake, a zone that weakens or holds | `RuptureZone` | `rupture-godot-scene` |
+| Dust, sound, score, wind, replay, restart, limits | one node each in the scene | `rupture-godot-scene` |
+| What a change will cost, asked or not: many buildings, smaller pieces, more at once | the forecast, before making it | `rupture-godot-impact` |
+| It does not break, breaks late or is slow | the scene check | `rupture-godot-troubleshooting` |
 
 Do not put a `RuptureObject` inside a `RuptureBuilding`: its pieces would break twice.
 
@@ -49,7 +49,7 @@ In a typed GDScript variable (`var c := RuptureObject.new()`) write snake_case s
 3. **Give a node its settings before it enters the scene.** A `RuptureObject` starts cutting itself then.
 4. **No CollisionShape3D is needed** on what breaks: it collides as what is seen of it. It is on physics layer 32: put that in the mask of your rays.
 5. **Nothing in the addon may be edited to fit a game.** Put game choices in the game's own scripts.
-6. **Say what it will cost before you add or recut buildings.** Forecast it and tell the person first (the `rupture-impact` skill).
+6. **Say what it will cost before you add or recut buildings.** Forecast it and tell the person first (the `rupture-godot-impact` skill).
 7. **Use opaque StandardMaterial3D or ORMMaterial3D on walls**, tiling: what comes loose is then drawn merged. A ShaderMaterial or a transparent one is
    drawn piece by piece: fine for windows.
 8. **Know what should break, and what should break it.** If the person did not say, and the project does not show it, ask that first. Start with one thing,

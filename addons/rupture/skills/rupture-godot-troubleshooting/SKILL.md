@@ -1,5 +1,5 @@
 ---
-name: rupture-troubleshooting
+name: rupture-godot-troubleshooting
 description: Find out why something set up with the Rupture destruction addon in Godot does not break, breaks wrongly, breaks late, or runs slowly, and fix it. Covers running the scene check from the command line, the usual causes (C# not built, open mesh, no striker, blow too weak, building not baked or baked out of date, parts not joined), late breaks from an unfinished cut, and the performance limits. Use when a RuptureObject or RuptureBuilding stays whole, falls at start, hangs in the air, hitches, or the frame rate drops with rubble.
 ---
 
@@ -74,7 +74,7 @@ Or lower `pieces`, or do not strike it before `IsReady`. With `cut_ahead` off ev
 | Rubble jams a vehicle | `VehicleLayer` on the limits. |
 | Slow loading | Many objects cutting at start: save their cuts. |
 
-Measure before and after with the benchmark (`rupture-impact` skill). Numbers from the editor's program only compare settings; budgets come from an exported game.
+Measure before and after with the benchmark (`rupture-godot-impact` skill). Numbers from the editor's program only compare settings; budgets come from an exported game.
 
 ## Report what you found
 

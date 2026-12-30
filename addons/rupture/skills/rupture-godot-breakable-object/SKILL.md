@@ -1,5 +1,5 @@
 ---
-name: rupture-breakable-object
+name: rupture-godot-breakable-object
 description: Make one mesh breakable with Rupture's RuptureObject in Godot and set how it breaks. Covers adding it in a scene file or from GDScript, fracture patterns and piece count, hold_together, breaking from code, damage that adds up, pieces that break again or vanish, saved cuts, animated meshes with a skeleton, decoration and restoring. Use for a crate, column, pane of glass, statue, rock, prop or character that should shatter, crumble or break apart.
 ---
 
@@ -10,7 +10,7 @@ a body with a `RuptureStriker`, or any collision, brings more energy than it tak
 
 ## Add it
 
-In a scene file as the `rupture` skill shows, or in code:
+In a scene file as the `rupture-godot` skill shows, or in code:
 
 ```gdscript
 var crate := RuptureObject.new()
@@ -94,7 +94,7 @@ break, set `focus` to where the hit will land and then save.
 - A `RuptureDecoration` under a mesh of it (icing, stickers): that mesh goes with the pieces under it and is not cut as a solid.
 - A blow too weak to break it leaves cracks, by its matter and along the lines it will break on (`show_cracks`), or in steel a dent (`show_dents`). Both are on, and
   only a look. The cracks need `cut_ahead`, and an animated mesh shows neither.
-- A `RuptureMeltable` under it lets heat bend it; it then breaks in that shape (skill `rupture-heat`).
+- A `RuptureMeltable` under it lets heat bend it; it then breaks in that shape (skill `rupture-godot-heat`).
 
 ## Animated meshes
 
@@ -110,4 +110,4 @@ the bullets do not meet, or call `Strike` yourself.
 ## Check
 
 Wait for `IsReady`, strike it, and read `IsBroken`. With `hold_together` off `LoosePieces` is close to `pieces`; with it on only what was freed counts. If it stays
-whole, read the `rupture-troubleshooting` skill. `RuptureSamples.Column()` (C#), or **Rupture > Sample Column** in the editor, is a fluted column to compare with.
+whole, read the `rupture-godot-troubleshooting` skill. `RuptureSamples.Column()` (C#), or **Rupture > Sample Column** in the editor, is a fluted column to compare with.

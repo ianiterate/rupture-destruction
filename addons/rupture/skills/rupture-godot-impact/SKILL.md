@@ -1,5 +1,5 @@
 ---
-name: rupture-impact
+name: rupture-godot-impact
 description: Say what a destruction change will cost a Godot game before making it, with Rupture's forecast of frame time, stutter, memory, file size and bake time. Use whenever someone asks to add breakable or collapsing buildings (one or many), smaller or more pieces, another fracture pattern, or more things breaking at once, and for questions such as "can my game handle ten of these", "what does this cost", "how many can fall at once" or "will this run at 60 fps". Read it before changing PieceMass, MaxPieces, a pattern or the number of buildings.
 ---
 

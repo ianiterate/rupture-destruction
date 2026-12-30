@@ -1,5 +1,5 @@
 ---
-name: rupture-heat
+name: rupture-godot-heat
 description: Heat and melting with Rupture in Godot. Covers RuptureFlame and RuptureFlame.At for flames, furnaces, thermite and hot lasers, RuptureMeltable for a mesh that sags, bends and melts, steel columns and beams of a building that glow, bow and give way when heated, and the temperatures at which a matter softens, fails and melts. Use when asked for fire damage, burning, melting, softening, red-hot metal, bending steel, a heat ray, or a building weakened by fire.
 ---
 
