@@ -38,7 +38,7 @@ namespace Rupture.Showcase
         ReflectionProbe mirror;
         Pose next = Pose.identity;
         float share, high = 1f;
-        bool here = true, seen;
+        bool here = true, seen, few;
 
         /// <summary>The large lamps.</summary>
         internal IEnumerable<Light> Lamps => big;
@@ -119,6 +119,20 @@ namespace Rupture.Showcase
         /// <param name="on">Whether they do.</param>
         internal void Mirror(bool on) => mirror.enabled = on;
 
+        /// <summary>How many of the lamps cast shadows. What moves is drawn once more for each that does.</summary>
+        /// <param name="one">Only the brightest.</param>
+        internal void Cast(bool one)
+        {
+            few = one;
+            Shade();
+        }
+
+        // (By day they stand for the sky, which casts none, and hundreds of falling parts are not drawn for them too.)
+        void Shade()
+        {
+            for (int i = 0; i < big.Count; i++) big[i].shadows = Now == day || (few && i > 0) ? LightShadows.None : LightShadows.Soft;
+        }
+
         /// <summary>Lights a bay, and puts out the one before.</summary>
         /// <param name="place">Where it is.</param>
         /// <param name="atOnce">Not one after the other, but now.</param>
@@ -169,10 +183,10 @@ namespace Rupture.Showcase
                 var from = next.At(at);
                 from.x = Mathf.Clamp(from.x, west + 2f, east - 2f);
                 Turn(big[i].transform, from, next.At(to));
-                // (By day they stand for the sky, which casts none, and hundreds of falling parts are not drawn for them too.)
-                big[i].shadows = Now == day ? LightShadows.None : LightShadows.Soft;
                 (big[i].color, big[i].spotAngle, big[i].innerSpotAngle) = (colour, 2f * angle, angle * 1.1f);
             }
+
+            Shade();
         }
     }
 }

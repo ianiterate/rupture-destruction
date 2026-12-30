@@ -1,6 +1,6 @@
 // A puff of dust: a square that faces the eye, shaded as if it were a ball, and soft where it meets something solid.
 shader_type spatial;
-render_mode blend_mix, depth_draw_never, cull_disabled, diffuse_lambert_wrap, specular_disabled, skip_vertex_transform;
+render_mode blend_mix, depth_draw_never, cull_disabled, diffuse_lambert_wrap, specular_disabled, skip_vertex_transform, vertex_lighting;
 
 uniform sampler2D puffs : filter_linear_mipmap, repeat_disable;
 uniform sampler2D depth_texture : hint_depth_texture, filter_nearest, repeat_disable;
@@ -18,6 +18,7 @@ void vertex() {
 	vec4 middle = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0);
 	// (Right in front of the eye it fades: a puff there would fill the whole screen.)
 	tint = vec4(pow(COLOR.rgb, vec3(2.2)), COLOR.a * smoothstep(0.5, 2.5, -middle.z));
+	NORMAL = normalize(vec3(UV.x * 2.0 - 1.0, 1.0 - UV.y * 2.0, 0.9));
 	VERTEX = middle.xyz + vec3(VERTEX.xy * size, 0.0);
 }
 

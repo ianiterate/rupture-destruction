@@ -26,6 +26,7 @@ public partial class CheckPlugin : EditorPlugin
             if (what == "dock") { await Dock(); return; }
             if (what == "heat") { await Heat(); return; }
             if (what == "play") { await Playing(); return; }
+            if (what == "updates") { await Updates(); return; }
             if (what == "handles") { await Handles(); return; }
             if (Building() is not { } building) { await Tools(); return; }
             EditorInterface.Singleton.GetSelection().AddNode(building);

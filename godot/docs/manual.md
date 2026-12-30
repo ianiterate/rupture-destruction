@@ -19,7 +19,7 @@ a pane of glass breaks with one node and no baking.
 An AI coding agent learns to work with Rupture from eight skills that come with the addon: **Rupture > Install AI Skills** above the 3D view
 copies them to `.claude/skills` in your project. See [skills](../addons/rupture/skills/README.md).
 
-**On this page:** [what it needs](#what-it-needs), [using GDScript](#using-gdscript), [the first building](#the-first-building), [bake](#bake),
+**On this page:** [what it needs](#what-it-needs), [updates](#updates), [using GDScript](#using-gdscript), [the first building](#the-first-building), [bake](#bake),
 [what it is made of](#what-it-is-made-of), [what each part carries](#what-each-part-carries), [decoration](#decoration),
 [making it fall as you want](#making-it-fall-as-you-want), [the Rupture menu and the scene check](#the-rupture-menu-and-the-scene-check),
 [what it does not do](#what-it-does-not-do).
@@ -44,6 +44,17 @@ Then put one line in that C# project, the `.csproj` file beside `project.godot`,
 A break is code that runs for the first time, much of it in one frame, and .NET at first runs such code slowly to learn how to make it faster. This leaves
 the learning out: the frame in which four towers break takes 14 ms and not 19. It holds for all C# in your game, and later frames cost the
 same. Rupture works without it too.
+
+## Updates
+
+**Rupture > Updates** above the 3D view shows which version you have and whether there is a newer one; Godot's list of plugins shows
+the version too. Once a day the editor looks by itself, and the window opens once for each newer version. Turn that off with **Look for updates
+once a day** in the window; it holds for all projects on your computer. It reads one file with the version number from GitHub and
+sends nothing about you or your project. Without a window (`--headless`) it never looks, and none of it is in your game.
+[What is new in each version](https://github.com/ianiterate/rupture-destruction/releases).
+
+To update, [download the addon](https://github.com/ianiterate/rupture-destruction/archive/refs/heads/godot-addon.zip), put its `addons/rupture` in
+the place of yours and build again.
 
 ## Using GDScript
 

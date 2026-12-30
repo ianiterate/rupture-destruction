@@ -2,6 +2,20 @@
 
 All notable changes to this package are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-30
+
+### Added
+- **Window > Rupture > Updates**: which version you have, and whether there is a newer one. The Editor looks once a day, and the window opens once for each newer
+  version; a switch in it turns that off. It reads the version number from GitHub and sends nothing about you or your project.
+
+### Changed
+- The testing hall in a browser draws no more pixels than a laptop keeps up with, and what flies about is drawn for one lamp instead of three: on a sharp
+  screen it runs two to three times as fast.
+
+### Fixed
+- The testing hall in a browser: walking on the shooting range stopped after two steps. A key that was held picked a field among the options, and the hall
+  took it that someone was typing there.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

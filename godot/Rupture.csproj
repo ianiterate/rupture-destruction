@@ -30,6 +30,7 @@
     <Compile Include="$(B)StructureBaker*.cs;$(B)ShapeCutter*.cs;$(B)RoughFaces.cs;$(B)JointFinder.cs;$(B)FloatingParts.cs;$(B)StoreyFinder.cs;$(B)RoomFinder.cs;$(B)LevelNumbers.cs;$(B)BakeElement.cs;$(B)BakeJoint.cs;$(B)BakeOptions.cs;$(B)BakeDecoration.cs;$(B)NearestElement.cs;$(B)HullCorners.cs;$(B)PiecesPacker.cs;$(B)CutFingerprint.cs" Exclude="$(B)StructureBaker.Asset.cs" LinkBase="core/bake" />
     <Compile Include="$(B)LoadTrial.cs;$(B)LoadColour.cs;$(B)HeatTrial.cs;$(B)HeatReach.cs;$(B)PatternRules.cs;$(B)FieldTrial.cs;$(B)FieldKinds.cs;$(B)FieldRules.cs;$(B)FieldWords.cs" LinkBase="core/trials" />
     <Compile Include="$(B)ImpactPlan.cs;$(B)ImpactReport.cs;$(B)ImpactSize.cs;$(B)ImpactText.cs;$(B)ImpactVerdict.cs;$(B)RuptureImpact.cs" LinkBase="core/impact" />
+    <Compile Include="$(B)IUpdateNotes.cs;$(B)UpdateCheck.cs" LinkBase="core/updates" />
     <Compile Include="$(R)Fields/*.cs" LinkBase="core/fields" />
   </ItemGroup>
 </Project>

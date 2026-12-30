@@ -45,6 +45,16 @@ public partial class Rig : Node3D
     /// <summary>The air and how the picture is developed.</summary>
     internal Environment Air => air.Environment;
 
+    /// <summary>Whether the light that comes back from walls and floor is worked out. Else there is a little of it everywhere.</summary>
+    internal bool Bounces
+    {
+        get => Air.SdfgiEnabled;
+        set => (Air.SdfgiEnabled, Air.AmbientLightEnergy) = (value, Fill(value));
+    }
+
+    // (The range is a darker place.)
+    float Fill(bool bounces) => bounces ? 0.12f : Now == range ? 0.16f : 0.36f;
+
     /// <summary>The large lamps.</summary>
     internal IEnumerable<SpotLight3D> Lamps => big;
 
@@ -154,6 +164,7 @@ public partial class Rig : Node3D
         here = true;
         // (On the range stand painted steel and brick wherever one looks: at its full strength their bounce would have everything grey look pink.)
         air.Environment.SdfgiEnergy = Now == range ? 0.55f : 1f;
+        Air.AmbientLightEnergy = Fill(Bounces);
         var (west, east) = Hall.Room(next.Origin.X);
         for (int i = 0; i < big.Count; i++)
         {

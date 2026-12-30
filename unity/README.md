@@ -225,6 +225,16 @@ of the Inspector's buttons, the rules that keep a break working, and how to chec
 **Window > Rupture > Install AI Skills** copies them to `.claude/skills` in the project folder;
 `RuptureSkills.Install(folder)` puts them anywhere else. Install again after updating Rupture.
 
+## Updates
+
+**Window > Rupture > Updates** shows which version you have and whether there is a newer one. Once a day the Editor looks by
+itself, and the window opens once for each newer version. Turn that off with **Look for updates once a day** in the window; it
+holds for all projects on your computer. It reads one file with the version number from GitHub and sends nothing about you or
+your project. A build machine (`-batchmode`) never looks, and none of it is in your game.
+[What is new in each version](https://github.com/ianiterate/rupture-destruction/releases).
+
+To update, press **Update** on Rupture's page in the Package Manager.
+
 ## Materials
 
 A piece is concrete unless told otherwise. Ready-made materials are in `Packages/com.ianiterate.rupture/Materials`:

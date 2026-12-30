@@ -3,6 +3,21 @@
 All notable changes to the Godot version. What changes in the shared code is in the Unity version's changelog
 (`../unity/CHANGELOG.md`) and holds here too.
 
+## [0.3.0] - 2026-12-30
+
+### Added
+- **Rupture > Updates** above the 3D view: which version you have, and whether there is a newer one. The editor looks once a day, and the window opens once for each
+  newer version; a switch in it turns that off. It reads the version number from GitHub and sends nothing about you or your project.
+
+### Changed
+- Dust costs the graphics card about a third of what it did: it is lit at its corners, and without the light that comes back from what stands around. In a
+  scene with SDFGI a cloud of it took longer to draw than all the rest.
+- The testing hall is faster on a sharp screen. Medium does without bounced light; High keeps it.
+
+### Fixed
+- The first break of a scene no longer waits for the look of the dust: it is made ready as the scene starts.
+- The testing hall stood still for half a minute the first time it was started on a Mac.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

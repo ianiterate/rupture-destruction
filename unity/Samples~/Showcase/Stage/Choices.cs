@@ -72,6 +72,10 @@ namespace Rupture.Showcase
             bool bounces = how == Picture.High && SystemInfo.supportsComputeShaders && !Browser;
             if (air.TryGet(out SurfaceCacheGIVolumeOverride light)) light.active = bounces;
             rig.Mirror(how != Picture.Low);
+            // (On a web page one thread gives the card all it draws, so what moves is drawn less often there: for one lamp, and not for the contact shadows.)
+            bool few = Browser && how != Picture.High;
+            rig.Cast(few);
+            if (Browser) limit.Touch(!few);
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = sky * (bounces ? 0.2f : 0.35f);
             view.antialiasing = how == Picture.Low ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.SubpixelMorphologicalAntiAliasing;

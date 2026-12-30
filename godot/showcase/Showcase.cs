@@ -59,7 +59,7 @@ public partial class Showcase : Node3D
         eye.MakeCurrent();
         Wire();
         take = Take.Asked(this);
-        choices = new Choices(GetViewport(), rig.Air, take?.Picture, take == null);
+        choices = new Choices(GetViewport(), rig, take?.Picture, take == null);
         if (take is { AtTitle: false }) Furnish();
         else Open();
     }

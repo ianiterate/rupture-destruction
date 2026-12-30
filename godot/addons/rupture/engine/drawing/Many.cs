@@ -38,6 +38,13 @@ sealed class Many
         RS.InstanceSetCustomAabb(shown, Everywhere);
     }
 
+    /// <summary>Leaves the light that comes back from what stands around out of it: that is worked out for each pixel, and hundreds of soft ones lie over each other.</summary>
+    internal void Plain()
+    {
+        RS.InstanceGeometrySetFlag(shown, RS.InstanceFlags.UseBakedLight, false);
+        RS.InstanceGeometrySetFlag(shown, RS.InstanceFlags.UseDynamicGI, false);
+    }
+
     internal void Clear() => Count = 0;
 
     internal void Add(Matrix4x4 m, Color colour)

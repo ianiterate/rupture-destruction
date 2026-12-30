@@ -15,13 +15,15 @@ public partial class CreateMenu : MenuButton
 
     readonly List<Action> does = new();
     SceneEdits edits;
+    UpdateDialog updates;
 
     /// <summary>Makes the menu.</summary>
     /// <param name="edits">What it changes the scene with.</param>
+    /// <param name="updates">What tells of a newer version.</param>
     /// <returns>It.</returns>
-    internal static CreateMenu For(SceneEdits edits)
+    internal static CreateMenu For(SceneEdits edits, UpdateDialog updates)
     {
-        var menu = new CreateMenu { edits = edits, Text = "Rupture", TooltipText = "Puts something to break, or something to break it with, into the scene." };
+        var menu = new CreateMenu { edits = edits, updates = updates, Text = "Rupture", TooltipText = "Puts something to break, or something to break it with, into the scene." };
         menu.Fill();
         menu.GetPopup().IdPressed += id => menu.does[(int)id]();
         return menu;
@@ -70,6 +72,8 @@ public partial class CreateMenu : MenuButton
         Entry("Benchmark Selected", Measure, "The same with copies of the selected RuptureObject or RuptureBuilding.");
         Heading("For an AI coding agent");
         Entry("Install AI Skills", RuptureSkills.InstallAndSay, $"Copies the skills that tell an agent how to work with Rupture to {RuptureSkills.DefaultFolder} in the project folder.");
+        Heading("This version");
+        Entry("Updates", () => updates.Open(), "Which version of Rupture this is, and whether there is a newer one.");
     }
 
     void Heading(string text) => GetPopup().AddSeparator(text);

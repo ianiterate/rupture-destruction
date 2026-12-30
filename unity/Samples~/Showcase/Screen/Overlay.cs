@@ -14,6 +14,7 @@ namespace Rupture.Showcase
         readonly Meter meter;
         readonly Clicks clicks;
         float share, due;
+        bool aims;
 
         /// <summary>Initializes a new instance of the <see cref="Overlay"/> class.</summary>
         /// <param name="document">What it is drawn by.</param>
@@ -41,8 +42,15 @@ namespace Rupture.Showcase
             Replay.Show(false);
             clicks = document.gameObject.AddComponent<Clicks>();
             clicks.Hear(root);
-            root.RegisterCallback<NavigationMoveEvent>(Hush, TrickleDown.TrickleDown);
-            root.RegisterCallback<NavigationSubmitEvent>(Hush, TrickleDown.TrickleDown);
+            if (root.panel != null) Watch(root.panel);
+            root.RegisterCallback<AttachToPanelEvent>(on => Watch(on.destinationPanel));
+        }
+
+        // (With nothing in focus the keys go to the very top, above the root: there they would pick a field, and walking stopped, for someone typed.)
+        void Watch(IPanel panel)
+        {
+            panel.visualTree.RegisterCallback<NavigationMoveEvent>(Hush, TrickleDown.TrickleDown);
+            panel.visualTree.RegisterCallback<NavigationSubmitEvent>(Hush, TrickleDown.TrickleDown);
         }
 
         /// <summary>The chapters.</summary>
@@ -73,6 +81,7 @@ namespace Rupture.Showcase
         /// <param name="on">Whether they do.</param>
         internal void Aim(bool on)
         {
+            aims = on;
             all.EnableInClassList("screen--aims", on);
             cross.Show(on);
         }
@@ -101,7 +110,7 @@ namespace Rupture.Showcase
         // The keys that walk from button to button are for the title, the menu and what has the focus; else they are the hall's.
         void Hush(EventBase pressed)
         {
-            if (Title.Open || Menu.Open || Focused != null) return;
+            if (Title.Open || Menu.Open || (Focused != null && !aims)) return;
             pressed.StopImmediatePropagation();
             root.focusController.IgnoreEvent(pressed);
         }

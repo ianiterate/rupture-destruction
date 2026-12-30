@@ -26,12 +26,15 @@ public partial class Showcase
         rig.Light(Hall.Bay(stroll.Bay), true);
         screen.Blind = 1f;
         screen.Title.Again();
+        GetViewport().Disable3D = chapters.Count < Chapters.All.Count;
     }
 
+    // (At its first start a Mac makes the shaders of all that comes into view, and nothing moves until it has. So the hall is not looked at before all
+    // of it stands: they are then made at once, by all of its cores.)
     // One chapter after the other comes to stand, a few frames apart, so that the title goes on moving.
     void AtTitle(float time)
     {
-        if (stroll.Go(time)) rig.Light(Hall.Bay(stroll.Bay), true);
+        if (!GetViewport().Disable3D && stroll.Go(time)) rig.Light(Hall.Bay(stroll.Bay), true);
         screen.Blind = 1f - stroll.Seen * (1f - Bright);
         if (screen.Title.IsReady) return;
         int all = Chapters.All.Count;
@@ -46,6 +49,7 @@ public partial class Showcase
         }
 
         int ready = first.Count(one => !IsInstanceValid(one) || one.IsReady);
+        GetViewport().Disable3D = false;
         screen.Title.Tell(ready >= first.Count ? 1f : 0.5f + 0.499f * ready / first.Count, $"Cutting the first {first.Count} things into pieces: {ready} done");
     }
 

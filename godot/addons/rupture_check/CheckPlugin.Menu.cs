@@ -23,7 +23,7 @@ public partial class CheckPlugin
             if (list.IsItemSeparator(i)) continue;
             Select(null);
             string name = list.GetItemText(i);
-            if (name.StartsWith("Benchmark", System.StringComparison.Ordinal) || name.StartsWith("Install", System.StringComparison.Ordinal)) continue;
+            if (name.StartsWith("Benchmark", System.StringComparison.Ordinal) || name.StartsWith("Install", System.StringComparison.Ordinal) || name == "Updates") continue;
             Node on = name is "A Building" or "A Breakable Object" ? AMesh(root) : name == "Meltable" ? root.FindChildren("*", nameof(Node3D)) is { } all ? FirstObject(all) : null : null;
             if (on != null) { Select(on); await Wait(0.2); }
             list.EmitSignal(PopupMenu.SignalName.IdPressed, list.GetItemId(i));
