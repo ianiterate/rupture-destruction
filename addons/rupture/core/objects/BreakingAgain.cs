@@ -71,7 +71,7 @@ namespace Rupture
             child.separateIslands = target.separateIslands; child.islandSize = target.islandSize; child.combineIslands = target.combineIslands; child.closeHoles = false;
             child.dropSmallerThan = target.dropSmallerThan;
             child.useBreakRegion = target.useBreakRegion; child.breakRegion = Geometry.Scaled(target.breakRegion, solid.Scale);
-            child.damageAddsUp = target.damageAddsUp; child.ignoreBelow = target.ignoreBelow; child.brokenBy = target.brokenBy; child.showCracks = target.showCracks; child.showDents = target.showDents;
+            child.damageAddsUp = target.damageAddsUp; child.ignoreBelow = target.ignoreBelow; child.brokenBy = target.brokenBy; child.showCracks = target.showCracks; child.showDents = target.showDents; child.blowsBreakSteel = target.blowsBreakSteel;
             child.breakAgain = target.breakAgain; child.againPieces = target.againPieces; child.againMinSize = target.againMinSize;
             child.Again.pieceOf = pieceOf ? pieceOf : target;
             child.Solid.presetVolume = volume;

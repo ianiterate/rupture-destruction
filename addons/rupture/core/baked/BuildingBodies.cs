@@ -243,12 +243,14 @@ namespace Rupture.Baked
         {
             var e = structure.elements[pieces.elementOf[g]];
             ref readonly var piece = ref pieces.Baked(g);
+            building.sawn.Has(g, out var bits);
             if (coarse)
             {
-                var round = Geometry.Across(piece.bounds, e.toStructure);
+                var round = bits != null ? pieces.sawn[g] : Geometry.Across(piece.bounds, e.toStructure);
                 AddToSection(e.section, round);
                 if (outline.Sticks(round)) Join(hanging, pieces.elementOf[g], round);
             }
+            else if (bits != null) foreach (var bit in bits) Hull(body, bit.Hull, Matrix4x4.identity);
             else if (piece.hull != HullKind.Box && building.common.HullOf(e.shape, pieces.InShape(g), pieces.IsSmaller(g)) is var hull && hull) Hull(body, hull, e.toStructure);
             else
             {

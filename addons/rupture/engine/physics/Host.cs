@@ -20,6 +20,10 @@ sealed class Host
     internal readonly List<Collider> shapes = new();
     readonly CollisionObject3D node;    // the game's own body it stands for
     bool isStale, inSpace, isGround;
+    static ulong moment;        // of those that come into the space together
+    static int came;
+    (ulong Moment, int Number) turn;
+    bool waits;                 // it was made switched off
 
     /// <summary>Debris lands on it: it is no piece that can move or break any more.</summary>
     internal bool IsGround
@@ -40,6 +44,7 @@ sealed class Host
     internal Host(Transform frame, Rigidbody body, CollisionObject3D node, Rid given)
     {
         this.frame = frame; this.body = body; this.node = node; rid = given; theirs = true;
+        turn = (rid.Id, 0);
         all[rid.Id] = this;
         PutOnLayers();
     }
@@ -47,7 +52,9 @@ sealed class Host
     internal Host(Transform frame, Rigidbody body)
     {
         this.frame = frame; this.body = body;
+        waits = !frame.gameObject.activeInHierarchy;
         rid = PS.BodyCreate();
+        turn = (rid.Id, 0);
         all[rid.Id] = this;
         PutOnLayers();
         PS.BodySetParam(rid, PS.BodyParameter.Friction, Friction);
@@ -86,13 +93,42 @@ sealed class Host
 
     static Transform3D Pose(Transform t) => new(new Basis(t.rotation.G), t.position.G);
 
-    internal void Stale() { if (isStale || theirs) return; isStale = true; stale.Add(this); }
+    /// <summary>Something of it is to be told to the engine. (Not of what is switched off: it is told all when it is switched on, and stands in line from then on.)</summary>
+    internal void Stale()
+    {
+        if (isStale || theirs || (!inSpace && !frame.gameObject.activeInHierarchy && !frame.gameObject.Going)) return;
+        isStale = true;
+        stale.Add(this);
+    }
+
+    /// <summary>
+    /// Which of two comes first wherever the order counts: the one that was made first. What was made switched off goes by when it came into the
+    /// space: it may have been made long before, a few in each frame, and how many is another number on another computer.
+    /// </summary>
+    internal static int InTurn(Host a, Host b) => a.turn.CompareTo(b.turn);
+
+    // (The engine numbers all it makes in one row. A shape made now has its place in it.)
+    void TakeTurn()
+    {
+        if (!waits) return;
+        waits = false;
+        if (moment == 0)
+        {
+            var now = PS.SphereShapeCreate();
+            moment = now.Id >> 32 << 32;
+            PS.FreeRid(now);
+        }
+
+        turn = (moment, ++came);
+    }
 
     internal static void Settle()
     {
         // (By index: settling one can make no other stale, but a game's own call may.)
         for (int i = 0; i < stale.Count; i++) stale[i].Renew();
         stale.Clear();
+        moment = 0;
+        came = 0;
         FreeUnused();
     }
 
@@ -144,7 +180,7 @@ sealed class Host
         for (int i = 0; i < shapes.Count; i++) if (shapes[i].changed) shapes[i].Put(this, i);
         if (aside) PS.BodySetSpace(rid, Physics.space);
         bool wanted = frame.gameObject.activeInHierarchy;
-        if (wanted != inSpace) { inSpace = wanted; if (wanted) body?.HearOf(0); PS.BodySetSpace(rid, wanted ? Physics.space : default); if (wanted) body?.Given(); }
+        if (wanted != inSpace) { inSpace = wanted; if (wanted) { TakeTurn(); body?.HearOf(0); } PS.BodySetSpace(rid, wanted ? Physics.space : default); if (wanted) body?.Given(); }
     }
 
     // The engine goes through all the shapes of a body in its space for every one of them that changes. A storey cut in small cubes has

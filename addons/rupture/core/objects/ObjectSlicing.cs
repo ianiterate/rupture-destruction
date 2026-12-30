@@ -29,6 +29,11 @@ namespace Rupture
         Vector3 wholeScale;
         // A part a blade has just made is not cut again until the blade's cooldown has passed.
         float noCutUntil, cooldown;
+        // The blade that made it, which does not cut it again as long as it stays in that cut.
+        BladeSlot slot;
+        // The one that is cutting it now. Its teeth take along what lies on the cut, so a straight cut through something that stands is seen.
+        RuptureBlade drawn;
+        const float Drag = 0.3f, MostDrag = 0.9f;     // of its speed, and m/s
 
         /// <summary>Initializes a new instance of the <see cref="ObjectSlicing"/> class.</summary>
         /// <param name="target">The object it is of.</param>
@@ -50,6 +55,7 @@ namespace Rupture
         {
             if (target.IsBroken || Time.time < noCutUntil) return false;
             var blade = cut.Blade;
+            if (slot != null && slot.Holds(cut)) return false;
             // Too thin to be worth cutting: the plane runs within the thinnest of its edge.
             if (blade.thinnestPart > 0f && sources.shown)
             {
@@ -60,6 +66,8 @@ namespace Rupture
             }
             // A blade that moves through it must not hold up the frame; a cut asked for from code is made at once.
             cooldown = blade.cooldown;
+            slot = new BladeSlot(cut);
+            drawn = cut.Soon ? blade : null;
             return cut.Soon ? SliceSoon(cut.Plane, blade.pushApart) : Slice(cut.Plane, blade.pushApart).Count > 0;
         }
 
@@ -158,6 +166,7 @@ namespace Rupture
         {
             var parts = new List<BreakableObject>();
             Vector3 normal = along is { } plane ? transform.rotation * plane.normal : Vector3.zero;
+            Vector3 drags = drawn ? Vector3.ClampMagnitude(Vector3.ProjectOnPlane(drawn.Moves, normal) * Drag, MostDrag) : Vector3.zero;
             looks.Forget();
             RuptureManager.BeginBreak();
             try
@@ -168,9 +177,10 @@ namespace Rupture
                 foreach (var c in cut)
                 {
                     var part = MakePart(c, $"{target.name} part {parts.Count + 1}");
-                    var rb = SetOff(part, transform.TransformDirection(c.arrays.Centre), loose, normal * ((c.side == 0 ? apart : -apart) * 0.5f));
+                    var rb = SetOff(part, transform.TransformDirection(c.arrays.Centre), loose, (normal * ((c.side == 0 ? apart : -apart) * 0.5f)) + (!loose && (c.side == 0) == (normal.y > 0f) ? drags : Vector3.zero));
                     if (held.Contains(c)) rb.isKinematic = true;
                     else if (rests) rb.Sleep();
+                    part.Dents.Inherit(target.Dents);
                     parts.Add(part);
                 }
 
@@ -178,6 +188,7 @@ namespace Rupture
                 whole.Hide();
             }
             finally { RuptureManager.EndBreak(); }
+            drawn = null;
             target.TellSliced(parts);
             RuptureMarks.HandOver(target);
             again.HandOver();
@@ -210,6 +221,7 @@ namespace Rupture
             part.Solid.slicedSolid = c.solid;
             part.Slicing.blocks = c.blocks.Count > 1 ? c.blocks : null;
             part.Slicing.noCutUntil = Time.time + cooldown;
+            part.Slicing.slot = slot?.Again();
             return part;
         }
 

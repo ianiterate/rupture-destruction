@@ -50,6 +50,8 @@ namespace Rupture.Baked
         internal bool supportDirty;
         /// <summary>Counted up each time what stands looks different: a piece left it, an element broke into its pieces, a section was opened.</summary>
         internal int changes;
+        /// <summary>The box round each piece that a blade went through, in the building's own space (see <see cref="SawnPieces"/>).</summary>
+        internal readonly Dictionary<int, Bounds> sawn = new();
         int standingCount;
         /// <summary>The structure's physical materials, with concrete standing in for any that were lost.</summary>
         internal RuptureMaterial[] matter;
@@ -150,7 +152,7 @@ namespace Rupture.Baked
         /// <summary>The smaller pieces that a piece breaks into, which follow each other. None: it goes to crumbs.</summary>
         internal (int first, int end) SmallerOf(int piece)
         {
-            if (firstSmaller == null || IsSmaller(piece)) return (0, 0);
+            if (firstSmaller == null || IsSmaller(piece) || sawn.ContainsKey(piece)) return (0, 0);
             int m = elementOf[piece], k = piece - structure.elements[m].firstPiece, first = firstSmaller[m];
             var shape = structure.shapes[structure.elements[m].shape];
             return shape.firstSmaller.Length == 0 ? (0, 0) : (first + shape.firstSmaller[k], first + shape.firstSmaller[k + 1]);
@@ -251,6 +253,6 @@ namespace Rupture.Baked
         }
 
         /// <summary>The box round a piece, in the space of its shape.</summary>
-        internal Bounds BoundsOf(int g) => Baked(g).bounds;
+        internal Bounds BoundsOf(int g) => sawn.Count > 0 && sawn.TryGetValue(g, out var box) ? Geometry.Across(box, toShape[elementOf[g]]) : Baked(g).bounds;
     }
 }

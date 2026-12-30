@@ -211,6 +211,13 @@ namespace Rupture.Baked
             }
             foreach (int g in body.pieces)
             {
+                if (building.sawn.Has(g))
+                {
+                    var (made, materials) = building.sawnLook.MeshOf(g);
+                    for (int sub = 0; sub < materials.Length; sub++) batch.Add(made, sub, s.materials[materials[sub]], frame);
+                    continue;
+                }
+
                 var mod = s.elements[pieces.elementOf[g]];
                 var shape = s.shapes[mod.shape];
                 bool smaller = pieces.IsSmaller(g);

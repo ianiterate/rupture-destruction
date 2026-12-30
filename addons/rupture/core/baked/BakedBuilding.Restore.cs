@@ -63,6 +63,9 @@ namespace Rupture.Baked
             pushes.Forget();
             strainer.Forget();
             debris.Forget();
+            saw.Forget();
+            sawnLook.Dispose();
+            sawn.Forget();
             drawing.Forget();
             cracks.Restart(FirstCrack);
             clock = 0.0;

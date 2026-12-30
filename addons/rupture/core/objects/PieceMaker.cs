@@ -8,10 +8,8 @@ namespace Rupture
     /// <summary>Makes the pieces an object breaks into, and keeps all it made to be taken away again.</summary>
     sealed class PieceMaker
     {
-        readonly BreakableObject target;
-        readonly PieceLooks looks;
-        readonly ObjectCutting cutting;
         readonly PieceBones bones;
+        readonly ReadyPieces ahead;
 
         /// <summary>Everything a break made (pieces and the roots of their groups), to take away again.</summary>
         internal readonly List<GameObject> made = new();
@@ -22,21 +20,20 @@ namespace Rupture
         /// <param name="target">The object it is of.</param>
         internal PieceMaker(BreakableObject target)
         {
-            this.target = target;
-            looks = target.Looks;
-            cutting = target.Cutting;
             bones = target.Bones;
+            ahead = target.Ahead;
         }
 
         /// <summary>One of the pieces it was cut into, where the whole one stands, or on its bone.</summary>
-        internal GameObject Make(int i, PieceMould mould)
+        /// <param name="i">Which.</param>
+        /// <param name="mould">What it is cast in. (Not asked for the pieces that were made ahead.)</param>
+        /// <param name="parent">What it hangs under, or null.</param>
+        internal GameObject Make(int i, PieceMould mould, Transform parent)
         {
-            var go = mould.Next(cutting.meshes[i], cutting.hulls[i], looks.Wear(cutting.arrays[i]), cutting.names[i]);
+            var go = i < ahead.Count ? ahead.Take(i, parent) : ahead.Cast(i, mould);
             made.Add(go);
             bones.OntoPose(go, i);
-            if (mould.Loose) AddBody(go, MassOf(i));
             go.SetActive(true);
-            if (!cutting.isBaked) MadeMeshes.On(go, cutting.meshes[i], cutting.hulls[i]);
             return go;
         }
 
@@ -52,7 +49,7 @@ namespace Rupture
         }
 
         /// <summary>What a piece weighs, kg.</summary>
-        internal float MassOf(int i) => cutting.arrays[i].volume * target.Material.density;
+        internal float MassOf(int i) => ahead.MassOf(i);
 
         /// <summary>The mass of the loose pieces from this one on, kg.</summary>
         internal float FreedMass(int from)
@@ -61,6 +58,15 @@ namespace Rupture
             for (int i = from; i < spawned.Count; i++) if (spawned[i]) mass += spawned[i].mass;
             return mass;
         }
+
+        /// <summary>What the pieces are cast in that were not made ahead. Null: all were.</summary>
+        /// <param name="whole">What breaks.</param>
+        /// <param name="drawn">What draws it, or null.</param>
+        /// <param name="parent">What they hang under, or null.</param>
+        /// <param name="count">How many pieces there are.</param>
+        /// <param name="loose">Whether each is a body of its own.</param>
+        internal PieceMould MouldForRest(Transform whole, Renderer drawn, Transform parent, int count, bool loose) =>
+            count > ahead.Count ? new PieceMould(whole, drawn, parent, count - ahead.Count, loose) : null;
 
         /// <summary>Everything it made goes.</summary>
         internal void Forget()

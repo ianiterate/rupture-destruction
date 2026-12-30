@@ -78,6 +78,13 @@ namespace Rupture
         // Whether it is known what something is made of.
         static bool Takes(Collider on) => BakedBuilding.Of(on) || MatterOf(on, out _) || IsMetal(on);
 
+        // What something is made of where it was hit, as far as it is known.
+        internal static RuptureMaterial MatterAt(Collider on, Vector3 point)
+        {
+            var building = on ? BakedBuilding.Of(on) : null;
+            return building ? building.IsReady ? building.marks.MatterAt(on, point) : null : on ? MatterOf(on, out _) : null;
+        }
+
         // The sheet the scene brings, if it does.
         internal static Material Sheet => instance ? instance.sheet : null;
 

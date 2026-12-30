@@ -45,6 +45,9 @@ namespace Rupture
         /// <summary>With a material that is Ductile (steel): whether blows dent it, bend it when it is long and thin, and leave its pieces bent. Only how it looks: it breaks, weighs and collides as before. A skinned mesh does not. For metal that nothing breaks there is <see cref="DentableObject"/>.</summary>
         [Tooltip("With a material that is Ductile (steel): whether blows dent it, bend it when it is long and thin, and leave its pieces bent. Only how it looks: it breaks, weighs and collides as before. A skinned mesh does not. For metal that nothing breaks there is Dentable Object.")]
         public bool showDents = true;
+        /// <summary>With a material that is Ductile (steel): whether a blow, a bullet or a blast can break it into pieces. Off: it is dented and bent, and stays in one piece, however hard it is hit. Blades and lasers cut it, great heat and <see cref="Break"/> part it, and a broken version of your own is shown, either way.</summary>
+        [Tooltip("With a material that is Ductile (steel): whether a blow, a bullet or a blast can break it into pieces. Off: it is dented and bent, and stays in one piece, however hard it is hit. Blades and lasers cut it, great heat and Break part it, and a broken version of your own is shown, either way.")]
+        public bool blowsBreakSteel;
         /// <summary>Only collisions with these layers break it (Break, Apply Damage and blasts always can).</summary>
         [Tooltip("Only collisions with these layers break it (Break, Apply Damage and blasts always can).")]
         public LayerMask brokenBy = ~0;

@@ -151,7 +151,7 @@ namespace Rupture
             foreach (var key in marks.gone)
             {
                 var from = marks.objects[key];
-                foreach (var (mark, _) in from.All) marks.HandOver(mark, mark.stamp.In(from.Frame));
+                foreach (var (mark, _) in from.All) marks.HandOver(mark, mark.stamp.In(from.Frame), target.Dents.Shape != null);
                 marks.Forget(key);
             }
 
@@ -161,8 +161,16 @@ namespace Rupture
         }
 
         // (One that lies over a crack is on both sides of it from now on. Its parts are as old as it was.)
-        void HandOver(Mark mark, MarkStamp inWorld)
+        // (bent: its surface may lie away from where it was struck.)
+        void HandOver(Mark mark, MarkStamp inWorld, bool bent)
         {
+            if (!HandOver(mark, inWorld) && bent) HandOver(mark, inWorld.Deeper(Recess));
+        }
+
+        // Whether anything bears it now.
+        bool HandOver(Mark mark, MarkStamp inWorld)
+        {
+            bool taken = false;
             var place = all.Find(mark);
             var round = inWorld.Round;
             foreach (var filter in made)
@@ -172,7 +180,10 @@ namespace Rupture
                 if (!Bearer(filter.transform, shown).Take(part, inWorld, points, triangles)) continue;
                 if (place != null) all.AddBefore(place, part);
                 else all.AddLast(part);
+                taken = true;
             }
+
+            return taken;
         }
     }
 }

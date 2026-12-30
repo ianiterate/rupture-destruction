@@ -74,6 +74,13 @@ namespace Rupture
         /// <returns>0 to 1.</returns>
         public float StrengthAt(float temperature) => Heat.StrengthAt(temperature);
 
+        /// <summary>
+        /// What a ray hit is made of, for the sparks, the dust or the sound of a shot: of an object, a loose piece, or that part of a building.
+        /// </summary>
+        /// <param name="hit">What the ray hit.</param>
+        /// <returns>Its material. Null for what is not Rupture's, or was given none.</returns>
+        public static RuptureMaterial Of(RaycastHit hit) => RuptureMarks.MatterAt(hit.collider, hit.point);
+
         /// <summary>Plain concrete, made in code: what Rupture falls back on when no material is given.</summary>
         /// <returns>A new material.</returns>
         public static RuptureMaterial CreateConcrete() =>

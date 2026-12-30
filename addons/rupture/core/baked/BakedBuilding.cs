@@ -153,7 +153,7 @@ namespace Rupture.Baked
         }
 
         // Whether anything has happened to it since it stood whole.
-        bool HasBegun => pieces.StandingCount < structure.pieceCount || collapse.collapsing != null || pushes.pressed.Count > 0 || pushes.all.Count > 0 || givingWay.failing.Count > 0 || heat.of != null || fields.HasBegun || !sway.IsStill;
+        bool HasBegun => pieces.StandingCount < structure.pieceCount || sawn.Any || collapse.collapsing != null || pushes.pressed.Count > 0 || pushes.all.Count > 0 || givingWay.failing.Count > 0 || heat.of != null || fields.HasBegun || !sway.IsStill;
 
         void FollowSupport()
         {
@@ -187,6 +187,8 @@ namespace Rupture.Baked
             common = null;
             hotLook.Forget();
             bendLook.Dispose();
+            sawnLook.Dispose();
+            sawn.Forget();
             marks.Forget();
             crackLook.Dispose();
             drawing.Dispose();

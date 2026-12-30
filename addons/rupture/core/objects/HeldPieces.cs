@@ -79,10 +79,10 @@ namespace Rupture
             bool moving = target.body && !target.body.isKinematic;
             Group whole = NewGroup(" (pieces)", transform);
             onBones = target.followBones && solid.skinned && !moving && solid.skinned.bones.Length > 0;
-            var mould = new PieceMould(transform, sources.shown, whole.root, n, false);
+            var mould = maker.MouldForRest(transform, sources.shown, whole.root, n, false);
             for (int i = 0; i < n; i++)
             {
-                objects[i] = maker.Make(i, mould);
+                objects[i] = maker.Make(i, mould, whole.root);
                 objects[i].AddComponent<RupturePiece>().owner = target;
                 whole.pieces.Add(i);
             }

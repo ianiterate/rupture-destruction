@@ -16,6 +16,13 @@ namespace Rupture
         /// <summary>The time breaking objects may take in one frame, ms (0: no limit). Once a frame has spent it, objects struck later in that frame break in the next one instead.</summary>
         [Min(0f), Tooltip("The time breaking objects may take in one frame, ms (0: no limit). Once a frame has spent it, objects struck later in that frame break in the next one instead.")]
         public float breakBudget = 0f;
+        /// <summary>Most pieces of breakable objects that are made before anything strikes them and wait, switched off (0: none). Making its pieces is most of what the frame costs in which an object breaks. A few are made in each frame while the objects stand, the first to be cut first; an object whose pieces do not fit under the limit any more has them made when it breaks. Each waiting piece takes a few kB of memory.</summary>
+        [Min(0), Tooltip("Most pieces of breakable objects that are made before anything strikes them and wait, switched off (0: none). Making its pieces is most of what the frame costs in which an object breaks. A few are made in each frame while the objects stand, the first to be cut first; an object whose pieces do not fit under the limit any more has them made when it breaks. Each waiting piece takes a few kB of memory.")]
+        public int piecesAhead = UsualPiecesAhead;
+
+        const int UsualPiecesAhead = 3000;
+        // (Asked for in every frame: no manager is made for it.)
+        internal static int MostPiecesAhead => instance ? instance.piecesAhead : UsualPiecesAhead;
 
         /// <summary>Loose pieces of breakable objects in the scene now.</summary>
         public static int LoosePieces => instance ? instance.loose.Count : 0;

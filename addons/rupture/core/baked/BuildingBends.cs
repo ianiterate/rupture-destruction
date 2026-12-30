@@ -58,6 +58,9 @@ namespace Rupture.Baked
         /// <summary>What a whole element is drawn from now.</summary>
         internal Mesh WholeMesh(int m) => Whole(m) is { } bent ? bent.Mesh : ShapeOf(m).whole;
 
+        /// <summary>Whether an element is bent, or about to be drawn so.</summary>
+        internal bool IsBent(int m) => bends.All.TryGetValue(m, out var bent) && bent.shape.IsBent;
+
         /// <summary>What its pieces are drawn from now.</summary>
         internal Mesh PieceMesh(int m) => InPieces(m) is { } bent ? bent.Mesh : ShapeOf(m).pieceMesh;
 
@@ -163,7 +166,7 @@ namespace Rupture.Baked
             var shape = structure.shapes[e.shape];
             for (int k = 0; k < shape.pieces.Length; k++)
             {
-                if (!FrameOf(false, e.firstPiece + k, root, out var frame)) continue;
+                if (!FrameOf(false, e.firstPiece + k, root, out var frame) || building.sawn.Has(e.firstPiece + k)) continue;
                 var p = shape.pieces[k];
                 if (p.subMeshSurface >= 0) DrawPart(meshes.inPieces.Mesh, p.subMeshSurface, shape.surface, frame * e.toStructure);
                 if (p.subMeshInside >= 0) DrawPart(meshes.inPieces.Mesh, p.subMeshInside, shape.inside, frame * e.toStructure);

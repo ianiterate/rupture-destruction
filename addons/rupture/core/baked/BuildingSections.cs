@@ -25,6 +25,7 @@ namespace Rupture.Baked
         // A standing piece of a broken element gets its own collider, on its section's object.
         readonly Dictionary<GameObject, Stack<BoxCollider>> spareBoxes = new();
         readonly Stack<MeshCollider> spareHulls = new();
+        readonly Dictionary<int, MeshCollider[]> sawnColliders = new();     // of a standing piece that was sawn: one for each bit
         Bounds around;          // the whole building...
         Matrix4x4 boxedAt;      // ...where it stood then
 
@@ -87,7 +88,7 @@ namespace Rupture.Baked
                 go.SetActive(false);
                 Object.Destroy(go);
             }
-            spareBoxes.Clear(); spareHulls.Clear();
+            spareBoxes.Clear(); spareHulls.Clear(); sawnColliders.Clear();
         }
 
         /// <summary>A standing piece of a broken element gets a collider of its own, on its section's object.</summary>
@@ -108,9 +109,28 @@ namespace Rupture.Baked
             return own;
         }
 
+        /// <summary>A standing piece that was sawn collides as its bits from now on.</summary>
+        internal void Collide(int piece, List<SawnBit> bits)
+        {
+            ReleaseCollider(piece);
+            var host = sectionColliders[structure.elements[pieces.elementOf[piece]].section];
+            var made = new MeshCollider[bits.Count];
+            for (int i = 0; i < made.Length; i++)
+            {
+                if (!spareHulls.TryPop(out made[i])) made[i] = PieceColliders.NewHull(host.transform, building.layer);
+                made[i].transform.SetParent(host.transform, false);
+                PieceColliders.Fit(made[i], bits[i].Hull, Matrix4x4.identity);
+            }
+
+            pieceCollider[piece] = made[0];
+            sawnColliders[piece] = made;
+        }
+
         /// <summary>A piece that no longer stands gives its own collider back, if it had one.</summary>
         internal void ReleaseCollider(int piece)
         {
+            if (sawnColliders.Remove(piece, out var bits))
+                for (int i = 1; i < bits.Length; i++) { bits[i].gameObject.SetActive(false); spareHulls.Push(bits[i]); }
             var c = pieceCollider[piece];
             if (!c) return;
             pieceCollider[piece] = null;

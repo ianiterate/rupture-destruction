@@ -8,8 +8,8 @@ namespace Rupture
     /// <summary>
     /// A blade: put it on an object with a collider (a trigger, or a solid one) and whatever breakable thing it
     /// passes through is cut along its plane. A <see cref="BreakableObject"/> is sliced in two, the parts
-    /// sliceable again; pieces that hold together are struck loose along the cut; a baked building loses the
-    /// pieces in the blade's kerf; a game's own breakable is cut through <see cref="IRuptureBladeTarget"/>.
+    /// sliceable again; pieces that hold together are struck loose along the cut; a baked building is
+    /// left with a slot; a game's own breakable is cut through <see cref="IRuptureBladeTarget"/>.
     /// Move it by hand, by animation or on a vehicle. For one cut from code, call
     /// <see cref="Cut(IRuptureBladeTarget)"/> or <see cref="BreakableObject.Slice"/>.
     /// </summary>
@@ -44,6 +44,9 @@ namespace Rupture
         /// <summary>How wide a slot the blade takes out of a baked building, m. 0: it leaves buildings alone.</summary>
         [Min(0f), Tooltip("How wide a slot the blade takes out of a baked building, m. 0: it leaves buildings alone.")]
         public float kerfWidth = 0.1f;
+        /// <summary>Whether the blade takes every piece of a baked building it touches out whole (on), or saws through them and leaves a slot as wide as its kerf (off). On suits a saw on a vehicle that has to drive through the gap.</summary>
+        [Tooltip("Whether the blade takes every piece of a baked building it touches out whole (on), or saws through them and leaves a slot as wide as its kerf (off). On suits a saw on a vehicle that has to drive through the gap.")]
+        public bool wholePieces;
         /// <summary>The energy the blade strikes pieces that hold together with, J. 0: it leaves them alone.</summary>
         [Min(0f), Tooltip("The energy the blade strikes pieces that hold together with, J. 0: it leaves them alone.")]
         public float strikeEnergy = 2000f;
@@ -54,9 +57,14 @@ namespace Rupture
         /// <summary>How many cuts the blade has made.</summary>
         public int Cuts { get; private set; }
 
+        /// <summary>How fast it goes, m/s.</summary>
+        internal Vector3 Moves { get; private set; }
+
         readonly Dictionary<IRuptureBladeTarget, float> last = new();
         readonly List<IRuptureBladeTarget> gone = new();
         Collider own;
+        Vector3 cameFrom;           // where it was a step ago
+        int followed;               // steps since it was switched on, up to two
         int round;
 
         /// <summary>The blade's cutting plane now, world space.</summary>
@@ -72,9 +80,9 @@ namespace Rupture
 
         void Awake() { own = GetComponent<Collider>(); }
 
-        void OnTriggerEnter(Collider other) { if (!cutOnLeaving) Meet(other); }
+        void OnTriggerEnter(Collider other) { if (!cutOnLeaving && followed > 1) Meet(other); }   // (switched on in the middle of something, it cuts a step later)
         void OnTriggerExit(Collider other) { if (cutOnLeaving) Meet(other); }
-        void OnTriggerStay(Collider other) { if (!cutOnLeaving) Meet(other); }
+        void OnTriggerStay(Collider other) { if (!cutOnLeaving && followed > 1) Meet(other); }
         void OnCollisionEnter(Collision collision) { if (!cutOnLeaving) NearMiss.Tell(this, collision); }
         void OnCollisionExit(Collision collision) { if (cutOnLeaving) Meet(collision.collider); }
 
@@ -87,6 +95,16 @@ namespace Rupture
             var target = other.GetComponentInParent<IRuptureBladeTarget>();
             if (target != null) CutNear(target, other.bounds.center, true);
         }
+
+        // (It is moved by hand or by what carries it, so its body need not know how fast it goes.)
+        void FixedUpdate()
+        {
+            var at = transform.position;
+            Moves = followed > 0 ? (at - cameFrom) / Time.fixedDeltaTime : Vector3.zero;
+            (cameFrom, followed) = (at, Mathf.Min(followed + 1, 2));
+        }
+
+        void OnDisable() => followed = 0;
 
         /// <summary>Cut one thing along the blade's plane, now, wherever the blade is.</summary>
         /// <param name="target">What to cut: a Breakable Object, a baked building, a game's own.</param>

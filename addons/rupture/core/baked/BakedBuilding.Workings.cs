@@ -56,6 +56,9 @@ namespace Rupture.Baked
         internal BuildingRubble rubble;
         internal BuildingStrikes strikes;
         internal HotLook hotLook;
+        internal SawnPieces sawn;
+        internal SawnLook sawnLook;
+        internal BuildingSaw saw;
         internal BuildingDraw drawing;
 
         void MakeWorkings()
@@ -75,6 +78,8 @@ namespace Rupture.Baked
             cracked = new PieceCracks(this);
             crackLook = new BuildingCracks(this);
             marks = new BuildingMarks(this);
+            sawn = new SawnPieces(this);
+            sawnLook = new SawnLook(this);
             fieldDrive = new FieldDrive(this);
             connectivity = new Connectivity(this);
             breaker = new PieceBreaker(this);
@@ -108,6 +113,7 @@ namespace Rupture.Baked
             air = new PartsInAir(this);
             leaving = new LeavingParts(this);
             rubble = new BuildingRubble(this);
+            saw = new BuildingSaw(this);
             strikes = new BuildingStrikes(this);
             hotLook = new HotLook(this);
             drawing = new BuildingDraw(this);

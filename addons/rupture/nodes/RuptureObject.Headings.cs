@@ -34,7 +34,7 @@ public partial class RuptureObject
         {
             nameof(BreakableObject.keepSurface), nameof(BreakableObject.insideScale), nameof(BreakableObject.useInsideRegion), nameof(BreakableObject.insideRegion), nameof(BreakableObject.smoothInside),
         }),
-        ("Marks of damage", new[] { nameof(BreakableObject.showCracks), nameof(BreakableObject.showDents) }),
+        ("Marks of damage", new[] { nameof(BreakableObject.showCracks), nameof(BreakableObject.showDents), nameof(BreakableObject.blowsBreakSteel) }),
         ("Its pieces after", new[] { nameof(BreakableObject.pieceLife), nameof(BreakableObject.lifeFromRest), nameof(BreakableObject.pieceEnd), nameof(BreakableObject.endTime) }),
     };
 }

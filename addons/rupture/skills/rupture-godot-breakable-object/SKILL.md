@@ -92,7 +92,7 @@ break, set `focus` to where the hit will land and then save.
 - `open_speed`: the pieces part from the middle at this speed, so that a clean cut shows.
 - `Inside`, `inside_scale`: the look of the broken faces. Open meshes: `close_holes` (on), `sheet_thickness` for a flat sheet, `shell` for a bowl.
 - A `RuptureDecoration` under a mesh of it (icing, stickers): that mesh goes with the pieces under it and is not cut as a solid.
-- A blow too weak to break it leaves cracks, by its matter and along the lines it will break on (`show_cracks`), or in steel a dent (`show_dents`). Both are on, and
+- A blow too weak to break it leaves cracks, by its matter and along the lines it will break on (`show_cracks`), or in steel a dent (`show_dents`). Steel stays in one piece however hard it is hit, unless `blows_break_steel` is on; a saw, a laser, great heat and `Break` part it. Cracks and dents are on, and
   only a look. The cracks need `cut_ahead`, and an animated mesh shows neither.
 - A `RuptureMeltable` under it lets heat bend it; it then breaks in that shape (skill `rupture-godot-heat`).
 

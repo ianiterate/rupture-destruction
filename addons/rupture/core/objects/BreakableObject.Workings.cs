@@ -14,6 +14,7 @@ namespace Rupture
         ObjectCutting cutting;
         PieceBones bones;
         PieceThrow throwing;
+        ReadyPieces ahead;
         PieceMaker maker;
         BreakingAgain again;
         ObjectFooting footing;
@@ -45,6 +46,8 @@ namespace Rupture
         internal PieceBones Bones => bones ??= new PieceBones(this);
 
         internal PieceThrow Throwing => throwing ??= new PieceThrow(this);
+
+        internal ReadyPieces Ahead => ahead ??= new ReadyPieces(this);
 
         internal PieceMaker Maker => maker ??= new PieceMaker(this);
 
