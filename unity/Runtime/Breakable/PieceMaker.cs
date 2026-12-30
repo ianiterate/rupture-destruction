@@ -29,7 +29,7 @@ namespace Rupture
         /// <summary>One of the pieces it was cut into, where the whole one stands, or on its bone.</summary>
         internal GameObject Make(int i, PieceMould mould)
         {
-            var go = mould.Next(cutting.meshes[i], cutting.hulls[i], looks.Wear(cutting.arrays[i]));
+            var go = mould.Next(cutting.meshes[i], cutting.hulls[i], looks.Wear(cutting.arrays[i]), cutting.names[i]);
             made.Add(go);
             bones.OntoPose(go, i);
             if (mould.Loose) AddBody(go, MassOf(i));

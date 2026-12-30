@@ -34,7 +34,7 @@ sealed class DrawBatches
         if (!batches.TryGetValue(key, out var batch))
         {
             bool drawn = mesh && material >= 0 && materials[material];
-            batches[key] = batch = new Batch(drawn ? new Many(mesh.Of(sub), materials[material], shadow) : null, material, drawn ? mesh.GetTriangles(sub).Length : 0);
+            batches[key] = batch = new Batch(drawn ? new Many(mesh.Of(sub), materials[material], shadow) : null, material, drawn ? (int)mesh.GetIndexCount(sub) : 0);
         }
 
         batch.many?.Add(matrix);

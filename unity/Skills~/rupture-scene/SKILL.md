@@ -104,7 +104,7 @@ One `RuptureManager` is made with defaults on first use. Add one (**GameObject >
 One counts at a time: with more of them loaded, the next takes over when that one goes.
 
 - `maxLoosePieces`: most loose pieces of breakable objects at once; the oldest leave first.
-- `breakBudget`: milliseconds breaking may take in one frame; later breaks wait for the next frame.
+- `breakBudget`: milliseconds breaking may take in one frame; later breaks wait for the next frame. 6 is a good value.
 - `maxStepsPerFrame`: under load the game slows for a moment instead of running more physics steps.
 - `maxBodies` (1200) and `maxBodiesWebAndPhones` (300): most parts of baked buildings that move at once. Past it the smallest
   become visual debris; parts of more than six pieces always move. `maxSettled` (1500): most settled rubble kept.

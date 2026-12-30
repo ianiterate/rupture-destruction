@@ -140,29 +140,30 @@ Under the table stands what Rupture's own steps took, the largest first.
 An exported release, Metal, 1920 x 1080, shadows on, each line a fresh start of the program. An M5 Pro is a fast computer.
 
 <!-- godot -->
-Godot 4.8 with Forward+, on an Apple M5 Pro, 28 December 2026, the quickest of 5 runs, in ms:
+Godot 4.8 with Forward+, on an Apple M5 Pro, 30 December 2026, the quickest of 5 runs, in ms:
 
 | What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 blocks of concrete | 300 | 0.9 | 1.6 | 2.4 | 5.4 | 1.0 |
-| 100 blocks | 3,000 | 0.9 | 12.7 | 19.6 | 58 | 4.6 |
-| 200 blocks | 6,000 | 1.3 | 27 | 43 | 121 | 5.2 |
-| A tower of 12 storeys | 4,692 | 0.8 | 3.5 | 14.0 | 28 | 1.6 |
-| Four towers | 18,768 | 0.9 | 4.5 | 13.7 | 27 | 2.3 |
-| A tower, 24 more standing by | 4,692 | 1.2 | 3.7 | 14.9 | 29 | 2.1 |
-| A tower with 500 bullet marks | 4,692 | 1.7 | 4.8 | 14.0 | 21 | 2.0 |
-| An overloaded tower | 4,692 | 0.8 | 6.2 | 14.7 | 27 | 2.4 |
-| Four overloaded towers | 18,768 | 0.9 | 8.1 | 22 | 25 | 2.8 |
-| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,692 | 1.5 | 5.7 | 14.3 | 19.0 | 2.4 |
+| 10 blocks of concrete | 300 | 0.9 | 1.0 | 1.3 | 2.8 | 0.9 |
+| 100 blocks | 3,000 | 0.9 | 6.9 | 10.6 | 19.8 | 3.3 |
+| 200 blocks | 6,000 | 0.9 | 13.5 | 22 | 45 | 4.8 |
+| A tower of 12 storeys | 4,692 | 0.8 | 2.7 | 6.0 | 6.9 | 1.3 |
+| Four towers | 18,768 | 0.9 | 4.0 | 8.7 | 13.9 | 1.9 |
+| A tower, 24 more standing by | 4,692 | 1.2 | 3.0 | 6.3 | 7.0 | 1.6 |
+| A tower with 500 bullet marks | 4,692 | 1.6 | 3.7 | 8.3 | 9.3 | 1.6 |
+| An overloaded tower | 4,692 | 0.8 | 5.5 | 11.3 | 14.0 | 2.3 |
+| Four overloaded towers | 18,768 | 0.9 | 6.5 | 15.0 | 18.5 | 2.0 |
+| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,692 | 1.5 | 5.5 | 11.5 | 13.0 | 2.4 |
 <!-- /godot -->
 
 (The blocks are of 30 pieces each and all break in one frame. The overloaded towers have `strain` with a `safety` of 1.5, `bending` and
-`large_to_small` on. The tables themselves, with every column of the report, are in `docs/benchmarks`.) Before a change goes into Rupture it is measured
+`large_to_small` on. The program has `TieredPGO` off, as the manual [advises](manual.md#what-it-needs). The tables themselves, with every column of the report, are in `docs/benchmarks`.) Before a change goes into Rupture it is measured
 against these numbers, and does not go in when it is slower.
 
-- Loose pieces of single objects cost about 4 to 6 ms a frame for each thousand. Most of that is Godot drawing every piece by itself, so keep
-  their number down: `pieces`, `piece_life`, `max_loose_pieces`.
-- Breaking 100 of them in one frame makes one visible stutter. `break_budget` spreads it over more frames.
+- Loose pieces of single objects cost about 2 to 3 ms a frame for each thousand, most of it physics. The pieces of one object are drawn as one mesh, a draw for each
+  material. Pieces that are seen through, wear a shader of your own or are stretched more one way than another are drawn one by one, which costs about twice as much. To keep their number down:
+  `pieces`, `piece_life`, `max_loose_pieces`.
+- Breaking 100 of them in one frame makes one visible stutter. `break_budget` spreads it over more frames (see [Staying inside a frame](#staying-inside-a-frame)).
 
 **What the small debris costs**, the same tower brought down whole. This was measured earlier, in a game run from the editor with other programs at work,
 so read the difference and not the numbers:
@@ -242,7 +243,8 @@ seconds. An exported release, 1920 x 1080, with **Rubble Breaks** off and on, th
 
 | To lower | Do this |
 | --- | --- |
-| The stutter when many objects break in one frame | `break_budget` on a `RuptureLimits`, in ms: objects struck after a frame has spent it break in the next one. |
+| The stutter when many objects break in one frame | `break_budget` on a `RuptureLimits`, in ms: objects struck after a frame has spent it break in the next one. Begin with 2 ms: the slowest frame of 100 blocks struck at once is then about 16 ms, and 21 without it. What a script breaks with `Break()` does not wait. |
+| The first break of a game, and of each kind of thing | `<TieredPGO>false</TieredPGO>` in your `.csproj` (see [What it needs](manual.md#what-it-needs)). |
 | The cost of loose pieces | Fewer `pieces`. `piece_life` with a `piece_end`, so that rubble leaves or stops being simulated. `max_loose_pieces` on the limits. `hold_together`, so that a blow frees only what it reaches. |
 | The graphics card's time | Cast Shadow off on small breakable things: their pieces take it over. Fewer pieces in view. |
 | The wait as a level starts, and the memory of objects that stand ready | Save the cut of objects with many pieces, or turn `cut_ahead` off where a pause at the first blow is fine. Objects are cut a few at a time, in the order they entered the scene: `CutNext()` puts what the player comes to next in front. |

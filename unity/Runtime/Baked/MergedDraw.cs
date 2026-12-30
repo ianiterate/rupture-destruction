@@ -9,32 +9,36 @@ using UnityEngine.Rendering;
 namespace Rupture.Baked
 {
     /// <summary>
-    /// Draws many mesh parts that share a material as one mesh, so a collapse costs a handful of draw calls
+    /// Draws many mesh parts that share a material as one mesh, or a few large ones, so a collapse costs a handful of draw calls
     /// however many pieces are loose. Each part is placed in the mesh only when it has moved:
     /// by the graphics card, or where that cannot, by a job.
     /// </summary>
     sealed class MergedDraw : IDisposable
     {
         const int IdleGatherings = 240;
+        const float NearlyFull = 0.75f;
         const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
 
-        // Everything in one material, with or without shadow.
+        // Everything in one material, with or without shadow, as far as it goes in one mesh.
         sealed class Group
         {
+            public Group more;                  // the rest of it
+            public bool isRest;
             public int material;
             public bool shadow;
-            public MergedMesh mesh;
+            public MergedMesh mesh, next;       // (next: a larger one, made before it is needed)
             public NativeArray<MergedEntry> entries, before;
             public NativeArray<MergedVertex> vertices;
             public NativeArray<Color32> colours;
             public NativeArray<int> indices;
-            public int count, countBefore;
+            public int count, countBefore, corners, numbers;
             public bool drawn;
             public int idle;
         }
 
         readonly MergedShapes shapes;
-        readonly Dictionary<int, Group> groups = new();
+        readonly List<Group> groups = new();
+        Group[] first = new Group[8], filling = new Group[8];      // by material and shadow; filling: where the next part goes
 
         // On the graphics card, or null: here.
         readonly MergedCard card;
@@ -60,26 +64,58 @@ namespace Rupture.Baked
         /// <summary>Starts a new gathering: what was added before is forgotten, what was placed is kept to compare with.</summary>
         public void Begin()
         {
-            foreach (var g in groups.Values)
+            foreach (var g in groups)
             {
                 (g.entries, g.before) = (g.before, g.entries);
                 g.countBefore = g.count;
-                g.count = 0;
+                g.count = g.corners = g.numbers = 0;
             }
+
+            Array.Copy(first, filling, first.Length);
         }
+
+        static int KeyOf(int material, bool shadow) => (material << 1) | (shadow ? 1 : 0);
 
         public void Add(MergedPart part, int material, bool shadow, Matrix4x4 matrix)
         {
-            int key = (material << 1) | (shadow ? 1 : 0);
-            if (!groups.TryGetValue(key, out var g)) groups[key] = g = new Group { material = material, shadow = shadow };
+            int key = KeyOf(material, shadow);
+            if (key >= first.Length)
+            {
+                Array.Resize(ref first, key * 2);
+                Array.Resize(ref filling, key * 2);
+            }
+
+            first[key] ??= Begun(material, shadow);
+            filling[key] ??= first[key];
+            var g = filling[key];
+            if (g.count > 0 && (g.corners + part.vertexCount > MergedMesh.Corners || g.numbers + part.indexCount > MergedMesh.Numbers))
+                filling[key] = g = RestOf(g);
             MergedShapes.Grow(ref g.entries, g.count + 1);
             g.entries[g.count++] = new MergedEntry { part = part, matrix = matrix };
+            g.corners += part.vertexCount;
+            g.numbers += part.indexCount;
+        }
+
+        Group Begun(int material, bool shadow)
+        {
+            var g = new Group { material = material, shadow = shadow };
+            groups.Add(g);
+            return g;
+        }
+
+        Group RestOf(Group g)
+        {
+            if (g.more != null) return g.more;
+            g.more = Begun(g.material, g.shadow);
+            g.more.isRest = true;
+            return g.more;
         }
 
         /// <summary>Places what moved since the last gathering and hands the meshes to the graphics card.</summary>
         public void End()
         {
-            foreach (var g in groups.Values) Place(g);
+            // (One that is made ahead for what does not fit in the last one is a new one here.)
+            for (int i = 0; i < groups.Count; i++) Place(groups[i]);
         }
 
         void Place(Group g)
@@ -95,6 +131,7 @@ namespace Rupture.Baked
             var plan = Plan(g);
             if (plan.moved == 0) return;
             if (!plan.same) MakeRoom(g, plan.vertices, plan.indices);
+            if (!changesSeldom) LookAhead(g, plan.vertices, plan.indices);
             Bounds bounds = default;
             bounds.SetMinMax(plan.low, plan.high);
             if (card != null) card.Place((MergedPool)shapes, placed, work, (plan.moved, plan.vertexGroups, plan.indexGroups), g.mesh);
@@ -161,13 +198,31 @@ namespace Rupture.Baked
         {
             if (g.mesh != null && g.mesh.VertexRoom >= vertices && g.mesh.IndexRoom >= indices) return;
             MergedMesh.Give(g.mesh);
-            g.mesh = MergedMesh.Take(vertices, indices, shapes.Coloured, !changesSeldom);
+            g.mesh = null;
+            if (g.next != null && g.next.VertexRoom >= vertices && g.next.IndexRoom >= indices) (g.mesh, g.next) = (g.next, null);
+            else if (g.isRest && !changesSeldom) g.mesh = MergedMesh.Take(Mathf.Max(vertices, MergedMesh.Corners), Mathf.Max(indices, MergedMesh.Numbers), shapes.Coloured, false);
+            else g.mesh = MergedMesh.Take(vertices, indices, shapes.Coloured, !changesSeldom);
+        }
+
+        // A mesh that is nearly full has a larger one made for it now, one in a frame for all buildings together: buildings that are
+        // struck alike would all run out of room in the same frame.
+        void LookAhead(Group g, int vertices, int indices)
+        {
+            if (vertices < g.mesh.VertexRoom * NearlyFull && indices < g.mesh.IndexRoom * NearlyFull) return;
+            // (As large as they get: the next one is for the rest.)
+            if (g.mesh.VertexRoom >= MergedMesh.Corners || g.mesh.IndexRoom >= MergedMesh.Numbers)
+            {
+                var rest = RestOf(g);
+                if (rest.mesh == null) rest.next ??= MergedMesh.Ahead(MergedMesh.Corners, MergedMesh.Numbers, shapes.Coloured);
+            }
+            else g.next ??= MergedMesh.Ahead(vertices, indices, shapes.Coloured);
         }
 
         static void Release(Group g)
         {
             MergedMesh.Give(g.mesh);
-            g.mesh = null;
+            MergedMesh.Give(g.next);
+            g.mesh = g.next = null;
         }
 
         // A group nothing has been in for a while gives its memory back (pieces go in and out of the shadowed
@@ -179,14 +234,29 @@ namespace Rupture.Baked
             Forget(g);
         }
 
-        /// <summary>The mesh of one material as the last gathering left it on the graphics card, or null: for the tests.</summary>
-        internal Mesh MeshOf(int material, bool shadow) => groups.TryGetValue((material << 1) | (shadow ? 1 : 0), out var g) && g.drawn ? g.mesh.Mesh : null;
+        /// <summary>The (first) mesh of one material as the last gathering left it on the graphics card, or null: for the tests.</summary>
+        internal Mesh MeshOf(int material, bool shadow)
+        {
+            int key = KeyOf(material, shadow);
+            return key < first.Length && first[key] is { drawn: true } g ? g.mesh.Mesh : null;
+        }
+
+        /// <summary>How many meshes the last gathering is in: for the tests.</summary>
+        internal int Meshes
+        {
+            get
+            {
+                int n = 0;
+                foreach (var g in groups) if (g.drawn) n++;
+                return n;
+            }
+        }
 
         /// <summary>How many corner numbers the last gathering placed in a material: for the tests.</summary>
         internal int IndicesOf(int material)
         {
             int n = 0;
-            foreach (var g in groups.Values)
+            foreach (var g in groups)
                 if (g.material == material && g.drawn)
                     foreach (var e in g.entries.GetSubArray(0, g.count)) n += e.part.indexCount;
             return n;
@@ -196,7 +266,7 @@ namespace Rupture.Baked
         public int Draw(Material[] materials, ShadowCastingMode shadows, int layer)
         {
             int calls = 0;
-            foreach (var g in groups.Values)
+            foreach (var g in groups)
             {
                 if (!g.drawn) continue;
                 var rp = new RenderParams(materials[g.material]) { shadowCastingMode = g.shadow ? shadows : ShadowCastingMode.Off, receiveShadows = true, layer = layer };
@@ -209,7 +279,7 @@ namespace Rupture.Baked
         /// <inheritdoc />
         public void Dispose()
         {
-            foreach (var g in groups.Values)
+            foreach (var g in groups)
             {
                 if (g.entries.IsCreated) g.entries.Dispose();
                 if (g.before.IsCreated) g.before.Dispose();
@@ -217,6 +287,8 @@ namespace Rupture.Baked
                 Release(g);
             }
             groups.Clear();
+            Array.Clear(first, 0, first.Length);
+            Array.Clear(filling, 0, filling.Length);
             card?.Dispose();
             if (placed.IsCreated) placed.Dispose();
             if (work.IsCreated) work.Dispose();

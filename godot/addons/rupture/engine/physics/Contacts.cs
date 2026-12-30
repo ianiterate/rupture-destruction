@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Godot;
 
 namespace UnityEngine;
@@ -14,15 +15,18 @@ static class Contacts
 
     // (Heaps of rubble have tens of thousands of contacts, and asking the engine for one is what costs: where they are and how fast is
     // only asked of those that somebody is told of.)
+    // (Compiled for speed at its first use: a break has thousands of bodies touch in the frames after it.)
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     internal static void Read(Rigidbody body, PhysicsDirectBodyState3D state, Vector3 change)
     {
         (body.before, body.touching) = (body.touching, body.before);
         foreach (var c in body.touching.Values) { c.at.Clear(); spare.Push(c); }
         body.touching.Clear();
         if (body.host.shapes.Count == 0) return;
-        bool tellsAll = Listens(body.gameObject, Touch.Lasts);
+        bool tellsAll = Listens(body.gameObject, Touch.Lasts), tells = tellsAll || Hears(body.gameObject);
         Collision last = null;
         int n = state.GetContactCount();
+        body.HearOf(n);
         for (int i = 0; i < n; i++)
         {
             if (Adopted.Find(state.GetContactCollider(i), state.GetContactColliderId(i)) is not { } other) continue;
@@ -31,7 +35,7 @@ static class Contacts
             var with = other.shapes[shape];
             // (Several points of the same two come one after the other.)
             if (last is null || !ReferenceEquals(last.collider, with)) last = Of(body, with);
-            if (!last.begins && !tellsAll) continue;
+            if (!(last.begins ? tells || Hears(last.gameObject) : tellsAll)) continue;
             int own = body.host.shapes.Count > 1 ? state.GetContactLocalShape(i) : 0;
             last.at.Add(new ContactPoint
             {
@@ -46,6 +50,7 @@ static class Contacts
         heard.Add(body);
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     static Collision Of(Rigidbody body, Collider with)
     {
         if (body.touching.TryGetValue(with, out var c)) return c;
@@ -83,8 +88,7 @@ static class Contacts
     {
         now.Clear();
         ended.Clear();
-        bool tellsAll = Listens(body.gameObject, Touch.Lasts);
-        foreach (var c in body.touching.Values) if (c.begins || tellsAll) now.Add(c);
+        foreach (var c in body.touching.Values) if (c.at.Count > 0) now.Add(c);
         if (Listens(body.gameObject, Touch.Ends)) foreach (var (with, c) in body.before) if (!body.touching.ContainsKey(with)) ended.Add(c);
         now.Sort(InOrder);
         ended.Sort(InOrder);
@@ -132,6 +136,13 @@ static class Contacts
             if (parts[i] is not MonoBehaviour b || !b.isActiveAndEnabled) continue;
             (what == Touch.Begins ? b.calls.enter : what == Touch.Lasts ? b.calls.stay : b.calls.exit)?.Invoke(b, c);
         }
+    }
+
+    // Whether any script on an object has something to do when it touches something.
+    static bool Hears(GameObject one)
+    {
+        foreach (var part in one.parts) if (part is MonoBehaviour { calls: { } calls } && (calls.enter ?? calls.stay ?? calls.exit) is not null) return true;
+        return false;
     }
 
     // Whether any script on an object has something to do when that happens.

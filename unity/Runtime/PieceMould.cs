@@ -45,11 +45,12 @@ namespace Rupture
         /// <param name="mesh">What it is drawn as.</param>
         /// <param name="hull">What it collides as (null: the hull of its mesh).</param>
         /// <param name="worn">Its materials.</param>
-        internal GameObject Next(Mesh mesh, Mesh hull, Material[] worn)
+        /// <param name="named">Its name (null: that of its mesh, which Unity makes anew each time it is asked for).</param>
+        internal GameObject Next(Mesh mesh, Mesh hull, Material[] worn, string named = null)
         {
             left--;
             var piece = left > 0 ? Object.Instantiate(empty, empty.transform.parent) : empty;
-            piece.name = mesh.name;
+            piece.name = named ?? mesh.name;
             piece.GetComponent<MeshCollider>().sharedMesh = hull ? hull : mesh;
             piece.GetComponent<MeshFilter>().sharedMesh = mesh;
             piece.GetComponent<MeshRenderer>().sharedMaterials = worn;

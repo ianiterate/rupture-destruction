@@ -22,6 +22,8 @@ namespace Rupture
         Task cooking;
         /// <summary>Per piece: what it is drawn from, and what it collides as (null: too flat for a hull).</summary>
         internal List<Mesh> meshes, hulls;
+        /// <summary>Per piece: its name.</summary>
+        internal string[] names;
         /// <summary>Per piece: where it is, how big, and what it wears. Null: it is not cut.</summary>
         internal List<MeshSlicer.Part.Arrays> arrays;
         /// <summary>Per piece: those it shares a face with.</summary>
@@ -162,7 +164,9 @@ namespace Rupture
         // the graphics card now too, and not in the frame of the break.
         void Cook()
         {
-            foreach (var m in meshes) if (m) m.UploadMeshData(false);
+            names = new string[meshes.Count];
+            for (int i = 0; i < names.Length; i++) if (meshes[i]) names[i] = meshes[i].name;
+            PieceDrawing.Ready(meshes, i => looks.Wear(arrays[i]));
             var cook = new List<EntityId>();
             foreach (var h in hulls) if (h) cook.Add(h.GetEntityId());
             cooking = Work.Run(() => { foreach (var id in cook) Physics.BakeMesh(id, true, HullBaker.Cooking); });

@@ -42,6 +42,14 @@ namespace Rupture.Tests
             return (moving.Length, moving.Count(b => !b.Large));
         }
 
+        // The limit goes by a list of what each part weighs, not by the parts themselves.
+        static void AssertWeightsAreKnown()
+        {
+            foreach (var building in BakedBuilding.All)
+                foreach (var b in building.bodies.all)
+                    Assert.That(building.bodies.weights[b.id], Is.EqualTo(b.active ? b.rb.mass : float.PositiveInfinity), "one that waits is never the lightest");
+        }
+
         [UnityTest, Timeout(600000)]
         public IEnumerator ThreeBuildingsFallOneAfterTheOtherInsideALimitOf300([Values(300, 100000)] int limit)
         {
@@ -60,6 +68,7 @@ namespace Rupture.Tests
                     yield return stepDone;
                     var (all, small) = Moving();
                     Assert.That(all, Is.EqualTo(BakedBuilding.ActiveBodies), "the count is right");
+                    if (step % 10 == 0) AssertWeightsAreKnown();
                     most = Mathf.Max(most, all);
                     mostSmall = Mathf.Max(mostSmall, small);
                     if (all > limit) Assert.That(small, Is.Zero, $"step {stepped}: past the limit only the large parts move ({all} move)");

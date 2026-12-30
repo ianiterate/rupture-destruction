@@ -54,9 +54,13 @@ The editor must be closed while you do this. If it is running, ask the person to
      <PropertyGroup>
        <TargetFramework>net10.0</TargetFramework>
        <EnableDynamicLoading>true</EnableDynamicLoading>
+       <TieredPGO>false</TieredPGO>
      </PropertyGroup>
    </Project>
    ```
+
+   (`TieredPGO` off makes the first breaks smoother: .NET does not run new code slowly to learn from it. If there is a `.csproj` already, leave it as it
+   is, and offer the line at the end: it holds for all C# in the game.)
 
    Name it in `project.godot` too, the same as the file: `project/assembly_name="MyGame"` under `[dotnet]`.
 3. Switch it on in `project.godot`. If that section is there already, add to its list.

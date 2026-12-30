@@ -54,6 +54,47 @@ namespace Rupture.Tests
             Object.DestroyImmediate(other);
         }
 
+        [Test]
+        public void ALargerMeshIsMadeAheadOnceAFrame()
+        {
+            MergedMesh.ResetStatics();
+            var ahead = MergedMesh.Ahead(1000, 3000, false);
+            Assert.That(ahead, Is.Not.Null);
+            Assert.That((ahead.VertexRoom, ahead.IndexRoom), Is.GreaterThanOrEqualTo((2000, 6000)), "with twice the room");
+            Assert.That(MergedMesh.Ahead(1000, 3000, false), Is.Null, "a second one waits for the next frame");
+            MergedMesh.Give(ahead);
+            MergedMesh.ResetStatics();
+        }
+
+        [Test]
+        public void AHeapThatIsTooLargeForOneMeshGoesInSeveral()
+        {
+            var ball = Shape(PrimitiveType.Sphere);
+            var pool = new MergedPool();
+            var draw = new MergedDraw(pool, false);
+            try
+            {
+                int each = (int)ball.GetIndexCount(0), fit = Mathf.Min(MergedMesh.Corners / ball.vertexCount, MergedMesh.Numbers / each);
+                foreach (int balls in new[] { fit, fit + 1, (2 * fit) + 1, 3 })
+                {
+                    draw.Begin();
+                    for (int i = 0; i < balls; i++) draw.Add(pool.Find(0, ball, 0), 0, true, Matrix4x4.Translate(Vector3.right * i));
+                    draw.End();
+                    Assert.That(draw.Meshes, Is.EqualTo(((balls - 1) / fit) + 1), $"{balls} balls, {fit} in a mesh");
+                    Assert.That(draw.IndicesOf(0), Is.EqualTo(balls * each), $"{balls} balls: all are in one");
+                    var (corners, numbers, bounds) = Read(draw);
+                    Assert.That(corners.Length, Is.EqualTo(Mathf.Min(balls, fit) * ball.vertexCount), "the first is filled first");
+                    Assert.That(numbers.Length, Is.EqualTo(Mathf.Min(balls, fit) * each));
+                    Assert.That(bounds.max.x, Is.EqualTo(Mathf.Min(balls, fit) - 0.5f).Within(0.01f), "each has the box round what is in it");
+                }
+            }
+            finally
+            {
+                draw.Dispose(); pool.Dispose();
+                Object.DestroyImmediate(ball);
+            }
+        }
+
         static void AssertSame((MergedVertex[] corners, int[] numbers, Bounds bounds) a, (MergedVertex[] corners, int[] numbers, Bounds bounds) b, string turn)
         {
             Assert.That(b.numbers, Is.EqualTo(a.numbers), $"{turn}: the same triangles");

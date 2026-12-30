@@ -33,8 +33,14 @@ namespace Rupture.Baked
         // The most the corners of the spare ones may take together: 64 MB, or 8 where there is no compute shader, as on the web.
         static int MostSpare => (SystemInfo.supportsComputeShaders ? 64 : 8) * 1024 * 1024;
 
+        /// <summary>
+        /// The most corners and corner numbers one is made for, but for a part that has more by itself. What there is more than that goes on
+        /// in another mesh: one for all of a tower's rubble would be 50 MB, and making it holds up a frame for 5 ms.
+        /// </summary>
+        public const int Corners = 1 << 18, Numbers = Corners + (Corners / 2);
+
         static readonly List<MergedMesh> spare = new();
-        static int spareBytes;
+        static int spareBytes, aheadIn = -1;     // (aheadIn: the frame in which one was made ahead)
 
         public Mesh Mesh { get; private set; }
 
@@ -53,24 +59,40 @@ namespace Rupture.Baked
         int Bytes => VertexRoom * (Colours != null ? 52 : 48);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => ClearSpare();
+        internal static void ResetStatics()
+        {
+            ClearSpare();
+            aheadIn = -1;
+        }
 
         /// <summary>One with room for at least so much: a spare one if one fits, or a new one.</summary>
         /// <param name="vertices">How many corners.</param>
         /// <param name="indices">How many corner numbers.</param>
         /// <param name="coloured">Whether its corners have colours.</param>
-        /// <param name="grows">Whether more is to be expected: a new one then has twice the room.</param>
+        /// <param name="grows">Whether more is to be expected: a new one then has twice the room, as far as one goes.</param>
         public static MergedMesh Take(int vertices, int indices, bool coloured, bool grows = true)
         {
             MergedMesh best = null;
             foreach (var m in spare)
                 if (m.Colours != null == coloured && m.VertexRoom >= vertices && m.IndexRoom >= indices && (best == null || m.VertexRoom > best.VertexRoom)) best = m;
-            int times = grows ? 2 : 1;
-            if (best == null) return new MergedMesh(vertices * times, indices * times, coloured);
+            if (best == null) return grows ? new MergedMesh(Twice(vertices, Corners), Twice(indices, Numbers), coloured) : new MergedMesh(vertices, indices, coloured);
             spare.Remove(best);
             spareBytes -= best.Bytes;
             return best;
         }
+
+        /// <summary>One for a mesh that is nearly full, before it is needed, with twice the room as far as one goes. Null: one was made in this frame already, ask again in the next.</summary>
+        /// <param name="vertices">How many corners there are now.</param>
+        /// <param name="indices">How many corner numbers.</param>
+        /// <param name="coloured">Whether its corners have colours.</param>
+        public static MergedMesh Ahead(int vertices, int indices, bool coloured)
+        {
+            if (aheadIn == Time.frameCount) return null;
+            aheadIn = Time.frameCount;
+            return Take(Twice(vertices, Corners), Twice(indices, Numbers), coloured, false);
+        }
+
+        static int Twice(int count, int most) => Mathf.Max(count, Mathf.Min(count * 2, most));
 
         /// <summary>Hands one back.</summary>
         public static void Give(MergedMesh mesh)

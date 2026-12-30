@@ -10,7 +10,12 @@ public class MeshRenderer : Renderer
     static readonly List<MeshRenderer> all = new();
     readonly List<Rid> drawn = new();
     Mesh shape;     // that is drawn
+    Rupture.WeldedGroup group;      // it is drawn as part of this, moved by a bone; null: by itself
+    int bone;
     int moves;      // how often it, or what it hangs under, had moved when it was last put in its place
+
+    /// <summary>It is drawn as part of one mesh, with the other pieces of its object.</summary>
+    internal bool IsTogether => group is not null;
 
     /// <summary>Its object has another mesh than the one that is drawn.</summary>
     internal bool IsStale { get; set; }
@@ -28,7 +33,9 @@ public class MeshRenderer : Renderer
 
         set
         {
+            bool other = base.shadowCastingMode != value;
             base.shadowCastingMode = value;
+            if (group is not null && other) Make();
             foreach (var d in drawn) RS.InstanceGeometrySetCastShadowsSetting(d, Drawn.Shadow(value));
         }
     }
@@ -55,7 +62,8 @@ public class MeshRenderer : Renderer
         shape = GetComponent<MeshFilter>().sharedMesh;
         if (!shape) return;
         var with = sharedMaterials;
-        for (int i = 0; i < with.Length && i < shape.subMeshCount; i++)
+        if (IsEven(transform.lossyScale)) group = shape.Welded?.Seat(shape, with, shadowCastingMode, out bone);
+        for (int i = 0; group is null && i < with.Length && i < shape.subMeshCount; i++)
         {
             if (!with[i]) continue;
             var one = Stage.Show(shape.Of(i, with[i].ownTangents).GetRid());
@@ -69,6 +77,9 @@ public class MeshRenderer : Renderer
         Follow();
     }
 
+    // As wide as high as deep, and no mirror image: a bone turns the light on anything else the wrong way.
+    static bool IsEven(Vector3 scale) => scale.x > 0f && Mathf.Abs(scale.y - scale.x) < scale.x * 1e-3f && Mathf.Abs(scale.z - scale.x) < scale.x * 1e-3f;
+
     /// <summary>Those that moved since the last frame are drawn where they are now.</summary>
     internal static void FollowAll()
     {
@@ -78,8 +89,8 @@ public class MeshRenderer : Renderer
     /// <summary>Once a frame: it is drawn as it is now.</summary>
     protected virtual void Renew()
     {
-        if (IsStale) Make();
-        if (drawn.Count == 0 || !isActiveAndEnabled) return;
+        if (IsStale || (group is not null && shape.Welded is null)) Make();
+        if ((drawn.Count == 0 && group is null) || !isActiveAndEnabled) return;
         shape.Refresh();
         Follow();
     }
@@ -89,15 +100,29 @@ public class MeshRenderer : Renderer
         int now = transform.Moves;
         if (now == moves) return;
         moves = now;
+        if (group is not null)
+        {
+            if (isActiveAndEnabled) group.Move(bone, transform.localToWorldMatrix.G);
+            return;
+        }
+
         var place = transform.localToWorldMatrix.G;
         foreach (var d in drawn) RS.InstanceSetTransform(d, place);
     }
 
-    protected void Free() { foreach (var d in drawn) Stage.Free(d); drawn.Clear(); }
+    protected void Free()
+    {
+        foreach (var d in drawn) Stage.Free(d);
+        drawn.Clear();
+        group?.Free(bone);
+        group = null;
+    }
+
     internal override void OnMade() => all.Add(this);
     internal override void OnShown()
     {
         bool seen = isActiveAndEnabled;
+        if (group is not null) { moves = -1; if (!seen) group.Hide(bone); }
         if (seen) Follow();
         foreach (var d in drawn) RS.InstanceSetVisible(d, seen);
     }

@@ -90,7 +90,24 @@ All notable changes to the Godot version. What changes in the shared code is in 
 - `RuptureBuilding.GlassPieces`: a shot takes out part of a pane, and the rest stays in its frame, cracked.
 - 20 demo scenes with a list to choose from, the automatic tests, a manual of eight pages and a page with every setting.
 
+### Changed
+- The slowest frame of a break is shorter, mostly half as long or less, and nothing looks or falls differently. A tower that comes down: 7 ms where it was 28. Four towers at once: 14 where it
+  was 27. A hundred blocks that break into 3,000 pieces in one frame: 20 where it was 58, and 7 ms on average where it was 13. What was done for it:
+  - The pieces of one object are drawn as one mesh, one draw for each material: 462 draws for those 3,000 pieces, and it was 12,300. What is seen through, has a shader of the game's own or
+    is stretched is drawn piece by piece as before.
+  - Finding the ground under what falls, and making meshes for the graphics card, leaves nothing behind for .NET's garbage collector.
+  - A piece that comes loose takes less of the physics engine: room for 64 contacts, and more as soon as it has them. It was 256 for each.
+  - Where bodies touch is only asked for when a script wants to hear of it.
+  - Meshes that are filled again and again (cracks, bullet marks) keep their memory, and what a projectile asks the physics engine is let go of at once: the garbage collector comes less
+    often, and each time it held up a frame for 4 to 12 ms.
+  - Heaps of rubble: a very large one is drawn as a few meshes, waking one looks up where each part lies once a step, and at the limit on moving parts finding the lightest one takes less
+    than half the time. Four overloaded towers: 19 ms where it was 25.
+  - The manual says which line to put in your `.csproj` so that .NET does not run new code slowly to learn from it (`TieredPGO`): the frame in which four towers break
+    takes 14 ms and not 19. Rupture's own programs have it.
+
 ### Fixed
+- A game could end without warning, once in very many breaks, while the meshes of pieces were made. Godot 4.8's C# lets go of a list by writing to where that list was, and .NET's garbage
+  collector may just have moved it. Meshes are now handed to Godot without letting go of any. A test provokes it: it ended 13 of 40 runs before, and none of 60 now.
 - An object, a building, a charge, a flame, a wind box, a twister, a striker or a watcher that is taken out of the scene and put in again, or moved to another parent, begins
   anew. It stayed as it was left, or did nothing.
 - A mesh of the samples and of the testing hall could be missing, with "Handle is not initialized" in the console: .NET's garbage collector could take it while its node

@@ -54,10 +54,10 @@ A frame while it falls, on an Apple M5 Pro at 1920 x 1080, average and slowest 1
 
 | | Unity | Godot |
 | --- | ---: | ---: |
-| A tower of 12 storeys, some 4,700 pieces | 2.9 / 6.2 | 3.5 / 14.0 |
-| Four such towers at once | 5.1 / 11.7 | 4.5 / 13.7 |
-| One tower, with 24 more that stay up | 3.7 / 7.0 | 3.7 / 14.9 |
-| 100 blocks of concrete, 3,000 pieces | 4.3 / 5.2 | 12.7 / 19.6 |
+| A tower of 12 storeys, some 4,700 pieces | 2.5 / 5.7 | 2.7 / 6.0 |
+| Four such towers at once | 4.5 / 10.2 | 4.0 / 8.7 |
+| One tower, with 24 more that stay up | 3.2 / 6.5 | 3.0 / 6.3 |
+| 100 blocks of concrete, 3,000 pieces | 4.3 / 5.3 | 6.9 / 10.6 |
 <!-- /short -->
 
 [All the numbers](BENCHMARKS.md), how they are measured, and what keeps a new version from being slower than the last.

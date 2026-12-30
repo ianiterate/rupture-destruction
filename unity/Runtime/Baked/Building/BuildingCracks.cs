@@ -78,7 +78,7 @@ namespace Rupture.Baked
             using var perf = RupturePerf.Measure("Cracks.Draw");
             if (building.replay == null) Spread();
             Follow();
-            for (int i = 0; i < MostMeshes && grown.Count > 0; i++) Make(grown[0]);
+            for (int i = 0; i < MostMeshes && grown.Count > 0; i++) MakeOne(grown[0]);
             if (meshes.Count == 0) return;
             MarkDrawing.FollowLight();
             foreach (var (key, mesh) in meshes)
@@ -187,6 +187,8 @@ namespace Rupture.Baked
 
             gone.Clear();
             stale.Remove(Gone);
+            if (stale.Count == 0) return;
+            FindStretches();
             foreach (int key in stale) Make(key);
             stale.Clear();
         }
@@ -241,6 +243,50 @@ namespace Rupture.Baked
             }
         }
 
+        // Lines that follow each other in an element and are in the same mesh.
+        readonly struct Stretch
+        {
+            internal readonly Cracked one;
+            internal readonly int from, end;
+
+            internal Stretch(Cracked one, int from, int end)
+            {
+                this.one = one;
+                this.from = from;
+                this.end = end;
+            }
+        }
+
+        // What goes into each of the meshes that are made anew, found in one go: in a collapse there are dozens in a frame.
+        readonly Dictionary<int, List<Stretch>> stretches = new();
+        readonly Stack<List<Stretch>> spareStretches = new();
+
+        void FindStretches()
+        {
+            foreach (var one in all.Values)
+            {
+                int section = structure.elements[one.element].section, lines = one.rides.Length;
+                if (one.with != ElementBroken)
+                {
+                    AddStretch(KeyOf(one.with, section), new Stretch(one, 0, lines));
+                    continue;
+                }
+
+                for (int s = 0, end; s < lines; s = end)
+                {
+                    for (end = s + 1; end < lines && one.rides[end] == one.rides[s];) end++;
+                    AddStretch(KeyOf(one.rides[s], section), new Stretch(one, s, end));
+                }
+            }
+        }
+
+        void AddStretch(int key, Stretch stretch)
+        {
+            if (!stale.Contains(key)) return;
+            if (!stretches.TryGetValue(key, out var those)) stretches[key] = those = spareStretches.Count > 0 ? spareStretches.Pop() : new List<Stretch>();
+            those.Add(stretch);
+        }
+
         int WithOf(Cracked one)
         {
             if (building.replay == null) return pieces.elementState[one.element];
@@ -250,19 +296,23 @@ namespace Rupture.Baked
 
         int StateOf(int m, int g) => building.replay != null ? building.replay.RideOf(m, g) : pieces.state[g];
 
+        void MakeOne(int key)
+        {
+            stale.Add(key);
+            FindStretches();
+            stale.Clear();
+            Make(key);
+        }
+
         void Make(int key)
         {
             grown.Remove(key);
             MarkMesh.Begin();
-            foreach (var one in all.Values)
+            if (stretches.Remove(key, out var those))
             {
-                int section = structure.elements[one.element].section;
-                if (one.with != ElementBroken)
-                {
-                    if (KeyOf(one.with, section) == key) MarkMesh.Add(one.lines, 0, one.rides.Length);
-                }
-                else
-                    for (int s = 0; s < one.rides.Length; s++) if (KeyOf(one.rides[s], section) == key) MarkMesh.Add(one.lines, s, s + 1);
+                foreach (var part in those) MarkMesh.Add(part.one.lines, part.from, part.end);
+                those.Clear();
+                spareStretches.Push(those);
             }
 
             bool had = meshes.TryGetValue(key, out var mesh);
@@ -285,7 +335,7 @@ namespace Rupture.Baked
         {
             if (all.Count == 0) return;
             Follow();
-            if (grown.Contains(body.id)) Make(body.id);
+            if (grown.Contains(body.id)) MakeOne(body.id);
             if (meshes.TryGetValue(body.id, out var mesh)) mesh.Hand(batch, frame);
         }
 

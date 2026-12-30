@@ -138,20 +138,20 @@ Result: no slower than the earlier run.
 A release build of an empty project, Metal, 1920 x 1080, shadows on, each line a fresh start of the program. An M5 Pro is a fast machine.
 
 <!-- unity -->
-Unity 6.7 with its Universal Render Pipeline, on an Apple M5 Pro, 28 December 2026, the quickest of 5 runs, in ms:
+Unity 6.7 with its Universal Render Pipeline, on an Apple M5 Pro, 30 December 2026, the quickest of 5 runs, in ms:
 
 | What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 blocks of concrete | 300 | 0.2 | 0.6 | 0.9 | 9.9 | 0.3 |
-| 100 blocks | 3,000 | 0.2 | 4.3 | 5.2 | 34 | 1.2 |
-| 200 blocks | 6,000 | 0.3 | 8.1 | 9.9 | 65 | 2.3 |
-| A tower of 12 storeys | 4,796 | 0.2 | 2.9 | 6.2 | 8.7 | 1.1 |
-| Four towers | 19,184 | 0.3 | 5.1 | 11.7 | 16.8 | 1.7 |
-| A tower, 24 more standing by | 4,796 | 0.6 | 3.7 | 7.0 | 8.2 | 1.5 |
-| A tower with 500 bullet marks | 4,796 | 0.6 | 3.3 | 6.7 | 7.8 | 1.2 |
-| An overloaded tower | 4,796 | 0.3 | 5.2 | 9.9 | 10.9 | 1.5 |
-| Four overloaded towers | 19,184 | 0.3 | 8.6 | 21 | 29 | 1.9 |
-| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,796 | 0.9 | 3.3 | 10.8 | 13.2 | 1.3 |
+| 10 blocks of concrete | 300 | 0.2 | 0.6 | 0.7 | 9.7 | 0.2 |
+| 100 blocks | 3,000 | 0.2 | 4.3 | 5.3 | 32 | 1.4 |
+| 200 blocks | 6,000 | 0.2 | 8.1 | 9.8 | 63 | 2.6 |
+| A tower of 12 storeys | 4,796 | 0.2 | 2.5 | 5.7 | 7.4 | 1.1 |
+| Four towers | 19,184 | 0.3 | 4.5 | 10.2 | 12.1 | 1.9 |
+| A tower, 24 more standing by | 4,796 | 0.5 | 3.2 | 6.5 | 7.7 | 1.6 |
+| A tower with 500 bullet marks | 4,796 | 0.5 | 2.9 | 6.2 | 6.7 | 1.1 |
+| An overloaded tower | 4,796 | 0.2 | 4.5 | 8.3 | 9.5 | 1.7 |
+| Four overloaded towers | 19,184 | 0.3 | 7.3 | 16.2 | 22 | 2.1 |
+| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,796 | 0.9 | 3.2 | 12.2 | 13.9 | 1.4 |
 <!-- /unity -->
 
 (The blocks are of 30 pieces each and all break in one frame. The overloaded towers have **Strain** with Safety 1.5, **Bending** and **Large To Small**
@@ -358,7 +358,7 @@ step in which they all go takes about 4 ms, once. Watching takes 0.3 ms a step, 
 
 | To lower | Do this |
 | --- | --- |
-| The stutter when many objects break in one frame | Set **Break Budget** on the [Rupture Manager](components/RuptureManager.md), in ms: objects struck after a frame has spent it break in the next frame. |
+| The stutter when many objects break in one frame | Set **Break Budget** on the [Rupture Manager](components/RuptureManager.md), in ms: objects struck after a frame has spent it break in the next frame. With 6 ms the slowest frame of 100 blocks struck at once is 16 ms, and of 200 too; without it they take 34 and 62. What a script breaks with `Break()` does not wait. |
 | The cost of loose pieces | Fewer **Pieces**. A **Piece Life** with a **Piece End**, so rubble leaves or stops being simulated. **Max Loose Pieces** on the Rupture Manager. **Hold Together**, so a blow frees only what it reaches. |
 | The graphics card's time | Turn **Cast Shadows** off on small breakable things: their pieces take the setting over. Fewer pieces in view: see the row above. |
 | The wait as a level starts, and the memory of objects that stand ready | Press **Save Cut** on objects with many pieces, or untick **Cut Ahead** where a pause at the first blow is fine. Objects are cut a few at a time, in the order they were switched on: `CutNext()` puts what the player comes to next in front. |

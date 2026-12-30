@@ -238,6 +238,13 @@ All notable changes to this package are listed here. The format follows [Keep a 
 - A sliver of a piece could have a normal of no length, which showed as white glare in the break preview and on pieces under bloom. Every normal and tangent is now a unit direction.
 
 ### Changed
+- The slowest frame is shorter when many buildings come down at once, and nothing looks or falls differently. Four towers: 12 ms where it was 17. Four overloaded towers: 22 where it was 29. What was done for it:
+  - The mesh that loose parts are drawn as is made larger before it is full, one such mesh a frame for all buildings. A very large heap is drawn as a few meshes: making one for all of it held up a frame.
+  - At the limit on moving parts, finding the lightest one to make room for a new one takes less than half the time.
+  - Waking a settled heap looks up where each part lies once a step, not once for everything that goes from under it: 5 ms where it was 19 for a large heap.
+  - The pieces round a blow, which do not meet what struck them for a moment, are let go of in one go: under 1 ms where it was 5.
+  - The cracks of all sections that change in a frame are gathered in one pass.
+- An object that breaks asks Unity less in the frame it breaks in: the names of its pieces are known ahead. Nothing looks or falls differently.
 - A bake and a saved cut write the vertex colours of pieces as four bytes in place of four floats, a quarter of the size for the same picture. Colours brighter than 1 stay floats. A new bake makes a coloured building's asset smaller; an old one works as it is.
 - A part of a building with a number of its own in `BreakableElement.pieces` is cut into about that many. They used to be joined up again until each weighed as much as `pieceMass` asks for.
 - An object that breaks costs less in the frame it breaks in: the meshes of its pieces go to the graphics card as they are cut, ahead of the break.

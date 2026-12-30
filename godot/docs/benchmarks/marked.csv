@@ -1,2 +1,2 @@
 objects,pieces,ready_s,standing_ms,break_ms,mean_ms,fps,median_ms,one_percent_worst_ms,worst_ms,gpu_ms,gpu_worst_ms,main_thread_ms,render_thread_ms,physics_ms,draw_calls,batches,set_pass_calls,triangles,shadow_casters,moving_at_end,standing_mb,broken_mb,ms_per_1000_pieces,checksum,chunk_size,chunk_amount,debris
-1,4692,0.008,1.663,0.305,4.767,210,3.925,14.043,21.251,1.979,5.133,3.053,0.1,0.999,85.938,0,0,410305.1,0,1,0,0,0.905,ad99ffd1,1,1,7999
+1,4692,0.006,1.643,0.319,3.69,271,3.851,8.333,9.287,1.571,4.195,2.19,0.089,0.978,85.938,0,0,410393.7,0,1,0,0,0.673,ad99ffd1,1,1,7999

@@ -14,6 +14,8 @@ namespace Rupture.Baked
 
         /// <summary>Every body made so far, by its number. One that carries nothing now waits to be used again.</summary>
         internal readonly List<BakedBody> all = new();
+        /// <summary>The mass of each, kg, by the same number; one that waits weighs more than anything. (Side by side: at the limit all of them are looked at for every new one.)</summary>
+        internal float[] weights = new float[64];
         readonly Stack<BakedBody> spare = new();
         /// <summary>Pieces a striker has just freed do not collide with it for a moment (see BuildingStrikes).</summary>
         internal readonly List<(Collider piece, Collider striker, float until)> spared = new();
@@ -74,6 +76,8 @@ namespace Rupture.Baked
                 body.rb.maxDepenetrationVelocity = 1.5f;
                 body.left = new LeftBody(body);
                 all.Add(body);
+                if (all.Count > weights.Length) System.Array.Resize(ref weights, all.Count * 2);
+                weights[body.id] = float.PositiveInfinity;
             }
             body.transform.SetPositionAndRotation(position, rotation);
             body.gameObject.SetActive(true);
@@ -106,6 +110,7 @@ namespace Rupture.Baked
         {
             if (!body.active) return;
             body.active = false;
+            weights[body.id] = float.PositiveInfinity;
             body.elements.Clear(); body.pieces.Clear();
             body.gameObject.SetActive(false);
             spare.Push(body);
@@ -123,6 +128,7 @@ namespace Rupture.Baked
             body.rb.isKinematic = true;
             body.frozen = true;
             body.frozenAt = now;
+            body.LiesAnew();
             BodyBudget.Stops();
             return true;
         }
@@ -174,13 +180,14 @@ namespace Rupture.Baked
         internal void Rebuild(BakedBody body)
         {
             using var perf = RupturePerf.Measure("Baked.Rebuild");
-            float mass = Collide(body, out var centre);
+            float mass = Collide(body, out Vector3 centre);
             if (mass <= 0f) { Release(body); return; }
-            body.rb.mass = Mathf.Max(1f, mass);
+            body.rb.mass = weights[body.id] = Mathf.Max(1f, mass);
             // (Before it touches anything: the physics only tells of a lasting touch what could hear of it when the touch began.)
             if (mass > LiesHeavy && BakedBuilding.All.Count > 1 && !body.lean) { body.lean = body.gameObject.AddComponent<BakedLean>(); body.lean.body = body; }
             PutOnLayer(body, mass);
             body.rb.centerOfMass = centre;
+            body.LiesAnew();
             body.radius = ReachOf(body, centre);
             body.rb.ResetInertiaTensor();
             body.rb.WakeUp();
@@ -190,6 +197,7 @@ namespace Rupture.Baked
         float Collide(BakedBody body, out Vector3 centre)
         {
             float mass = 0f; Vector3 moment = Vector3.zero;
+            int boxesBefore = body.boxesUsed, hullsBefore = body.hullsUsed;
             body.boxesUsed = 0; body.hullsUsed = 0; body.carries = body.pieces.Count;
             // The whole elements it carries collide as one box per section they belong to (the box round those
             // of them that are here): a falling storey is a handful of boxes, not a thousand.
@@ -221,8 +229,9 @@ namespace Rupture.Baked
 
             foreach (var box in sectionBox.Values) Box(body, box.center, box.size * Within);
             foreach (var box in hanging.Values) Box(body, box.center, box.size * Within);
-            for (int i = body.boxesUsed; i < body.boxes.Count; i++) body.boxes[i].enabled = false;
-            for (int i = body.hullsUsed; i < body.hulls.Count; i++) body.hulls[i].gameObject.SetActive(false);
+            // (Those it did not use before are off already.)
+            for (int i = body.boxesUsed; i < boxesBefore; i++) body.boxes[i].enabled = false;
+            for (int i = body.hullsUsed; i < hullsBefore; i++) body.hulls[i].gameObject.SetActive(false);
             centre = moment / mass;
             return mass;
         }
@@ -252,8 +261,8 @@ namespace Rupture.Baked
             int on = RuptureManager.Instance ? RuptureManager.LayerFor(mass, false) : 0;
             if (on == 0) on = building.layer;
             if (body.gameObject.layer != on) body.gameObject.layer = on;
-            // Every hull, each time: one made just now for a reused body starts on the building's layer.
-            foreach (var h in body.hulls) if (h.gameObject.layer != on) h.gameObject.layer = on;
+            // Every hull it uses, each time: one made just now for a reused body starts on the building's layer.
+            for (int i = 0; i < body.hullsUsed; i++) if (body.hulls[i].gameObject.layer != on) body.hulls[i].gameObject.layer = on;
         }
 
         // How far what a body carries reaches from its centre of mass, m.
@@ -367,11 +376,11 @@ namespace Rupture.Baked
         {
             float now = building.Clock;
             for (int i = spared.Count - 1; i >= 0; i--)
-            {
-                if (spared[i].until > now) continue;
-                if (spared[i].piece && spared[i].striker) Physics.IgnoreCollision(spared[i].piece, spared[i].striker, false);
-                spared.RemoveAt(i);
-            }
+                if (spared[i].until <= now && spared[i].piece && spared[i].striker) Physics.IgnoreCollision(spared[i].piece, spared[i].striker, false);
+            // (In one go: a ball through a storey spares hundreds at once, and each that is taken out by itself moves all the later ones up.)
+            int kept = 0;
+            for (int i = 0; i < spared.Count; i++) if (spared[i].until > now) spared[kept++] = spared[i];
+            spared.RemoveRange(kept, spared.Count - kept);
         }
     }
 }

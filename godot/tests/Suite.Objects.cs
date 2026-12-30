@@ -166,6 +166,54 @@ public partial class Suite
         Check(Mathf.Abs(mass - column.Mass) < column.Mass * 0.02f, $"{column.Mass:F0} kg, its pieces {mass:F0}");
     }
 
+    // The pieces of a column that broke, and which of them are drawn as one mesh.
+    async Task<(int all, int together)> Drawn(RuptureObject column, Material look)
+    {
+        column.GetChild<MeshInstance3D>(0).MaterialOverride = look;
+        column.Set("hold_together", false);
+        Enter(column, Vector3.Zero);
+        await UntilCut(column);
+        column.Break(new Vector3(0f, 1.5f, 0f));
+        await Steps(5);
+        var pieces = Loose(column).Select(p => p.GetComponent<UnityEngine.MeshRenderer>()).ToList();
+        return (pieces.Count, pieces.Count(p => p.IsTogether));
+    }
+
+    /// <summary>The pieces of one object are drawn as one mesh, also when they have moved, and a piece that changes leaves it.</summary>
+    [Test]
+    public async Task PiecesAreDrawnTogether()
+    {
+        Ground();
+        var column = Column();
+        var (all, together) = await Drawn(column, grey);
+        Check(all > 5 && together == all, $"{together} of {all} pieces are drawn together");
+        await Steps(50);
+        var one = Loose(column)[0].GetComponent<UnityEngine.MeshRenderer>();
+        var mesh = one.GetComponent<UnityEngine.MeshFilter>().sharedMesh;
+        mesh.SetVertices(mesh.vertices.Select(v => v * 0.5f).ToArray());
+        await Steps(2);
+        Check(!one.IsTogether, "one that got another shape is drawn by itself");
+        Check(Loose(column).Count(p => p.GetComponent<UnityEngine.MeshRenderer>().IsTogether) == all - 1, "and the others as they were");
+        column.QueueFree();
+        await Steps(3);
+    }
+
+    /// <summary>What would look different as part of one mesh is drawn piece by piece: what is seen through, and shaders of the game's own.</summary>
+    [Test]
+    public async Task SomePiecesAreDrawnByThemselves()
+    {
+        Ground();
+        var looks = new Material[] { new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.Alpha }, new ShaderMaterial { Shader = new Shader { Code = "shader_type spatial;" } } };
+        foreach (var look in looks)
+        {
+            var column = Column();
+            var (all, together) = await Drawn(column, look);
+            Check(all > 5 && together == 0, $"{look.GetType().Name}: {together} of {all} pieces are drawn together");
+            column.Free();
+            await Steps(2);
+        }
+    }
+
     /// <summary>What is fixed at its top hangs on there when its foot is gone.</summary>
     [Test]
     public async Task FoundationBoxHoldsItUp()

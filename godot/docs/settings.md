@@ -145,7 +145,7 @@ In GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$H
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `merge_draws` | on | Draws everything loose or opened up as one mesh per material instead of one draw per piece. Far fewer draw calls in a collapse; the picture is the same, vertex colours included. What is see-through is still drawn by itself, and so is what has a shader of your own; below this setting the inspector says how much of this building that is, and why. |
+| `merge_draws` | on | Draws everything loose or opened up as one mesh per material (a very large heap as a few) instead of one draw per piece. Far fewer draw calls in a collapse; the picture is the same, vertex colours included. What is see-through is still drawn by itself, and so is what has a shader of your own; below this setting the inspector says how much of this building that is, and why. |
 | `shadows` | On | Whether what has come loose or been opened up casts shadows. |
 | `piece_shadow_distance` | 38 | Loose pieces farther from the camera than this (m) cast no shadow. Whole elements and standing structure always do. |
 | `piece_shadow_mass` | 50 | Loose pieces lighter than this (kg) cast no shadow at any distance. |

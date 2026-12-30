@@ -120,7 +120,12 @@ namespace Rupture.Baked
             levels.Build();
         }
 
-        void FixedUpdate() { if (inTurn.Take()) BodyBudget.Keep(); }
+        void FixedUpdate()
+        {
+            if (!inTurn.Take()) return;
+            step++;
+            BodyBudget.Keep();
+        }
 
         void ITakesTurns.TakeTurn()
         {

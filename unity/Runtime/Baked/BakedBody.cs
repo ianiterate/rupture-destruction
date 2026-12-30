@@ -67,6 +67,22 @@ namespace Rupture.Baked
         /// <summary>Where its centre of mass is now, from its transform (right even in the frame it was placed).</summary>
         internal Vector3 Centre => transform.TransformPoint(rb.centerOfMass);
 
+        // Where that was found while it lay frozen, and in which step.
+        Vector3 resting; int restingSince = Never;
+        const int Never = -1;
+
+        /// <summary>The same for one that lies frozen, looked up once a step: a heap that is disturbed asks each part in it hundreds of times.</summary>
+        /// <param name="step">The number of the step.</param>
+        internal Vector3 CentreAsItLies(int step)
+        {
+            if (restingSince == step) return resting;
+            restingSince = step;
+            return resting = Centre;
+        }
+
+        /// <summary>It lies elsewhere than it did, or carries something else.</summary>
+        internal void LiesAnew() => restingSince = Never;
+
         /// <summary>Whether it has come to rest, for more than the moment in which it comes loose or turns back.</summary>
         internal bool Lies => frozen || (quietSince >= 0f && building.Clock - quietSince > 0.1f);
 

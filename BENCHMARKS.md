@@ -12,37 +12,37 @@ What Rupture costs, how that is measured, and what keeps a new version from bein
 <!-- both -->
 ### Unity
 
-Unity 6.7 with its Universal Render Pipeline, on an Apple M5 Pro, 28 December 2026, the quickest of 5 runs, in ms:
+Unity 6.7 with its Universal Render Pipeline, on an Apple M5 Pro, 30 December 2026, the quickest of 5 runs, in ms:
 
 | What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 blocks of concrete | 300 | 0.2 | 0.6 | 0.9 | 9.9 | 0.3 |
-| 100 blocks | 3,000 | 0.2 | 4.3 | 5.2 | 34 | 1.2 |
-| 200 blocks | 6,000 | 0.3 | 8.1 | 9.9 | 65 | 2.3 |
-| A tower of 12 storeys | 4,796 | 0.2 | 2.9 | 6.2 | 8.7 | 1.1 |
-| Four towers | 19,184 | 0.3 | 5.1 | 11.7 | 16.8 | 1.7 |
-| A tower, 24 more standing by | 4,796 | 0.6 | 3.7 | 7.0 | 8.2 | 1.5 |
-| A tower with 500 bullet marks | 4,796 | 0.6 | 3.3 | 6.7 | 7.8 | 1.2 |
-| An overloaded tower | 4,796 | 0.3 | 5.2 | 9.9 | 10.9 | 1.5 |
-| Four overloaded towers | 19,184 | 0.3 | 8.6 | 21 | 29 | 1.9 |
-| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,796 | 0.9 | 3.3 | 10.8 | 13.2 | 1.3 |
+| 10 blocks of concrete | 300 | 0.2 | 0.6 | 0.7 | 9.7 | 0.2 |
+| 100 blocks | 3,000 | 0.2 | 4.3 | 5.3 | 32 | 1.4 |
+| 200 blocks | 6,000 | 0.2 | 8.1 | 9.8 | 63 | 2.6 |
+| A tower of 12 storeys | 4,796 | 0.2 | 2.5 | 5.7 | 7.4 | 1.1 |
+| Four towers | 19,184 | 0.3 | 4.5 | 10.2 | 12.1 | 1.9 |
+| A tower, 24 more standing by | 4,796 | 0.5 | 3.2 | 6.5 | 7.7 | 1.6 |
+| A tower with 500 bullet marks | 4,796 | 0.5 | 2.9 | 6.2 | 6.7 | 1.1 |
+| An overloaded tower | 4,796 | 0.2 | 4.5 | 8.3 | 9.5 | 1.7 |
+| Four overloaded towers | 19,184 | 0.3 | 7.3 | 16.2 | 22 | 2.1 |
+| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,796 | 0.9 | 3.2 | 12.2 | 13.9 | 1.4 |
 
 ### Godot
 
-Godot 4.8 with Forward+, on an Apple M5 Pro, 28 December 2026, the quickest of 5 runs, in ms:
+Godot 4.8 with Forward+, on an Apple M5 Pro, 30 December 2026, the quickest of 5 runs, in ms:
 
 | What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 blocks of concrete | 300 | 0.9 | 1.6 | 2.4 | 5.4 | 1.0 |
-| 100 blocks | 3,000 | 0.9 | 12.7 | 19.6 | 58 | 4.6 |
-| 200 blocks | 6,000 | 1.3 | 27 | 43 | 121 | 5.2 |
-| A tower of 12 storeys | 4,692 | 0.8 | 3.5 | 14.0 | 28 | 1.6 |
-| Four towers | 18,768 | 0.9 | 4.5 | 13.7 | 27 | 2.3 |
-| A tower, 24 more standing by | 4,692 | 1.2 | 3.7 | 14.9 | 29 | 2.1 |
-| A tower with 500 bullet marks | 4,692 | 1.7 | 4.8 | 14.0 | 21 | 2.0 |
-| An overloaded tower | 4,692 | 0.8 | 6.2 | 14.7 | 27 | 2.4 |
-| Four overloaded towers | 18,768 | 0.9 | 8.1 | 22 | 25 | 2.8 |
-| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,692 | 1.5 | 5.7 | 14.3 | 19.0 | 2.4 |
+| 10 blocks of concrete | 300 | 0.9 | 1.0 | 1.3 | 2.8 | 0.9 |
+| 100 blocks | 3,000 | 0.9 | 6.9 | 10.6 | 19.8 | 3.3 |
+| 200 blocks | 6,000 | 0.9 | 13.5 | 22 | 45 | 4.8 |
+| A tower of 12 storeys | 4,692 | 0.8 | 2.7 | 6.0 | 6.9 | 1.3 |
+| Four towers | 18,768 | 0.9 | 4.0 | 8.7 | 13.9 | 1.9 |
+| A tower, 24 more standing by | 4,692 | 1.2 | 3.0 | 6.3 | 7.0 | 1.6 |
+| A tower with 500 bullet marks | 4,692 | 1.6 | 3.7 | 8.3 | 9.3 | 1.6 |
+| An overloaded tower | 4,692 | 0.8 | 5.5 | 11.3 | 14.0 | 2.3 |
+| Four overloaded towers | 18,768 | 0.9 | 6.5 | 15.0 | 18.5 | 2.0 |
+| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,692 | 1.5 | 5.5 | 11.5 | 13.0 | 2.4 |
 <!-- /both -->
 
 How to read them:
