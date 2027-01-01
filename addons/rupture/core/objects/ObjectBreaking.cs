@@ -53,7 +53,7 @@ namespace Rupture
         internal void Break(Vector3 point, Vector3 velocity, float energy)
         {
             using var timed = RupturePerf.Measure("Object.Break");
-            if (target.HasBrokenVersion) { version.Break(point, velocity, energy); throwing.pushed = Vector3.zero; return; }
+            if (target.HasBrokenVersion) { version.Break(point, velocity, energy); throwing.pushed = Vector3.zero; LetCoatsGo(); return; }
             if (!cutting.Complete(point)) return;
             cutting.WaitForCooking();
             looks.Forget();
@@ -61,7 +61,7 @@ namespace Rupture
             if (!target.holdTogether) dents.Struck(point, velocity, energy, Blunt);
             target.IsBroken = true;
             if (target.holdTogether) BreakHeld(point, velocity, energy);
-            else BreakLoose(point, velocity, energy);
+            else { BreakLoose(point, velocity, energy); LetCoatsGo(); }
             throwing.pushed = Vector3.zero;
         }
 
@@ -97,14 +97,74 @@ namespace Rupture
         // object moved), and the blow frees what it can.
         void BreakHeld(Vector3 point, Vector3 velocity, float energy)
         {
+            StandHeld(point, energy);
+            Strike(point, velocity, energy <= 0f ? target.BreakEnergy * 0.25f : energy);
+            // Told only now, so that Pieces already holds what this first blow freed.
+            target.TellBroken(point);
+        }
+
+        // Those that are fixed to this one lose what hung on the pieces that left: at their next update, once for all the blows until then.
+        void LetCoatsGo()
+        {
+            foreach (var one in BreakableObject.Everything)
+                if (one.fixedTo == target && one != target) one.Breaking.backingLeft = true;
+        }
+
+        // Pieces left of what it is fixed to, and it has not looked yet which of its own hung on them.
+        bool backingLeft;
+        // The last frame in which one was put up in pieces. (That takes time, so there is one in a frame.)
+        static int stoodUp;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => stoodUp = -1;
+
+        /// <summary>Lets those of its pieces fall that lost what they were fixed to since it last looked.</summary>
+        internal void FollowBacking()
+        {
+            if (!backingLeft || (held.objects == null && stoodUp == Time.frameCount)) return;
+            backingLeft = false;
+            LoseBacking();
+        }
+
+        void LoseBacking()
+        {
+            if (!target.holdTogether || target.HasBrokenVersion || (target.body && !target.body.isKinematic)) return;
+            if (held.objects == null && !StandInPieces()) return;
+            int before = held.StandingCount;
+            held.LetGo();
+            if (held.StandingCount < before) LetCoatsGo();
+        }
+
+        // It takes no blow, but from here on it stands in pieces. False: it need not, or cannot.
+        bool StandInPieces()
+        {
+            Vector3 middle = sources.ShownBounds().center;
+            if (target.IsBroken || !cutting.Complete(middle)) return false;
+            if (!System.Array.Exists(target.Backing.Stuck(), on => !on)) return false;
+            RuptureManager.BeginBreak();
+            try
+            {
+                cutting.WaitForCooking();
+                looks.Forget();
+                ahead.Check();
+                target.IsBroken = true;
+                stoodUp = Time.frameCount;
+                StandHeld(middle, 0f);
+                target.TellBroken(middle);
+            }
+            finally { RuptureManager.EndBreak(); }
+
+            return true;
+        }
+
+        // Every piece takes the object's place.
+        void StandHeld(Vector3 point, float energy)
+        {
             throwing.FindMiddle();
             held.Stand();
             ahead.Drop();
             for (int i = 0; i < held.objects.Length; i++) dents.Made(i, held.objects[i]);
             whole.Gone(point, energy, false);
-            Strike(point, velocity, energy <= 0f ? target.BreakEnergy * 0.25f : energy);
-            // Told only now, so that Pieces already holds what this first blow freed.
-            target.TellBroken(point);
         }
 
         /// <summary>A blow on it, or on the pieces of it that still hold together. True: something came loose.</summary>
@@ -130,6 +190,7 @@ namespace Rupture
             }
 
             foreach (int group in struck) held.Split(group);
+            LetCoatsGo();
             dents.Struck(point, velocity, energy, Blunt);
             RuptureEvents.RaiseFractured(point, energy, target.Material, volume);
             return true;

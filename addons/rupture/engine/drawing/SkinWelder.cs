@@ -66,7 +66,8 @@ sealed class SkinWelder
 
     void ReadWeights(Godot.Mesh mesh, int sub, int first, int count)
     {
-        using var arrays = mesh.SurfaceGetArrays(sub);
+        using var held = new Still<Godot.Collections.Array>(mesh.SurfaceGetArrays(sub));
+        var arrays = held.It;
         int n = arrays[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array().Length;
         var by = arrays[(int)Godot.Mesh.ArrayType.Bones].AsInt32Array();
         var share = arrays[(int)Godot.Mesh.ArrayType.Weights].AsFloat32Array();

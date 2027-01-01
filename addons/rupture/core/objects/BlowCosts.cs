@@ -39,6 +39,53 @@ namespace Rupture
         internal bool OnlyGives => !target.blowsBreakSteel && !target.IsBroken && target.Material.behaviour == BreakBehaviour.Ductile && !target.HasBrokenVersion;
 
         /// <summary>
+        /// What of a blow counts for it when it is fixed to something: a coat is thin, and by itself so much of it would come off for
+        /// the energy that breaks a wall. It loses about as wide a patch as the hole that same energy makes in what carries it.
+        /// </summary>
+        /// <param name="energy">The blow's energy, J.</param>
+        internal float OfCoat(float energy)
+        {
+            var core = target.Backing.Core;
+            if (core == target || !target.holdTogether) return energy;
+            float wide = Mathf.Max(LeastPatch, HoleIn(ThicknessOf(core), energy, core.Costs.ShatterEnergy) * Wider);
+            return Mathf.Min(energy, EnergyFor(wide, ThicknessOf(target), ShatterEnergy));
+        }
+
+        const float LeastPatch = 0.1f, Wider = 1.15f;       // m; and how much wider the patch is than the hole
+
+        static float ThicknessOf(BreakableObject one)
+        {
+            var size = Geometry.Scaled(one.Solid.Source.bounds, one.transform.lossyScale).size;
+            return Mathf.Max(1e-3f, size[Geometry.Thinnest(size)]);
+        }
+
+        /// <summary>
+        /// How far the hole reaches that a blow makes in a wall, m: what is inside the ball that much energy could break costs its volume, and
+        /// further out the more the further (see <see cref="Of"/>), so that through a thin wall it reaches further than that ball.
+        /// </summary>
+        /// <param name="thick">How thick the wall is, m.</param>
+        /// <param name="energy">The blow's energy, J.</param>
+        /// <param name="perM3">What a cubic metre of it costs, J.</param>
+        internal static float HoleIn(float thick, float energy, float perM3)
+        {
+            float r = RadiusFor(energy, perM3), r2 = r * r;
+            float four = ((8f / 3f * r * r2 / thick) - r2) * r2;
+            return Mathf.Max(r, Mathf.Sqrt(Mathf.Sqrt(Mathf.Max(0f, four))));
+        }
+
+        /// <summary>The other way round: the energy of the blow that makes a hole that wide, J.</summary>
+        /// <param name="reach">How far the hole reaches from its middle, m.</param>
+        /// <param name="thick">How thick the wall is, m.</param>
+        /// <param name="perM3">What a cubic metre of it costs, J.</param>
+        internal static float EnergyFor(float reach, float thick, float perM3)
+        {
+            // (Each round comes nearer, and after these it is within a hundredth.)
+            float four = reach * reach * reach * reach, r = reach;
+            for (int i = 0; i < 12; i++) r = Mathf.Min(reach, Mathf.Pow(3f / 8f * thick * ((r * r * r * r) + four), 0.2f));
+            return perM3 * 4f / 3f * Mathf.PI * r * r * r;
+        }
+
+        /// <summary>
         /// Whether a first blow of this energy breaks it: all of its break energy for one that shatters whole, and enough to free a
         /// piece for one that holds together.
         /// </summary>
@@ -47,7 +94,7 @@ namespace Rupture
             if (OnlyGives) return false;
             if (!target.holdTogether || target.HasBrokenVersion) return energy >= target.BreakEnergy;
             if (cutting.arrays == null || cutting.arrays.Count == 0) return energy >= target.BreakEnergy / pattern.PiecesToCome;
-            foreach (var (cost, _) in Of(point, energy, out _)) if (Affords(energy, cost)) return true;
+            foreach (var (cost, _, _) in Of(point, energy, out _)) if (Affords(energy, cost)) return true;
             return false;
         }
 
@@ -63,11 +110,14 @@ namespace Rupture
         /// What a blow breaks off; nothing if it is too weak. The piece it lands on comes first, if the energy is enough for it,
         /// and the cheapest of the others after it. Small pieces are cheap, so where the pieces are small (round Focus, or where it
         /// is thin) it crumbles, even a little way off and also when the one struck is too much for the blow.
+        /// <para>Of bricks that rest on each other (see <see cref="BreakableObject.looseBricksFall"/>) the nearest come first: one hole, and
+        /// not the half bricks out of the whole wall.</para>
         /// </summary>
         internal List<int> FreedBy(Vector3 point, float energy)
         {
             var costs = Of(point, energy, out int struck);
-            costs.Sort((x, y) => x.cost.CompareTo(y.cost));
+            if (target.OfRestingBricks) costs.Sort((x, y) => x.away.CompareTo(y.away));
+            else costs.Sort((x, y) => x.cost.CompareTo(y.cost));
             int first = costs.FindIndex(c => c.piece == struck);
             if (first > 0 && Affords(energy, costs[first].cost))
             {
@@ -77,7 +127,7 @@ namespace Rupture
 
             var freed = new List<int>();
             float left = energy;
-            foreach (var (cost, piece) in costs)
+            foreach (var (cost, _, piece) in costs)
             {
                 if (!Affords(left, cost)) break;
                 left = Mathf.Max(0f, left - cost);
@@ -89,16 +139,17 @@ namespace Rupture
 
         // What each piece that still holds costs a blow. The one it lands on costs its own volume and no more; any other
         // costs its volume inside the ball that much energy could break, and more the further outside it lies.
-        List<(float cost, int piece)> Of(Vector3 point, float energy, out int struck)
+        // (away: how far it is, in reaches of that ball.)
+        List<(float cost, float away, int piece)> Of(Vector3 point, float energy, out int struck)
         {
             float perM3 = ShatterEnergy, reach = Mathf.Max(0.05f, RadiusFor(energy, perM3));
             struck = StruckPiece(point, reach);
-            var costs = new List<(float cost, int piece)>();
+            var costs = new List<(float cost, float away, int piece)>();
             for (int i = 0; i < cutting.arrays.Count; i++)
             {
                 if (!held.Holds(i)) continue;
                 float d = i == struck ? 0f : Vector3.Distance(held.PlaceOf(i).MultiplyPoint3x4(cutting.arrays[i].Centre), point) / reach;
-                costs.Add((perM3 * cutting.arrays[i].volume * Mathf.Max(1f, d * d), i));
+                costs.Add((perM3 * cutting.arrays[i].volume * Mathf.Max(1f, d * d), d, i));
             }
             return costs;
         }

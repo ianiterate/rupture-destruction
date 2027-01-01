@@ -18,6 +18,7 @@ namespace Rupture
         PieceMaker maker;
         BreakingAgain again;
         ObjectFooting footing;
+        ObjectBacking backing;
         HeldPieces held;
         ObjectCracks cracks;
         ObjectDents dents;
@@ -43,6 +44,9 @@ namespace Rupture
 
         internal ObjectCutting Cutting => cutting ??= new ObjectCutting(this);
 
+        /// <summary>Whether it is brick that stands by resting on what is under it (see <see cref="looseBricksFall"/>).</summary>
+        internal bool OfRestingBricks => looseBricksFall && holdTogether && Material.behaviour == BreakBehaviour.Masonry;
+
         internal PieceBones Bones => bones ??= new PieceBones(this);
 
         internal PieceThrow Throwing => throwing ??= new PieceThrow(this);
@@ -54,6 +58,8 @@ namespace Rupture
         internal BreakingAgain Again => again ??= new BreakingAgain(this);
 
         internal ObjectFooting Footing => footing ??= new ObjectFooting(this);
+
+        internal ObjectBacking Backing => backing ??= new ObjectBacking(this);
 
         internal HeldPieces Held => held ??= new HeldPieces(this);
 

@@ -48,7 +48,8 @@ static class Sweep
         ask.Motion = Godot.Vector3.Zero;
         ask.Transform = at.Translated((way * (free[1] * reach)).G);
         ask.Margin = Touch;
-        using var there = Physics.Direct.GetRestInfo(ask);
+        using var held = new Still<Godot.Collections.Dictionary>(Physics.Direct.GetRestInfo(ask));
+        var there = held.It;
         if (there.Count == 0 || Adopted.Shape(there[Touched.Body].AsRid(), there[Touched.Shape].AsInt32()) is not { } with) return false;
         met = new RaycastHit { collider = with, point = Vector3.From(there[Touched.RestPoint].AsVector3()), normal = Vector3.From(there[Touched.Normal].AsVector3()), distance = free[0] * reach };
         return true;

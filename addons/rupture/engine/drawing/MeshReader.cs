@@ -16,7 +16,8 @@ static class MeshReader
         var mesh = new Mesh { name = name };
         for (int sub = 0; sub < from.GetSurfaceCount(); sub++)
         {
-            using var arrays = from.SurfaceGetArrays(sub);
+            using var held = new Still<Godot.Collections.Array>(from.SurfaceGetArrays(sub));
+            var arrays = held.It;
             var at = arrays[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array();
             var side = arrays[(int)Godot.Mesh.ArrayType.Normal].AsVector3Array();
             var uv = arrays[(int)Godot.Mesh.ArrayType.TexUV].AsVector2Array();
@@ -52,7 +53,8 @@ static class MeshReader
     {
         if (!HasTriangles(mesh, sub)) return 0;
         if (mesh is ArrayMesh own) return (own.SurfaceGetArrayIndexLen(sub) is var corners and > 0 ? corners : own.SurfaceGetArrayLen(sub)) / 3;
-        using var arrays = mesh.SurfaceGetArrays(sub);
+        using var held = new Still<Godot.Collections.Array>(mesh.SurfaceGetArrays(sub));
+        var arrays = held.It;
         int indices = arrays[(int)Godot.Mesh.ArrayType.Index].AsInt32Array().Length;
         return (indices > 0 ? indices : arrays[(int)Godot.Mesh.ArrayType.Vertex].AsVector3Array().Length) / 3;
     }

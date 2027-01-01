@@ -59,12 +59,19 @@ namespace Rupture
             return float.IsInfinity(reduced) ? 0f : 0.5f * reduced * speed * speed;
         }
 
+        /// <summary>The energy of a blow on one of its pieces, J: of a coat that is still on its wall no more than its share (see <see cref="BlowCosts.OfCoat"/>).</summary>
+        internal float OnAPiece(Rigidbody piece, Rigidbody striker, float speed)
+        {
+            float energy = BlowEnergy(piece, striker, speed);
+            return piece && !piece.isKinematic ? energy : costs.OfCoat(energy);
+        }
+
         /// <summary>A collision breaks it if it brings enough, with what earlier blows left.</summary>
         internal void Collided(in Meeting met)
         {
             if (!target.breakOnCollision || target.IsBroken || Time.time < target.quietUntil || !BrokenBy(met.theirs)) return;
             var striker = met.Striker;
-            float blow = BlowEnergy(striker, met.closing.magnitude), energy = blowDamage.With(blow);
+            float blow = costs.OfCoat(BlowEnergy(striker, met.closing.magnitude)), energy = blowDamage.With(blow);
             if (!costs.Enough(met.point, energy))
             {
                 TooWeak(met.point, blow, energy, striker);
@@ -79,7 +86,7 @@ namespace Rupture
         internal bool Met(Rigidbody striker, Vector3 point, float closingSpeed)
         {
             if (target.IsBroken || !BrokenBy(striker)) return false;
-            float blow = BlowEnergy(striker, closingSpeed), energy = blowDamage.With(blow);
+            float blow = costs.OfCoat(BlowEnergy(striker, closingSpeed)), energy = blowDamage.With(blow);
             if (!costs.Enough(point, energy)) { TooWeak(point, blow, energy, striker); return false; }
             // A real striker: the pieces are freed just before it arrives and it meets them by contact.
             waiting.BreakSoon(point, Vector3.zero, energy);
@@ -140,7 +147,7 @@ namespace Rupture
             // Its share of the blast is what reaches its nearest surface.
             float away = Colliders.Nearest(target, point, out var at);
             if (away > radius) return 0f;
-            float share = RuptureBlast.Share(energy, away, radius);
+            float share = costs.OfCoat(RuptureBlast.Share(energy, away, radius));
             if (!costs.Enough(at, share))
             {
                 cracks.Struck(at, share, costs.Least);
@@ -159,7 +166,7 @@ namespace Rupture
             float away = held.Nearest(point, out var at);
             if (away > radius) return 0f;
             int before = maker.spawned.Count;
-            Strike(at, Vector3.zero, RuptureBlast.Share(energy, away, radius));
+            Strike(at, Vector3.zero, costs.OfCoat(RuptureBlast.Share(energy, away, radius)));
             for (int i = before; i < maker.spawned.Count; i++) thrown.Add(maker.spawned[i]);
             return maker.FreedMass(before);
         }

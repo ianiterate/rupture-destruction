@@ -40,6 +40,12 @@ public partial class RuptureObject : RuptureMeshNode
     /// <summary>Drawn on the faces that breaking opens. Empty: a rough grey, and for glass its own surface.</summary>
     [Export] public Godot.Material Inside { get; set; }
 
+    /// <summary>
+    /// What this one is fixed to, as tiles are to plaster and plaster is to a wall. A piece of it holds on while there is enough of that behind it, and
+    /// falls when that is gone; it does not stand on its own base. Each breaks by itself, as tough as its own material. With Hold Together.
+    /// </summary>
+    [Export] public RuptureObject FixedTo { get; set; }
+
     /// <summary>The object in play, with everything Rupture can do to it; null in the editor and when it has no mesh.</summary>
     public BreakableObject Live => Here as BreakableObject;
 
@@ -119,11 +125,20 @@ public partial class RuptureObject : RuptureMeshNode
         RuptureMeltable.Under(this)?.Join(made);
         Loop.Release();
         Body.Weigh(live.Mass);
+        Fix(live);
         live.Broken += (_, at) => EmitSignal(SignalName.Broken, at.G);
         live.Damaged += (_, damage) => EmitSignal(SignalName.Damaged, damage);
         live.Sliced += (_, parts) => EmitSignal(SignalName.Sliced, parts.Count);
         live.Restored += _ => EmitSignal(SignalName.Restored);
         Physics.SyncTransforms();
+    }
+
+    // (What it is fixed to may enter the scene after it.)
+    void Fix(BreakableObject live)
+    {
+        if (FixedTo is not { } to || to == this) return;
+        if (to.Live) live.fixedTo = to.Live;
+        else to.Connect(Node.SignalName.Ready, Callable.From(() => { if (live && to.Live) live.fixedTo = to.Live; }), (uint)ConnectFlags.OneShot);
     }
 
     // Gives a breakable object all that was set here: in play, and for a look at its pieces in the editor.

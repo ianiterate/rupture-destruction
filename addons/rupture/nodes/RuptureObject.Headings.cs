@@ -11,6 +11,7 @@ public partial class RuptureObject
             nameof(BreakableObject.damageAddsUp), nameof(BreakableObject.ignoreBelow), nameof(BreakableObject.openSpeed),
             nameof(BreakableObject.breakAgain), nameof(BreakableObject.againPieces), nameof(BreakableObject.againMinSize),
         }),
+        ("Brick", new[] { nameof(BreakableObject.looseBricksFall), nameof(BreakableObject.bricksStickOut) }),
         ("The cut", new[]
         {
             nameof(BreakableObject.cutAhead), nameof(BreakableObject.seed), nameof(BreakableObject.focus), nameof(BreakableObject.focusStrength), nameof(BreakableObject.focusSize),

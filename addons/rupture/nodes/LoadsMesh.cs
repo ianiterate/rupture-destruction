@@ -136,7 +136,8 @@ sealed class LoadsMesh
 
     static void Add(ArrayMesh to, Sheet sheet, Mesh.PrimitiveType kind)
     {
-        using var arrays = new Godot.Collections.Array();
+        using var held = new UnityEngine.Still<Godot.Collections.Array>(new());
+        var arrays = held.It;
         arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = sheet.points.ToArray();
         arrays[(int)Mesh.ArrayType.Color] = sheet.tints.ToArray();

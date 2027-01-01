@@ -24,6 +24,9 @@ sealed class Many
     /// <summary>How many are on screen: what was sent last.</summary>
     internal int Shown => Math.Max(visible, 0);
 
+    /// <summary>Whether it does without the light that comes back.</summary>
+    internal bool IsPlain { get; private set; }
+
     internal Many(ArrayMesh mesh, Material material, bool shadow, bool tinted = false)
     {
         this.tinted = tinted;
@@ -41,6 +44,7 @@ sealed class Many
     /// <summary>Leaves the light that comes back from what stands around out of it: that is worked out for each pixel, and hundreds of soft ones lie over each other.</summary>
     internal void Plain()
     {
+        IsPlain = true;
         RS.InstanceGeometrySetFlag(shown, RS.InstanceFlags.UseBakedLight, false);
         RS.InstanceGeometrySetFlag(shown, RS.InstanceFlags.UseDynamicGI, false);
     }

@@ -1,5 +1,6 @@
 #if TOOLS
 using Godot;
+using Rupture.Editor;
 
 namespace Rupture.EditorSide;
 
@@ -60,10 +61,23 @@ public partial class BuildingInspector : EditorInspectorPlugin
         if (editor == null) return false;
         editor.TooltipText = says;
         AddPropertyEditor(name, editor);
+        // (What it can bring down, under the last of the two that shows.)
+        if (@object is RuptureBuilding { Structure.Data.Length: > 0 } bricks && name == (bricks.Asks<Baked.BakedBuilding>().looseBricksFall ? "bricks_stick_out" : "loose_bricks_fall") && bricks.Structure.Read() is { } brick)
+            AddCustomControl(new Label { Text = BrickCount.Of(brick).Describe(), AutowrapMode = TextServer.AutowrapMode.WordSmart });
+        if (@object is RuptureWallLayer layer && Unset(layer, name) is { } unset) AddCustomControl(new Label { Text = unset, AutowrapMode = TextServer.AutowrapMode.WordSmart });
         // (What of it is merged, what is not and why: right under the setting.)
         if (@object is RuptureBuilding { Structure.Data.Length: > 0 } building && name == "merge_draws" && building.Asks<Baked.BakedBuilding>().mergeDraws && building.Structure.Read() is { } baked)
             AddCustomControl(new Label { Text = UnmergedParts.Of(baked).Describe(), AutowrapMode = TextServer.AutowrapMode.WordSmart });
         return true;
     }
+
+    // What a setting of a layer means that is left empty or at 0.
+    static string Unset(RuptureWallLayer layer, string setting) => setting switch
+    {
+        nameof(RuptureWallLayer.Thickness) when layer.Thickness <= 0f => LayerWords.Rest,
+        nameof(RuptureWallLayer.Matter) when layer.Matter == null => LayerWords.NoMaterial,
+        nameof(RuptureWallLayer.Joints) when layer.Joints == null => LayerWords.NoJoints(layer.Matter?.Named().behaviour == BreakBehaviour.Masonry),
+        _ => null,
+    };
 }
 #endif

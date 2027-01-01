@@ -47,7 +47,7 @@ godot --headless --path . res://addons/rupture/command/command.tscn -- check res
 
 The file is written beside the scene (`level_House_baked.res`) and set as `Structure`. Bake again after any part is moved, added, removed or made of something
 else. Read what the bake prints: "nothing joins these to the ground" names each part that floats, with its weight. Move it against what should hold it, or make it a
-decoration. An exported game bakes nothing.
+decoration. An exported game bakes nothing by itself; a script can: `building.BakeParts()` before `add_child(building)`, some seconds for a tower.
 
 Copies of a building share one baked file: give them the same `Structure`, or instance the same scene.
 
@@ -98,6 +98,7 @@ Leave the settings alone unless the task is about the look, and change one at a 
 | A block that is cut off rolls away whole, like a box | `topple_landing` 0, `break_speed` 1, `break_reach` 0.6, `split_above` 1.5, `crush_above` 2.5, `crush_depth` 1 |
 | A tall part splits upright over its whole height as it lands | `landing_crack_reach` 4 to 6: only that much of it cracks |
 | A block that falls cracks at odd angles, is ground to crumbs, or lies on the ground as one large part | `large_to_small` on: whole floors and lengths of wall come off, then single walls and slabs, then small pieces. Bake a building from before this version again. It makes more loose bodies |
+| Bricks hang in the air above a hole | `loose_bricks_fall` on (`bricks_stick_out` 0.25 m): brick stands only on what is under it. No new bake. It is on for a building made with Rupture > A Building, and **off for one that was there already, one from Add Node and one a script makes**. Floors and lintels are left out. It costs more, for more falls; the inspector says how many bricks are joined: up to 700 is fine, above that measure |
 | A house still stands on its own rubble | `rubble_carries` (10) down, `crush_depth` up |
 | Something hangs in the air above the rubble | `boxes_apart` (24) up |
 | Too much fine stuff, or too little | `chunk_size`, `chunk_amount`, `debris_below`: the picture, never how it falls (`debris_below` does) |

@@ -1,6 +1,6 @@
 ---
 name: rupture-godot-breakable-object
-description: Make one mesh breakable with Rupture's RuptureObject in Godot and set how it breaks. Covers adding it in a scene file or from GDScript, fracture patterns and piece count, hold_together, breaking from code, damage that adds up, pieces that break again or vanish, saved cuts, animated meshes with a skeleton, decoration and restoring. Use for a crate, column, pane of glass, statue, rock, prop or character that should shatter, crumble or break apart.
+description: Make one mesh breakable with Rupture's RuptureObject in Godot and set how it breaks. Covers adding it in a scene file or from GDScript, fracture patterns and piece count, hold_together, breaking from code, damage that adds up, pieces that break again or vanish, saved cuts, animated meshes with a skeleton, decoration, restoring, brick walls whose loose bricks fall, and walls in layers (tiles on plaster on brick). Use for a crate, column, pane of glass, statue, rock, prop or character that should shatter, crumble or break apart.
 ---
 
 # One object that breaks
@@ -50,6 +50,32 @@ The pattern comes with the matter, unless the object has its own: `own_style = t
 - `unevenness` mixes big and small, `crack_width` opens visible cracks, `clusters` joins pieces into larger lumps.
 - **A honeycomb that fits a model**: pattern 9, `axis_mode` 0 (fixed), `axis` the way the cells run, `cell_size` the length of one side in metres (`pieces` then does nothing),
   `offset` moves it, `jitter` 0 is a true honeycomb. The middle of a cell lies on the object's pivot.
+
+## Brick walls and coats
+
+- `loose_bricks_fall` (Masonry matter with `hold_together`, off by default): a brick stands only on what is under it, or up to `bricks_stick_out` (0.25 m) out from one beside
+  it, and never hangs from those above. Turn it on for a brick wall. The preset `brick` breaks into plates: for bricks set `own_style` and `pattern` 6 too. Arches and the bricks over openings stay until what they lean on goes.
+- `FixedTo`: the RuptureObject a coat hangs on (tiles to plaster, plaster to brick). A piece of the coat falls when too little of what is behind it is left.
+- A plain wall into tiles, plaster and brick: put a `RuptureLayers` round its closed mesh (in the editor: select the wall, Rupture > A Wall in Layers) and list `Layers` (`RuptureWallLayer`: `Thickness`, 0 for the one that takes the rest, `Matter`, `Surface`, `Pieces`). It parts the wall as the scene starts; `Parts` are the RuptureObjects.
+  Wait for `IsReady` before the first blow. `Toughness` below 1 breaks more easily (tiles 0.5, plaster 0.3). `Joints` (a `RuptureBricks`) gives tiles or bricks of a
+  size; empty, brick breaks along joints of 20 x 7 cm and anything else into irregular pieces. The front is the mesh's -Z side when it is thin along Z (else the side
+  with the lower numbers of its thinnest axis); `OtherSide` turns it. A blow by code acts on one layer: call it on each of `Parts`. Each layer is one more object to
+  draw and break: use it where a player comes close. In a brick layer `loose_bricks_fall` is always on. With `Joints`, `Pieces` does nothing. `Joints` are for standing walls:
+  on a floor leave them empty. A RuptureLayers has no saved cut.
+
+```gdscript
+var wall := RuptureLayers.new()
+var list := RuptureLayers.Usual()          # tiles 0.01 m, plaster 0.02 m, brick: the rest
+list[0].Surface = tiles_look; list[1].Surface = plaster_look; list[2].Surface = brick_look
+var joints := RuptureBricks.new()          # whole square tiles of 20 cm:
+joints.TileSize = 1.0                      # this is how large the texture is on the wall, m, not one tile
+joints.Rows = 5; joints.BricksInARow = 5; joints.RowOffset = 0.0; joints.Variation = 0.0
+list[0].Joints = joints
+wall.Layers = list
+wall.add_child(wall_mesh)                  # a closed MeshInstance3D with thickness, without a parent yet
+add_child(wall)                            # last: it is parted now
+while not wall.IsReady: await get_tree().physics_frame
+```
 
 ## Break it from code
 

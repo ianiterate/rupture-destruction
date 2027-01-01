@@ -1,5 +1,6 @@
 // Shared with Rupture for Unity: change it there.
 #pragma warning disable
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Rupture
@@ -43,6 +44,10 @@ namespace Rupture
         [Tooltip("Vehicles: space cleared above the hull, m.")]
         public float headroom = 0.4f;
 
+        // What a sweep met: each thing, how near the nearest of it is, and the hits on it in the order they were given.
+        static readonly List<(IRuptureTarget thing, float near, int at)> met = new();
+        static readonly Dictionary<IRuptureTarget, float> nearestOf = new();
+        static readonly System.Comparison<(IRuptureTarget thing, float near, int at)> nearestThingFirst = (a, b) => (a.near, a.at).CompareTo((b.near, b.at));
         static readonly Turns<RuptureProjectile> turns = new();
         int ITakesTurns.Place { get; set; }
 
@@ -133,9 +138,12 @@ namespace Rupture
         {
             float reach = -1f, nearest = float.MaxValue;
             bool broke = false;
-            foreach (var hit in hits)
+            Sort(hits);
+            for (int i = 0; i < met.Count; i++)
             {
-                var other = hit.collider.GetComponentInParent<IRuptureTarget>();
+                var hit = hits[met[i].at];
+                // (Asked anew: what the last blow broke may have handed this over to another.)
+                var other = hit.collider ? hit.collider.GetComponentInParent<IRuptureTarget>() : null;
                 if (other == null) continue;
                 if (reach < 0f) reach = Reach(way);
                 if (!other.StruckBy(body, hit.point, hit.normal, Mathf.Abs(Vector3.Dot(v, hit.normal)), reach)) continue;
@@ -146,6 +154,34 @@ namespace Rupture
             }
 
             return broke;
+        }
+
+        // The nearest thing first, for the wall in front takes the blow before the one behind it: Unity gives them in no order. What it
+        // hits of one thing stays in the order given.
+        static void Sort(RaycastHit[] hits)
+        {
+            met.Clear();
+            nearestOf.Clear();
+            for (int i = 0; i < hits.Length; i++)
+            {
+                var thing = hits[i].collider.GetComponentInParent<IRuptureTarget>();
+                if (thing == null) continue;
+                nearestOf[thing] = Mathf.Min(hits[i].distance, nearestOf.TryGetValue(thing, out float near) ? near : float.MaxValue);
+                met.Add((thing, 0f, i));
+            }
+
+            if (nearestOf.Count < 2) return;
+            float last = float.MinValue;
+            bool inOrder = true;
+            for (int i = 0; i < met.Count; i++)
+            {
+                float near = nearestOf[met[i].thing];
+                met[i] = (met[i].thing, near, met[i].at);
+                inOrder &= near >= last || met.FindIndex(m => m.thing == met[i].thing) < i;
+                last = Mathf.Max(last, near);
+            }
+
+            if (!inOrder) met.Sort(nearestThingFirst);
         }
 
         /// <summary>How far ahead of a body its way is cleared in one step, m: a little farther than it goes.</summary>

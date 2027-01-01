@@ -22,7 +22,7 @@ namespace Rupture
         {
             if (!owner || !owner.Blows.BrokenBy(striker) || owner.Blows.Counted(striker)) return false;
             var mine = GetComponentInParent<Rigidbody>();
-            return owner.Strike(point, Vector3.zero, ObjectBlows.BlowEnergy(mine, striker, closingSpeed));
+            return owner.Strike(point, Vector3.zero, owner.Blows.OnAPiece(mine, striker, closingSpeed));
         }
 
         /// <inheritdoc />
@@ -40,7 +40,7 @@ namespace Rupture
         /// <inheritdoc />
         void IStruck.Struck(in Meeting blow)
         {
-            if (owner) owner.Strike(blow.point, Vector3.zero, ObjectBlows.BlowEnergy(GetComponentInParent<Rigidbody>(), blow.Striker, blow.closing.magnitude));
+            if (owner) owner.Strike(blow.point, Vector3.zero, owner.Blows.OnAPiece(GetComponentInParent<Rigidbody>(), blow.Striker, blow.closing.magnitude));
         }
 
         // Two parts of the same object meeting both hear of it: only one of them strikes, the moving one first. Whether that is the other one.

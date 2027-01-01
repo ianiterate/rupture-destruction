@@ -156,6 +156,15 @@ namespace Rupture
         /// <summary>A blow breaks off only what its energy can free around the point struck; the rest holds together, and stands while it still rests on its base. Off: the whole object breaks at once.</summary>
         [Tooltip("A blow breaks off only what its energy can free around the point struck; the rest holds together, and stands while it still rests on its base. Off: the whole object breaks at once.")]
         public bool holdTogether = true;
+        /// <summary>What this one is fixed to, as tiles are to plaster and plaster is to a wall. A piece of it holds on while there is enough of that behind it, and falls when that is gone; it does not stand on its own base. Each breaks by itself, as tough as its own material. Whatever strikes hard makes a hole here about as large as in what is behind it. With <see cref="holdTogether"/>. Set it before the object is struck.</summary>
+        [Tooltip("What this one is fixed to, as tiles are to plaster and plaster is to a wall. A piece of it holds on while there is enough of that behind it, and falls when that is gone; it does not stand on its own base. Each breaks by itself, as tough as its own material. Whatever strikes hard makes a hole here about as large as in what is behind it. With Hold Together. Set it before the object is struck.")]
+        public BreakableObject fixedTo;
+        /// <summary>Of brick (a material that is Masonry), with <see cref="holdTogether"/>: a brick stands only while it rests on what is under it, or leans out a little from one beside it (see <see cref="bricksStickOut"/>). It never hangs from those above. An arch, or the bricks over a window, stay as they were built until what they lean on is gone. Concrete, steel and timber are not touched by this. On for one added in the Editor. Off: a brick stays while it touches one that stands, on any side.</summary>
+        [Tooltip("Of brick (a material that is Masonry), with Hold Together: a brick stands only while it rests on what is under it, or leans out a little from one beside it (see Bricks Stick Out). It never hangs from those above. An arch, or the bricks over a window, stay as they were built until what they lean on is gone. Concrete, steel and timber are not touched by this. On for one added in the Editor. Off: a brick stays while it touches one that stands, on any side.")]
+        public bool looseBricksFall;
+        /// <summary>With <see cref="looseBricksFall"/>: how far bricks may stick out over nothing, m, from the middle of the last that rests on something. About one brick: 0.25. More for large stones.</summary>
+        [Min(0f), Tooltip("With Loose Bricks Fall: how far bricks may stick out over nothing, m, from the middle of the last that rests on something. About one brick: 0.25. More for large stones.")]
+        public float bricksStickOut = 0.25f;
         /// <summary>Use the pattern set here instead of its material's.</summary>
         [Tooltip("Use the pattern set here instead of its material's.")]
         [UnityEngine.Serialization.FormerlySerializedAs("ownPattern")]

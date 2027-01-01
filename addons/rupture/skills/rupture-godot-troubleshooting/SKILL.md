@@ -48,6 +48,7 @@ Or lower `pieces`, or do not strike it before `IsReady`. With `cut_ahead` off ev
 | A building falls as the game starts | Nothing stands on the ground or parts do not touch: lower it, raise `GroundHeight` or `ContactGap`, bake again. |
 | It breaks the old way after an edit | The bake or the saved cut is out of date: do it again. |
 | Part of a building hangs in the air | It is still joined to something standing, or lies in a `RuptureFoundationBox`. |
+| Bricks hang in the air above a hole | `loose_bricks_fall` on, on the RuptureBuilding (group Brick; no new bake) or the RuptureObject (needs `hold_together`). It is off for a building that was there already, one from Add Node and one a script makes. The matter must be Masonry, such as the preset `brick`. It costs more where much brick comes down at once: `rupture-godot-buildings` says how to tell. |
 | A bridge deck hangs over a missing pier | `strain` and `bending` on. |
 | Hollow pieces, a missing side, a failed cut | The mesh is open or passes through itself: `close_holes`, `sheet_thickness` for a sheet, `separate_islands`, or clean the mesh. |
 | All of it crumbles from one hit | `hold_together` is off. |

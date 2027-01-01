@@ -223,4 +223,20 @@ sealed class MeshMaker
         Godot.Vector3 across = (e * t.Y - f * s.Y) / turn, down = (f * s.X - e * t.X) / turn;
         foreach (int k in stackalloc[] { a, b, c }) { along[k] += across; up[k] -= down; }
     }
+
+    /// <summary>A mesh of ours as one of Godot's, with what each part of it wears.</summary>
+    /// <param name="mesh">The mesh.</param>
+    /// <param name="looks">For each of its sub-meshes.</param>
+    internal static ArrayMesh Whole(Mesh mesh, Material[] looks)
+    {
+        var drawn = new ArrayMesh { ResourceName = mesh.name };
+        for (int sub = 0; sub < looks.Length; sub++)
+        {
+            int before = drawn.GetSurfaceCount();
+            Fill(drawn, mesh, sub, false);
+            if (drawn.GetSurfaceCount() > before) drawn.SurfaceSetMaterial(before, looks[sub]?.look);
+        }
+
+        return drawn;
+    }
 }

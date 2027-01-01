@@ -52,6 +52,7 @@ namespace Rupture.Baked
         {
             using var perf = RupturePerf.Measure("Baked.SolveSupport");
             int held = links.MarkHeld();
+            building.brickRest.Unmark(held);
             using var kept = ListPool<int>.Get(out var island);
             for (int g = 0; g < links.mark.Length; g++)
             {
