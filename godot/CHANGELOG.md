@@ -3,6 +3,15 @@
 All notable changes to the Godot version. What changes in the shared code is in the Unity version's changelog
 (`../unity/CHANGELOG.md`) and holds here too.
 
+## [0.4.1] - 2027-01-01
+
+### Changed
+- The licence names the price of a company licence: $249, once, for everyone in the company and all its projects. Before, a company had to write for it.
+
+### Fixed
+- "gchandle.is_released()" and "Handle is not initialized", now and then, when a bake or a matter was loaded again: Rupture keeps hold of its own resources
+  for as long as the game uses them.
+
 ## [0.4.0] - 2026-12-31
 
 ### Added

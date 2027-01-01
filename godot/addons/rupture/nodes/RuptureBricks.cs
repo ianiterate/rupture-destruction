@@ -16,6 +16,9 @@ public partial class RuptureBricks : Resource
     float tile = 1f, shift = 0.5f, uneven = 0.1f;
     int up = 14, along = 5, start = 1;
 
+    /// <summary>Initializes a new instance of the <see cref="RuptureBricks"/> class.</summary>
+    public RuptureBricks() => Kept.Add(this);
+
     /// <summary>The height map of the wall's texture, one tile of it: where it is dark there is mortar. Empty: a plain bond, as the numbers below say.</summary>
     [Export] public Texture2D HeightMap { get => heights; set { heights = value; Forget(); NotifyPropertyListChanged(); } }
 

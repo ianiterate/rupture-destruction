@@ -13,7 +13,7 @@ One licence is for one person, for all their projects, with no end date. In a te
 The receipt or invoice from itch.io is your proof that you paid. Keep it. There is no key to enter, and Rupture never checks.
 
 **3. Companies**
-A company that earned EUR 500,000 or more last year needs a company licence instead. Write to ian.deherdt@it-erate.be.
+A company that earned EUR 500,000 or more in revenue last year needs a company licence instead: $249, once, for everyone in the company and all its projects, at https://ianthedev.itch.io/rupture. If you bought the $15 licence and grow past that amount later, you only need the company licence for what you release after that.
 
 **4. Games and apps**
 A game or app made with Rupture is yours. You owe no share of what it earns. It may contain Rupture only as a working part of it, not as something others can take out and build with. What you released with a licence stays allowed for good.

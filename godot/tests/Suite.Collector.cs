@@ -145,4 +145,53 @@ public partial class Suite
         Check(right == Times, $"{right} of {Times} answers are whole");
         Check(spoilt == 0, $"{spoilt} numbers of others were written over");
     }
+
+    /// <summary>
+    /// A matter that is loaded, let go of and loaded again while .NET clears away all it can: each time it is whole. (Where Godot finds the C# half of it
+    /// gone it says so as an error, or what is loaded is not ours any more.)
+    /// </summary>
+    [Test]
+    public async Task AResourceOutlivesTheCollector()
+    {
+        // (One of its own: Rupture holds its own matters anyway.)
+        const int Times = 20000;
+        string path = System.IO.Path.Combine(OS.GetUserDataDir(), "collected.tres");
+        var saved = new RuptureMatter();
+        saved.Set("density", 1234f);
+        Check(ResourceSaver.Save(saved, path) == Error.Ok, "it is saved");
+        var wrong = new ErrorCount();
+        OS.AddLogger(wrong);
+        try
+        {
+            int right = 0;
+            bool runs = true;
+            // (Another thread, as .NET's own: it clears away at any moment.)
+            var clearing = new Thread(() =>
+            {
+                while (Volatile.Read(ref runs))
+                {
+#pragma warning disable S1215 // On purpose: this is what is tested.
+                    GC.Collect();
+#pragma warning restore S1215
+                    Thread.Yield();
+                }
+            });
+            clearing.Start();
+            for (int i = 0; i < Times; i++) if (IsWhole(path)) right++;
+            Volatile.Write(ref runs, false);
+            clearing.Join();
+            await Steps(2);
+            Check(right == Times, $"{right} of {Times} are whole");
+            Check(wrong.All.Count == 0, $"{wrong.All.Count} errors: {string.Join("; ", wrong.All.Take(3))}");
+        }
+        finally { OS.RemoveLogger(wrong); }
+    }
+
+    // (On its own, so that nothing here still holds the last one.)
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static bool IsWhole(string path)
+    {
+        try { return ResourceLoader.Load(path) is RuptureMatter { Numbers.density: 1234f }; }
+        catch (Exception e) when (e is InvalidOperationException or NullReferenceException or InvalidCastException or ObjectDisposedException) { return false; }
+    }
 }

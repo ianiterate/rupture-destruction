@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The addon as a game gets it: addons/rupture with a copy of the shared code in it, in a folder of its own. Needs neither Godot nor a Mac.
 
-    python3 tools/godot-addon.py FOLDER
+    python3 tools/godot-addon.py FOLDER [--branch]
+
+With --branch FOLDER becomes what the branch godot-addon of the public repository holds: also the README, the licence and git's own files at its top.
 """
 import glob
 import os
@@ -35,4 +37,9 @@ for c in X.parse('Rupture.csproj').getroot().iter('Compile'):
         n += 1
 for f in ('LICENSE.md', 'LICENSE'):
     if os.path.exists('../unity/' + f): shutil.copy('../unity/' + f, out)
+shutil.copy('../tools/godot-addon/README.md', out)
+if '--branch' in sys.argv:
+    shutil.copy('../unity/LICENSE.md', out_folder)
+    for f, name in (('README.md', 'README.md'), ('gitignore', '.gitignore'), ('gitattributes', '.gitattributes')):
+        shutil.copy('../tools/godot-addon/' + f, os.path.join(out_folder, name))
 print(n, 'shared files in', out)

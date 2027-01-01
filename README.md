@@ -68,14 +68,15 @@ A frame while it falls, on an Apple M5 Pro at 1920 x 1080, average and slowest 1
 ## Licence
 
 **Free for anything that earns no money. [$15 once](https://ianthedev.itch.io/rupture) when you earn money with it**, for all your
-projects, in both engines, with every update that is released. Companies that earn €500,000 a year or more: write to ian.deherdt@it-erate.be.
+projects, in both engines, with every update that is released. A company that earned €500,000 or more
+last year needs a [company licence](https://ianthedev.itch.io/rupture): $249, once, for everyone in it and all its projects.
 The [licence](LICENSE.md) is one page.
 
 You may fork it and change it, as long as the fork is free and keeps this licence. If you fix something, a pull request is welcome.
 
 ## Good to know
 
-- This is version 0.4.0. Things can still change between versions: [what is new in each](https://github.com/ianiterate/rupture-destruction/releases).
+- This is version 0.4.1. Things can still change between versions: [what is new in each](https://github.com/ianiterate/rupture-destruction/releases).
   The editor tells you once when there is a newer one, and you can turn that off. To get an email, choose **Watch > Custom > Releases** at the top of this page.
 - Large breaks cost time: see the [benchmarks](BENCHMARKS.md). The manual has the settings that limit it.
 - In a browser the Unity version works, with fewer pieces. The Godot version can't be exported to the web, because Godot can't do that with C# yet.

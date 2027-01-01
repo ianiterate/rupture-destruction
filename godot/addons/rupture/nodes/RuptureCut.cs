@@ -9,6 +9,9 @@ public partial class RuptureCut : Resource
 {
     BakedPieces read;
 
+    /// <summary>Initializes a new instance of the <see cref="RuptureCut"/> class.</summary>
+    public RuptureCut() => Kept.Add(this);
+
     /// <summary>In a line: how many pieces.</summary>
     [Export] public string Summary { get; set; } = "";
 

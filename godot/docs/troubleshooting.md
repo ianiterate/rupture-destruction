@@ -38,7 +38,7 @@ right with a click. The yellow triangles in the scene tree say the same.
 | Broken faces have the wrong look | They have the matter's own. | Set `Inside`, or `inside_scale`. |
 | A character freezes as it breaks | Its animation stops when the mesh is not drawn. | Let the AnimationPlayer or AnimationTree go on processing. |
 | The same blow gives another collapse in the second round | The physics engine keeps the order the first round left. | Add a RuptureRepeat, and strike in physics steps. |
-| C#: "Handle is not initialized", again and again | Godot 4.8 trips over a resource whose class is written in C# (a RuptureStructure, a RuptureMatter) that is loaded anew just as .NET clears away the one before. | Load it once and keep it in a field, in place of `GD.Load` at each use. |
+| C#: "Handle is not initialized" or "gchandle.is_released()" | Godot 4.8 trips over a resource whose class is written in C# that is loaded anew just as .NET clears away the one before. Rupture keeps hold of its own (a RuptureStructure, a RuptureMatter), so this is about one of yours. | Load it once and keep it in a field, in place of `GD.Load` at each use. |
 | With a RuptureRepeat my rays hit nothing after a restart | Each round has a new physics world. | Ask `get_world_3d()` again when `RoundBegan` is raised. |
 
 ## It is slow

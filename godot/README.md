@@ -31,5 +31,6 @@ A game does not need that folder: `../tools/godot-release.sh <project>` puts the
 ## Licence
 
 Free for anything that earns no money. $15 once, for one person and all their projects, in Unity and Godot, when you earn money with what you made:
-[buy a licence](https://ianthedev.itch.io/rupture). A company that earned EUR 500,000 or more last year needs a company licence.
+[buy a licence](https://ianthedev.itch.io/rupture). A company that earned EUR 500,000 or more last year needs a
+company licence: $249, once, for everyone in the company.
 It is not open source. The terms are one page: [LICENSE.md](LICENSE.md).

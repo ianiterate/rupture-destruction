@@ -81,8 +81,9 @@ jobs:
           git config user.name "Rupture" && git config user.email "noreply@github.com"
           # The addon's branch holds only the finished addon.
           python3 tools/godot-addon.py "$RUNNER_TEMP/addon"
+          python3 tools/godot-addon.py "$RUNNER_TEMP/whole" --branch
           git worktree add -q --detach "$RUNNER_TEMP/branch" origin/godot-addon
-          rm -rf "$RUNNER_TEMP/branch/addons" && cp -R "$RUNNER_TEMP/addon/addons" "$RUNNER_TEMP/branch/addons" && cp LICENSE.md "$RUNNER_TEMP/branch/"
+          rm -rf "$RUNNER_TEMP/branch/addons" && cp -R "$RUNNER_TEMP/whole/." "$RUNNER_TEMP/branch/"
           git -C "$RUNNER_TEMP/branch" add -A && git -C "$RUNNER_TEMP/branch" commit -q --allow-empty -m "Rupture $VERSION"
           addon=$(git -C "$RUNNER_TEMP/branch" rev-parse HEAD)
           git push origin "$addon:refs/heads/release-addon/$VERSION"

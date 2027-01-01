@@ -10,6 +10,9 @@ public partial class RuptureStructure : Resource
 {
     BakedStructure read;
 
+    /// <summary>Initializes a new instance of the <see cref="RuptureStructure"/> class.</summary>
+    public RuptureStructure() => Kept.Add(this);
+
     /// <summary>What it is drawn with.</summary>
     [Export] public Material[] Materials { get; set; } = System.Array.Empty<Material>();
 

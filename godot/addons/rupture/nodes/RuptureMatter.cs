@@ -16,6 +16,9 @@ public partial class RuptureMatter : Resource
 
     Godot.Collections.Array<AudioStream> sounds = new();
 
+    /// <summary>Initializes a new instance of the <see cref="RuptureMatter"/> class.</summary>
+    public RuptureMatter() => Kept.Add(this);
+
     /// <summary>What is heard when something of this breaks, one picked at random. Empty: the Breaking sounds of <see cref="RuptureSounds"/>, which has to be in the scene for either.</summary>
     [Export]
     public Godot.Collections.Array<AudioStream> Sounds

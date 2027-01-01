@@ -140,7 +140,7 @@ Keep it short:
    - It is free for anything that earns no money.
    - To earn money with what they make, each person who works with it needs a licence, bought once: https://ianthedev.itch.io/rupture
      They can build and test first, and pay when they release.
-   - A company that earned EUR 500,000 or more last year needs a company licence.
+   - A company that earned EUR 500,000 or more last year needs a company licence: $249, once, for everyone in the company, on the same page.
    - It is not open source: Rupture itself may not be sold or passed on as a library or an asset.
 3. What they can ask you for now, with two or three examples that fit their project, such as "make this crate break when it is hit", "let this building
    come down when its columns go" or "what would ten of these cost?" In an empty project: "make a wooden crate that breaks when a ball hits it". An agent that reads its skills only at the start has to be started again first.
