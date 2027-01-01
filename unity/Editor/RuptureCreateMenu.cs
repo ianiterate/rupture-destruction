@@ -67,6 +67,19 @@ namespace Rupture.Editor
         [MenuItem("GameObject/Rupture/Make Dentable", true)]
         static bool CanMakeDentable() => System.Array.Exists(Selection.gameObjects, CanDent);
 
+        [MenuItem("GameObject/Rupture/Make Layered", false, 35)]
+        static void Layered()
+        {
+            foreach (var go in Selection.gameObjects)
+                if (CanLayer(go)) Undo.AddComponent<BreakableLayers>(go);
+        }
+
+        [MenuItem("GameObject/Rupture/Make Layered", true)]
+        static bool CanMakeLayered() => System.Array.Exists(Selection.gameObjects, CanLayer);
+
+        // (One that breaks by itself already would break twice.)
+        static bool CanLayer(GameObject go) => go.GetComponent<MeshFilter>() && go.GetComponent<MeshRenderer>() && !go.GetComponent<BreakableObject>() && !go.GetComponent<BreakableLayers>();
+
         // (A car's own object often has no mesh: its parts have.)
         static bool CanDent(GameObject go) => go.GetComponentInChildren<MeshFilter>() && !go.GetComponent<DentableObject>();
 

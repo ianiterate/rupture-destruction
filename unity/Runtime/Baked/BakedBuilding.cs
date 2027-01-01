@@ -117,6 +117,7 @@ namespace Rupture.Baked
         {
             pieces.Stand();
             links.Build();
+            brickRest.Stand();
             levels.Build();
         }
 

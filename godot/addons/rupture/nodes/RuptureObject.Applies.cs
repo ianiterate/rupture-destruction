@@ -22,6 +22,7 @@ public partial class RuptureObject
         [nameof(BreakableObject.combineIslands)] = set => set.separateIslands,
         [nameof(BreakableObject.sheetThickness)] = set => set.closeHoles,
         [nameof(BreakableObject.shell)] = set => set.closeHoles,
+        [nameof(BreakableObject.bricksStickOut)] = set => set.looseBricksFall,
     };
 
     static readonly Dictionary<string, Func<FracturePattern, bool>> byPattern = new()
@@ -49,11 +50,14 @@ public partial class RuptureObject
         var style = PatternInUse;
         if (within) return set.ownStyle && PatternRules.Shows(setting, style.pattern);
         if (setting == nameof(BreakableObject.pieces)) return PatternRules.UsesCount(style.pattern) && !style.SizedByCell;
+        if (setting is nameof(BreakableObject.looseBricksFall) or nameof(BreakableObject.bricksStickOut) && !OfBrick(set)) return false;
         if (setting == nameof(BreakableObject.skinnedCut)) return HasSkeleton();
         if (setting == nameof(BreakableObject.followBones)) return set.holdTogether && HasSkeleton();
         if (byOther.TryGetValue(setting, out var other)) return other(set);
         return !byPattern.TryGetValue(setting, out var uses) || uses(style.pattern);
     }
+
+    bool OfBrick(BreakableObject set) => set.holdTogether && (Matter ?? RuptureMatter.Concrete).Named().behaviour == BreakBehaviour.Masonry;
 
     bool HasSkeleton() => ObjectBody.Of(this) is { HasSkeleton: true };
 

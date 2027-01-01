@@ -207,6 +207,24 @@ there were any breaks as if this were off, and Rupture Check asks for a new bake
 
 The rubble is large: slabs and walls instead of crumbs. Those are real loose parts, up to `max_bodies`, and they cost physics time: see [what it costs](performance.md#from-large-to-small).
 
+## Brick that does not hang
+
+With **Loose Bricks Fall** (`loose_bricks_fall`), under Brick, what is made of brick (a Masonry material) stands only on what is under it, or leans out a little from what is
+beside it: **Bricks Stick Out**. The brick over a hole comes down; the bricks over a window stay until what they lean on is gone. Without it a piece stays while
+it touches anything that stands, so brick can hang from the floor above a hole.
+
+- **On or off.** It is on for a building made with **Rupture > A Building**. One you had already falls as it did, and one from Add Node or from a script has it off: turn it
+  on in the inspector, no new bake is needed, or with `$House.loose_bricks_fall = true`.
+- **What it costs.** More comes down, and it has to be moved and drawn. Measured in the Unity version: four brick houses on concrete frames take 1.2 ms a frame without it
+  and 1.5 with it; four mills with walls of 24 x 15 m that come down whole, 3.8 and 4.2 on average, and 14 and 20 in the slowest frame. The inspector says how much brick there is and how much of it hangs together: up to 700 pieces were let go at once without a slow frame. With more than that, or where many
+  buildings fall together and every millisecond counts, measure it and turn it off if it is too much.
+- Only brick follows the rule. Floors, beams and lintels span a gap, which bricks cannot do, so they are left out even when they are said to be of brick, and
+  Rupture Check names them: give them their own material with a RuptureElement.
+- Of many buildings that fall together only one looks at its bricks in a physics step, so another may let go up to four steps later.
+- It works on a building that was baked before. Off, a building falls exactly as it did.
+
+A single wall has the same settings: see [objects](objects.md#a-wall-of-brick).
+
 ## Rubble that breaks again
 
 Rubble that has come to rest becomes part of the ground: it costs next to nothing there, and nothing can break it any more. Turn **Rubble Breaks**

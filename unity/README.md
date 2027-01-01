@@ -274,6 +274,7 @@ layers.
 | `RuptureSkills` (Editor) | Installs the skills for AI coding agents: `RuptureSkills.Install()` or Window > Rupture > Install AI Skills. |
 | `RuptureChecker` (Editor) | The scene check: `RuptureChecker.Check()` or Window > Rupture > Scene Check. |
 | `BreakableBuilding`, `BreakableElement` | Mark a building and, where needed, its pieces; the Bake button cuts it. |
+| `BreakableLayers` | Parts a plain wall into layers when the game starts, such as tiles on plaster on brick, each a `BreakableObject` fixed to the next. |
 | `BreakableDecoration` | Marks meshes that only sit on a building or a breakable object (tiles, icing, a gutter): they weigh nothing and go with the piece they sit on. |
 | `BreakableBuildingBaker` (Editor) | The same bake from code: `BreakableBuildingBaker.Bake(building)`. |
 | `StructureBaker` (Editor) | The bake underneath, for buildings described in code: elements (wall panels, column lengths, slabs) and the joints between them go in, a `BakedStructure` comes out. |
@@ -322,5 +323,5 @@ project's `Packages/manifest.json`; one of them bakes the sample building, plays
 ## Licence
 
 Free for anything that earns no money. $15 once, for one person and all their projects, when you earn money with what you made:
-[buy a licence](https://ianthedev.itch.io/rupture-licence). A company that earned EUR 500,000 or more last year needs a company licence.
+[buy a licence](https://ianthedev.itch.io/rupture). A company that earned EUR 500,000 or more last year needs a company licence.
 It is not open source. The terms are one page: [LICENSE.md](LICENSE.md).

@@ -2,6 +2,31 @@
 
 All notable changes to this package are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-31
+
+### Added
+- Breakable Object, **Loose Bricks Fall**: in a wall of brick (a Masonry material that holds together) a brick stands only on what is under it, or leans out a
+  little from one beside it (**Bricks Stick Out**, 0.25 m). Before, a brick stayed while it touched any other that stood, so bricks could hang from those above
+  a hole. Arches, and the bricks over a window, stay as they were built until what they lean on is gone. On for a component added in the Editor, off in
+  scenes you already have and for one added by a script. Concrete, steel and timber are as they were.
+  What comes down does so in clumps of a few bricks, and a clump that gets stuck comes apart.
+- Baked Building, **Loose Bricks Fall** and **Bricks Stick Out**: the same for what is made of brick in a building. On for a building you bake for the first time, off for
+  those you have and for those a script bakes, which fall as they did. The brick over a hole comes down,
+  and its concrete frame stays. No new bake is needed.
+  Floors, beams and lintels are left out, also those said to be of brick, and the Inspector names them. It says as well how much brick can come down together, right under the two settings.
+- Breakable Object, **Fixed To**: what a coat hangs on, as tiles do on plaster and plaster on a wall. Each breaks by itself, and a piece of the coat falls when
+  too little of the wall behind it is left.
+- **Breakable Layers**: put it on a plain wall and list its layers. When the game starts the wall is parted into them: tiles on plaster on brick, or any others.
+
+### Fixed
+- The testing hall in the editor: from the second time it was played, every key that was held gave an error.
+- Rupture Projectile: of several things within one step of it, it strikes the nearest first. Unity gives them in no order, so a heavy ball could give its
+  full blow to the inner leaf of a wall and what was left to the outer one.
+
+### Changed
+- A wall of brick is quicker to stand up in its pieces at the first blow.
+- With Loose Bricks Fall a blow takes the nearest bricks first, so it leaves one hole and no single bricks out round it.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added

@@ -56,6 +56,9 @@ namespace Rupture.Baked
         // The number of the physics step, over all rounds.
         static int step;
 
+        /// <summary>The physics step that the buildings are in, counted from the start.</summary>
+        internal static int Step => step;
+
         /// <summary>
         /// Settled rubble is frozen where it lies, so it has to be told when what it lies on goes: every frozen part
         /// (of any baked building) over the place given starts to move again. Called by the library itself whenever

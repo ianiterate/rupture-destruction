@@ -37,12 +37,14 @@ namespace Rupture
 
             if (boxed) return result;
             // The base: the lowest the object reaches, in the world.
-            float floor = float.MaxValue;
+            float floor = float.MaxValue, high = t.position.y;
+            Vector3 up = Quaternion.Inverse(t.rotation) * Vector3.up;
             var lowest = new float[n];
             for (int i = 0; i < n; i++)
             {
-                lowest[i] = float.MaxValue;
-                foreach (var v in vertices(i)) lowest[i] = Mathf.Min(lowest[i], (t.position + t.rotation * v).y);
+                float low = float.MaxValue;
+                foreach (var v in vertices(i)) low = Mathf.Min(low, (up.x * v.x) + (up.y * v.y) + (up.z * v.z));
+                lowest[i] = high + low;
                 floor = Mathf.Min(floor, lowest[i]);
             }
 

@@ -67,7 +67,7 @@ def value(text, named):
     text = re.sub(r'(?<=[0-9.])f\b', '', text)
     text = re.sub(r'^new\s*\((.*)\)$', r'(\1)', text)
     text = re.sub(r'^new [A-Za-z.<>]+\s*\(\)$', '', text)
-    text = text.replace('~0', 'Everything')
+    text = text.replace('~0', 'Everything').replace('Usual()', 'tiles, plaster, brick')
     text = re.sub(r'^[A-Z]\w+\.([A-Z]\w+)$', r'\1', text)
     return text
 

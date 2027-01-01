@@ -32,7 +32,7 @@ public partial class Toggle : BaseButton
     {
         if (share < 0f) share = ButtonPressed ? 1f : 0f;
         var all = new Rect2(0f, (Size.Y - 26f) / 2f, 50f, 26f);
-        DrawStyleBox(Look.Box(Look.Faint(0.2f).Lerp(Look.Orange, share), 13), all);
+        DrawStyleBox(Look.Passing(Look.Faint(0.2f).Lerp(Look.Orange, share), 13), all);
         DrawCircle(all.Position + new Vector2(Mathf.Lerp(13f, 37f, Mathf.SmoothStep(0f, 1f, share)), 13f), 10f, Look.Cream, true, -1f, true);
         if (!HasFocus()) return;
         DrawArc(all.Position + new Vector2(13f, 13f), 15.5f, Mathf.Pi / 2f, Mathf.Pi * 1.5f, 24, Look.Cream, 2f, true);

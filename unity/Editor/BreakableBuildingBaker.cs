@@ -256,7 +256,7 @@ namespace Rupture.Editor
             // A scaled object (a cube stretched into a wall) is cut at its real size: its scale goes into a
             // copy of the mesh, and the frame keeps only where it stands and which way it faces.
             Vector3 scale = new(toStructure.GetColumn(0).magnitude, toStructure.GetColumn(1).magnitude, toStructure.GetColumn(2).magnitude);
-            if (scaled != null && (Mathf.Abs(scale.x - 1f) > 1e-4f || Mathf.Abs(scale.y - 1f) > 1e-4f || Mathf.Abs(scale.z - 1f) > 1e-4f))
+            if (scaled != null && (IsUnitys(mesh) || Mathf.Abs(scale.x - 1f) > 1e-4f || Mathf.Abs(scale.y - 1f) > 1e-4f || Mathf.Abs(scale.z - 1f) > 1e-4f))
             {
                 mesh = Scaled(mesh, scale, scaled);
                 toStructure *= Matrix4x4.Scale(new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z));
@@ -286,12 +286,16 @@ namespace Rupture.Editor
             };
         }
 
+        static bool IsUnitys(Mesh mesh) => AssetDatabase.GetAssetPath(mesh) == "Library/unity default resources";
+
         // A copy of a mesh at a scale, made once per mesh and scale (the bake keeps it in the baked asset).
         static Mesh Scaled(Mesh mesh, Vector3 scale, Dictionary<(EntityId, Vector3Int), Mesh> made)
         {
             var key = (mesh.GetEntityId(), Vector3Int.RoundToInt(scale * 1000f));
             if (made.TryGetValue(key, out var copy)) return copy;
             copy = Object.Instantiate(mesh);
+            // (Unity's own cube carries a second set of texture coordinates, for baked light on what never moves. With it none of the building could be drawn as one.)
+            if (IsUnitys(mesh)) copy.uv2 = null;
             copy.name = $"{mesh.name} {scale.x:0.##}x{scale.y:0.##}x{scale.z:0.##}";
             var v = copy.vertices;
             for (int i = 0; i < v.Length; i++) v[i] = Vector3.Scale(v[i], scale);

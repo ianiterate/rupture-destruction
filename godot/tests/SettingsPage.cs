@@ -27,7 +27,7 @@ public partial class SettingsPage : Node
     {
         var page = new StringBuilder("# Settings\n\nWritten by `tests/settings_page.tscn` from the nodes themselves. In the inspector each says the same as its tooltip.\nIn GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$House.PieceMass = 120.0`.\n");
         Heading(page, "Things that break");
-        foreach (var one in new Node[] { new RuptureBuilding(), new RuptureElement(), new RuptureObject(), new RuptureMeltable(), new RuptureDentable(), new RuptureDecoration() }) Take(page, one);
+        foreach (var one in new Node[] { new RuptureBuilding(), new RuptureElement(), new RuptureObject(), new RuptureLayers(), new RuptureMeltable(), new RuptureDentable(), new RuptureDecoration() }) Take(page, one);
         Heading(page, "What breaks them");
         foreach (var one in new Node[] { new RuptureStriker(), new RuptureCharge(), new RuptureSaw(), new RuptureCarver(), new RuptureTouch(), new RuptureFlame(), new RuptureWindBox(), new RuptureTwister(), new RuptureZone() }) Take(page, one);
         Heading(page, "For the scene");
@@ -36,6 +36,7 @@ public partial class SettingsPage : Node
         page.Append("\nConcrete, brick, glass, timber and steel are in `addons/rupture/matter/`; copy one to make your own matter.\n");
         Table(page, new RuptureMatter(), RuptureMatter.Describe);
         Table(page, new RuptureBricks(), _ => null);
+        Table(page, new RuptureWallLayer(), _ => null);
         return page.ToString();
     }
 

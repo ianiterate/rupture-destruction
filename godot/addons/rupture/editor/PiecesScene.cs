@@ -37,7 +37,7 @@ static class PiecesScene
         // (Round its own middle, so that it can be turned by hand.)
         var middle = piece.Centre;
         for (int i = 0; i < piece.vertices.Length; i++) piece.vertices[i] -= middle;
-        var shown = new MeshInstance3D { Name = name, Mesh = Drawn(piece.ToMesh(name), looks), Transform = within.TranslatedLocal(middle.G) };
+        var shown = new MeshInstance3D { Name = name, Mesh = UnityEngine.MeshMaker.Whole(piece.ToMesh(name), looks), Transform = within.TranslatedLocal(middle.G) };
         root.AddChild(shown);
         shown.Owner = root;
         if (piece.hull.Length < 4) return;
@@ -47,19 +47,6 @@ static class PiecesScene
         var solid = new CollisionShape3D { Name = "Shape", Shape = new ConvexPolygonShape3D { Points = System.Array.ConvertAll(piece.hull, p => (p - middle).G) } };
         body.AddChild(solid);
         solid.Owner = root;
-    }
-
-    static ArrayMesh Drawn(UnityEngine.Mesh mesh, UnityEngine.Material[] looks)
-    {
-        var drawn = new ArrayMesh { ResourceName = mesh.name };
-        for (int sub = 0; sub < looks.Length; sub++)
-        {
-            int before = drawn.GetSurfaceCount();
-            UnityEngine.MeshMaker.Fill(drawn, mesh, sub, false);
-            if (drawn.GetSurfaceCount() > before) drawn.SurfaceSetMaterial(before, looks[sub]?.look);
-        }
-
-        return drawn;
     }
 }
 #endif

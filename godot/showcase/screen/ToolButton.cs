@@ -38,7 +38,7 @@ public partial class ToolButton : BaseButton
     /// <inheritdoc />
     public override void _Draw()
     {
-        if (lit > 0f) DrawStyleBox(Look.Box(lit > 0.2f ? new Color(Look.Orange, lit) : Look.Faint(lit * 0.7f), 9), new Rect2(Vector2.Zero, Size));
+        if (lit > 0f) DrawStyleBox(Look.Passing(lit > 0.2f ? new Color(Look.Orange, lit) : Look.Faint(lit * 0.7f), 9), new Rect2(Vector2.Zero, Size));
         DrawString(Look.Heavy, new Vector2(11f, 20f), Key, HorizontalAlignment.Left, -1f, 17, Look.Faint(Mathf.Lerp(0.55f, 0.85f, lit)));
         DrawString(Look.Heavy, new Vector2(0f, 47f), Title, HorizontalAlignment.Center, Size.X, 26, Look.Cream);
     }

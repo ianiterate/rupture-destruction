@@ -26,6 +26,8 @@ with a click.
 | A block that falls cracks at odd angles, or lies on the ground as one large part. | Its cracks run at random through whatever is there. | Tick **Large To Small** on the Baked Building: it comes apart into whole floors and walls, then slabs, then pieces. |
 | **Large To Small** is on and nothing changes. | The building was baked before a bake found its storeys and rooms. | Press **Bake** again. |
 | A building keeps breaking the old way after its pieces were moved. | The bake is older than the change. | Press **Bake** again (the inspector says when a bake is out of date). |
+| Bricks hang from those above a hole in a wall. | **Loose Bricks Fall** is off on that Breakable Object (it is in scenes made before it existed, and when a script adds the component), or its material is not Masonry. | Tick **Loose Bricks Fall** and give it the Brick material. |
+| Brick hangs under a floor of a baked building, above a hole. | A piece stays while it touches anything that stands. | Tick **Loose Bricks Fall** on the Baked Building. No new bake is needed. |
 | Part of a building hangs in the air. | It is still linked to something standing, or it is marked Foundation or lies in a **Rupture Foundation** box. | Look at the joints in the Scene view; remove the foundation mark. |
 | A Hexagon cut does not follow the cells of the model. | Without a **Cell Size** the cells are sized by **Pieces** and counted from a corner of the object. | Set **Cell Size** to the length of one side, **Jitter** to 0, and drag the blue cell in the Scene view onto one of the model's. |
 | Pieces are hollow, or a piece is missing a side. | The mesh is open: it has holes or is a single sheet. | Tick **Close Holes**; for a sheet set **Sheet Thickness**. |

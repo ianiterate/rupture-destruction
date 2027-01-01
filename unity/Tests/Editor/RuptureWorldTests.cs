@@ -54,10 +54,14 @@ namespace Rupture.Tests
             yield return new ExitPlayMode();
         }
 
-        static uint Checksum(out int count)
+        /// <summary>Where all loose parts of baked buildings are, as one number.</summary>
+        /// <param name="count">How many there are.</param>
+        /// <returns>The number.</returns>
+        internal static uint Checksum(out int count)
         {
             var bodies = new List<BakedBody>(Object.FindObjectsByType<BakedBody>());
-            bodies.Sort((a, b) => a.id.CompareTo(b.id));
+            // (Each building counts its own parts.)
+            bodies.Sort((a, b) => a.building == b.building ? a.id.CompareTo(b.id) : string.CompareOrdinal(a.building.name, b.building.name));
             count = bodies.Count;
             uint sum = 2166136261;
             foreach (var body in bodies)

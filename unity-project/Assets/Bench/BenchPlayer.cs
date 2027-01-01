@@ -5,7 +5,7 @@ using Rupture;
 using Rupture.Baked;
 using UnityEngine;
 
-/// <summary>The program of tools/bench.sh: runs Rupture's own benchmark as its command line says (-objects 10,100, or -buildings 1,4 with -marks 500, -strikes 15, -standby 9 and -with strain=True,safety=1.5; and -report file), and quits.</summary>
+/// <summary>The program of tools/bench.sh: runs Rupture's own benchmark as its command line says (-objects 10,100, or -buildings 1,4, or -walls 1,10 with -balls 15, each with -template mill for another scene; with -marks 500, -strikes 15, -standby 9 and -with strain=True,safety=1.5; and -report file), and quits.</summary>
 public sealed class BenchPlayer : MonoBehaviour
 {
     [SerializeField] BakedBuilding building, breaksAgain;
@@ -21,18 +21,29 @@ public sealed class BenchPlayer : MonoBehaviour
         string objects = Given("-objects"), buildings = Given("-buildings");
         int strikes = int.Parse(Given("-strikes") ?? "0", CultureInfo.InvariantCulture);
         if (strikes > 0) building = breaksAgain;
+        var template = Given("-template") is { } scene ? GetComponent<BenchScenes>().Of(scene) : null;
+        if (template && buildings != null) building = template.GetComponent<BakedBuilding>();
+        MonoBehaviour changed = template ? template.GetComponent<BakedBuilding>() : building;
+        if (!changed) changed = template.GetComponent<BreakableObject>();
         // (The building is a prefab of the program: what is set here holds until it ends.)
         foreach (string one in (Given("-with") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
             string[] both = one.Split('=');
-            var field = typeof(BakedBuilding).GetField(both[0]);
-            field.SetValue(building, Convert.ChangeType(both[1], field.FieldType, CultureInfo.InvariantCulture));
+            var field = changed.GetType().GetField(both[0]);
+            field.SetValue(changed, Convert.ChangeType(both[1], field.FieldType, CultureInfo.InvariantCulture));
         }
 
-        var bench = buildings == null ? RuptureBenchmark.Run() : RuptureBenchmark.Run(building);
+        if (Given("-walls") is { } walls)
+        {
+            gameObject.AddComponent<BenchWalls>().Run(template, Whole(walls), int.Parse(Given("-balls") ?? "0", CultureInfo.InvariantCulture), Given("-report"));
+            return;
+        }
+
+        var bench = buildings == null ? RuptureBenchmark.Run(template ? template.GetComponent<BreakableObject>() : null) : RuptureBenchmark.Run(building);
         // (It begins in its own Start, a frame from now.)
         if (objects != null) bench.counts = Whole(objects);
         if (buildings != null) bench.buildingCounts = Whole(buildings);
+        bench.spacing = template ? 6f : bench.spacing;
         bench.marks = int.Parse(Given("-marks") ?? "0", CultureInfo.InvariantCulture);
         bench.strikes = strikes;
         bench.standBy = int.Parse(Given("-standby") ?? "0", CultureInfo.InvariantCulture);

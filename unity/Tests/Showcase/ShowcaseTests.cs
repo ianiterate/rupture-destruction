@@ -17,7 +17,7 @@ namespace Rupture.Tests
     /// The showcase: it starts, everything in it can be used, and it has every option there is, with what it does. (Only in a project that has
     /// the sample and says so: RUPTURE_SHOWCASE among its scripting symbols.)
     /// </summary>
-    public class ShowcaseTests
+    public partial class ShowcaseTests
     {
         // What a chapter uses, and what is not for one: there is nothing to turn while it plays.
         static readonly HashSet<string> notShown = new()
@@ -25,6 +25,7 @@ namespace Rupture.Tests
             nameof(RuptureProjectile),      // the ball, the rifle and the dozer have its settings among their own
             "BreakableBuilding",            // read as a building is baked, in the editor
             "BreakableElement",             // the same
+            nameof(BreakableLayers),        // read as the game starts: its layers are Breakable Objects from then on
             nameof(RuptureWorld),           // gives a level a physics world of its own, all of it or none
             "RuptureBenchmark",             // measures a building, in a scene of its own
         };

@@ -166,7 +166,7 @@ namespace Rupture.Editor
             try
             {
                 var watch = System.Diagnostics.Stopwatch.StartNew();
-                var baked = BreakableBuildingBaker.Bake(building);
+                var baked = AddedByHand.Bake(building);
                 Debug.Log($"{building.name} baked in {watch.Elapsed.TotalSeconds:F1} s: {StructureBaker.Describe(baked)}", baked);
             }
             catch (System.Exception e) { Debug.LogError($"{building.name}: bake failed: {e.Message}", building); }

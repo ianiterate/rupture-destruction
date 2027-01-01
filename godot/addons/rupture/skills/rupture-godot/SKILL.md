@@ -1,6 +1,6 @@
 ---
 name: rupture-godot
-description: Start here for any work with the Rupture destruction addon in Godot 4 (.NET edition, addons/rupture). Says what Rupture does, which node or call fits a task, which other rupture-godot-* skill to read, how to work with it without the editor's buttons, and the rules that apply to all of them. Use when asked to make something breakable, destructible, shatter, collapse, explode, be sliced, cut or melted, or when a scene or script mentions Rupture, RuptureBuilding or RuptureObject.
+description: Start here for any work with the Rupture destruction addon in Godot 4 (.NET edition, addons/rupture). Says what Rupture does, which node or call fits a task, which other rupture-godot-* skill to read, how to work with it without the editor's buttons, and the rules that apply to all of them. Use when asked to make something breakable, destructible, shatter, collapse, explode, be sliced, cut or melted, to make a wall in layers such as tiles on plaster on brick, or when a scene or script mentions Rupture, RuptureBuilding or RuptureObject.
 ---
 
 # Rupture for Godot
@@ -14,6 +14,8 @@ the addon's repository (`docs/`).
 | The task | Use | Skill |
 | --- | --- | --- |
 | One thing breaks: crate, column, pane, statue, rock, character | `RuptureObject` over its mesh | `rupture-godot-breakable-object` |
+| A wall of tiles on plaster on brick, each layer breaking by itself | `RuptureLayers` round its mesh | `rupture-godot-breakable-object` |
+| Bricks hang in the air above a hole, in a wall or a building | `loose_bricks_fall` on the `RuptureObject` or `RuptureBuilding` | `rupture-godot-troubleshooting` |
 | A building of many meshes stands on its supports and collapses | `RuptureBuilding`, baked | `rupture-godot-buildings` |
 | A body breaks what it hits (ball, vehicle, thrown thing) | `RuptureStriker` under the RigidBody3D | `rupture-godot-weapons` |
 | An explosion | `RuptureCharge`, or `RuptureBuilding.Blast(point, energy)` | `rupture-godot-weapons` |

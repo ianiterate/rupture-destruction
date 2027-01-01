@@ -28,7 +28,8 @@ sealed class MergedGroup
     // (It has no shape: where the corners are, the shader looks up.)
     static ArrayMesh Make()
     {
-        using var arrays = new Godot.Collections.Array();
+        using var held = new Still<Godot.Collections.Array>(new());
+        var arrays = held.It;
         arrays.Resize((int)Godot.Mesh.ArrayType.Max);
         arrays[(int)Godot.Mesh.ArrayType.Vertex] = new Godot.Vector3[Bunch];
         var mesh = new ArrayMesh();

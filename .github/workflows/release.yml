@@ -1,20 +1,106 @@
-# A tag such as v0.2.0 becomes a release. What is new stands in the tag's own message.
+# The only way a version of Rupture gets out: a branch release/0.4.0 is checked here, waits for the maintainer to approve it, and is then published just as it was
+# approved. The branches main and godot-addon and the version tags accept nothing else (the rules of this repository). How it works: speed/README.md.
 name: Release
 on:
   push:
-    tags: ['v*']
-permissions:
-  contents: write
+    # (trial/ANYTHING only tries the lock: nothing is measured or published, and it needs nothing in it but this file.)
+    branches: ['release/**', 'trial/**']
+permissions: {}
+concurrency:
+  group: publish
 jobs:
-  release:
+  speed:
+    name: Speed
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      version: ${{ steps.what.outputs.version }}
     steps:
-      - name: Make the release
+      - name: Is the lock on
+        # (Without the environment, or without a person in it who has to approve, GitHub would publish at once.)
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
         run: |
-          git clone -q --bare --depth 1 --branch "$TAG" "https://github.com/$GITHUB_REPOSITORY.git" copy
-          git -C copy for-each-ref --format='%(contents)' "refs/tags/$TAG" > all.md
-          tail -n +3 all.md > notes.md
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Rupture ${TAG#v}" --notes-file notes.md
+          gh api "repos/$GITHUB_REPOSITORY/environments/release" > lock.json || { echo "::error::There is no environment \"release\": nothing may be published"; exit 1; }
+          jq -e '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length > 0' lock.json || { echo "::error::Nobody has to approve in the environment \"release\""; exit 1; }
+          jq -e '.can_admins_bypass == false' lock.json || { echo "::error::The approval of the environment \"release\" can be passed by"; exit 1; }
+      # (Judged by the check of the last release that was approved, not by the one that comes with the new version.)
+      - uses: actions/checkout@v4
+        with: { ref: main, path: approved, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.sha }}', path: next, persist-credentials: false }
+      - name: What this is
+        id: what
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("next/unity/package.json"))["version"])')
+          [[ "$BRANCH" = "release/$version" || "$BRANCH" = trial/* ]] || { echo "the branch is $BRANCH, the version $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          { echo "# Rupture $version"; echo; echo "Commit \`$GITHUB_SHA\`"; echo; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Did anything get slower
+        if: startsWith(github.ref, 'refs/heads/release/')
+        run: |
+          end=0
+          # (Once, for the first release that has this check.)
+          [ -f approved/tools/gate.py ] || { cp -R next/tools/. approved/tools/; printf '## The first release with this speed check\n\nIt is judged by the check that comes with it.\n\n' >> "$GITHUB_STEP_SUMMARY"; }
+          python3 approved/tools/gate.py check --public next --report "$GITHUB_STEP_SUMMARY" || end=$?
+          [ $end -eq 0 ] && exit 0
+          [ $end -eq 4 ] || exit 1
+          echo "::warning::Something got slower, or the check itself was changed. It is at the top of the summary: approving approves that."
+  trial:
+    name: Trial
+    needs: speed
+    if: startsWith(github.ref, 'refs/heads/trial/')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions: {}
+    steps:
+      # (It leaves no check "Release approved": with that, what was only a trial could go into main.)
+      - run: echo "Approved. This was a trial, and nothing was published."
+  publish:
+    # (Waits here for the approval: that is what the environment "release" is set to. One approval, for this commit alone.)
+    name: Publish
+    needs: speed
+    if: startsWith(github.ref, 'refs/heads/release/')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      checks: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.speed.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.sha }}', fetch-depth: 0 }
+      - name: Main, the addon, the tag and the release
+        run: |
+          git config user.name "Rupture" && git config user.email "noreply@github.com"
+          # The addon's branch holds only the finished addon.
+          python3 tools/godot-addon.py "$RUNNER_TEMP/addon"
+          git worktree add -q --detach "$RUNNER_TEMP/branch" origin/godot-addon
+          rm -rf "$RUNNER_TEMP/branch/addons" && cp -R "$RUNNER_TEMP/addon/addons" "$RUNNER_TEMP/branch/addons" && cp LICENSE.md "$RUNNER_TEMP/branch/"
+          git -C "$RUNNER_TEMP/branch" add -A && git -C "$RUNNER_TEMP/branch" commit -q --allow-empty -m "Rupture $VERSION"
+          addon=$(git -C "$RUNNER_TEMP/branch" rev-parse HEAD)
+          git push origin "$addon:refs/heads/release-addon/$VERSION"
+          # (The rules of the repository let only a commit with this check into main, godot-addon and the version tags.)
+          for commit in "$GITHUB_SHA" "$addon"; do
+            gh api "repos/$GITHUB_REPOSITORY/check-runs" -f name="Release approved" -f head_sha="$commit" -f status=completed -f conclusion=success >/dev/null
+          done
+          git tag -a "v$VERSION" --cleanup=verbatim -F speed/release.md "$GITHUB_SHA"
+          git push --atomic origin "$GITHUB_SHA:refs/heads/main" "$addon:refs/heads/godot-addon" "refs/tags/v$VERSION"
+          git push origin --delete "release-addon/$VERSION"
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Rupture $VERSION" --notes-file speed/release.md
+      - name: The downloads on itch.io
+        # (The key is a secret of the environment "release", so only a job that was approved can read it. Without it this step is left out, and says so.)
+        env:
+          BUTLER_API_KEY: ${{ secrets.ITCH_KEY }}
+        run: |
+          [ -n "$BUTLER_API_KEY" ] || { echo "::notice::No key for itch.io here: the two downloads still have to be uploaded."; exit 0; }
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d "$RUNNER_TEMP/butler" && chmod +x "$RUNNER_TEMP/butler/butler"
+          "$RUNNER_TEMP/butler/butler" push unity ianthedev/rupture:unity --userversion "$VERSION"
+          "$RUNNER_TEMP/butler/butler" push "$RUNNER_TEMP/addon" ianthedev/rupture:godot --userversion "$VERSION"

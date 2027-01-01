@@ -24,6 +24,25 @@ lands, where a [field](RuptureField.md) damages them and, with **Strain**, where
 under too much load and where something heavy strikes near them, and what strikes steel dents it. Bent beams stay bent in
 the rubble. Bullets leave [marks](RuptureMarks.md).
 
+### Brick that does not hang
+
+With **Loose Bricks Fall**, under **Brick**, what is made of brick (a Masonry material) stands only on what is under it,
+or leans out a little from what is beside it: **Bricks Stick Out**. The brick over a hole comes down; the bricks over a window stay until
+what they lean on is gone. Without it a piece stays while it touches anything that stands, so brick can hang from the floor above a hole.
+
+![The Inspector of a Baked Building, with Loose Bricks Fall ticked in its group Brick](../images/brick-settings.jpg)
+
+- **On or off.** It is on for a building you bake for the first time in the Editor. A building you had already falls as it did: tick it there, no new bake is
+  needed. One that a script bakes has it off (a script can only bake in the Editor): `building.GetComponent<BakedBuilding>().looseBricksFall = true`.
+- **What it costs.** More comes down, and it has to be moved and drawn. The testing hall's brick house, on a concrete frame: 4.4 ms a frame without it, 4.6 with it. Four
+  mills with walls of 24 x 15 m that come down whole: 3.8 and 4.2 on average, 14 and 19 in the slowest frame. The Inspector
+  says how much brick there is and how much of it hangs together: up to 700 pieces were let go at once without a slow frame. With more
+  than that, or where many buildings fall together and every millisecond counts, measure it and turn it off if it is too much. See [Performance](../performance.md#brick-that-rests).
+- Only brick follows the rule. Floors, beams and lintels span a gap, which bricks cannot do, so they are left out even when they are said to be of
+  brick, and the Inspector names them: give them their own material with a [Breakable Element](BreakableElement.md).
+- Of many buildings that fall together only one looks at its bricks in a physics step, so another may let go up to four steps later.
+- It works on a building that was baked before. Off, a building falls exactly as it did.
+
 ### Small rubble that leaves
 
 Rubble stays for ever unless you say otherwise. Set **Piece Life** to a number of seconds, under **Small rubble**, and the
@@ -61,6 +80,8 @@ As they are named in the Inspector. The name in code is the same in camelCase (`
 | Ragged Break | `0.6` | How much of the storeys just above and below goes with one that gives way: most on the side it was hurt, next to nothing on the far side, so the break is a ragged wedge and not a level cut one storey high. 0: only the storey itself. |
 | Split Above | `1.5` | A falling part bigger than this (m, its radius) cracks into a few parts when it lands; smaller ones only chip. |
 | Large To Small | `off` | A falling part breaks in the order it was built in, from large to small. It stays whole until it lands; what touches the ground then comes off as whole floors and lengths of outside wall one room wide, those break into single walls and slabs, and those into small pieces, more steps at once the harder it lands. What did not touch the ground lands in its turn, and no storey stays standing on the rubble. What a ball, a saw or a blast hits still goes straight to pieces. Makes more and larger loose parts. Only for a building baked with its storeys and rooms: bake an older one again. Off: a part cracks right through at random angles, and its underside is crushed. |
+| Loose Bricks Fall | `off` | What is made of brick (a Masonry material) stands only on what is under it, or leans out a little from what is beside it: none hangs from what is above a hole. Arches, and the bricks over a window, stay as they were built until what they lean on is gone. Concrete, steel and timber are as they were, and so are floors and lintels, whatever they are made of. More comes down, so a collapse costs more. On for a new building, off for one you had already and for one that a script makes. Off: brick stays while it touches anything that stands. |
+| Bricks Stick Out | `0.25` | With Loose Bricks Fall: how far brickwork may stick out over nothing, m, from the middle of the last piece that rests on something. More leaves more standing round a hole. |
 | Crush Above | `5` | A falling part larger than this (m, radius) has its bottom crushed where it lands instead of landing whole. (A single panel or slab cracks instead.) |
 | Crush Depth | `0.35` | How deep the bottom of a landing part is crushed, m per m/s of landing speed. |
 | Landing Crack Reach | `0` | How far from the blow the upright cracks reach in a large part that lands on its foot (a tower or a block of storeys that lost its ground floor), m. Two storeys is about right: its foot breaks up and the rest stays one part, to go over or to land in turn, and it only comes apart along its height when it lies on the ground. 0: over its whole height, so that it comes down in upright slices. |
@@ -117,7 +138,7 @@ As they are named in the Inspector. The name in code is the same in camelCase (`
 | Freeze After Life | `2.1` | Rubble is frozen where it lies only after it has been loose this long, s. |
 | Freeze After Still | `0.8` | ...and has lain still this long, s. (Frozen rubble costs no physics; a blow or a landing on it frees it again.) |
 | Still Speed | `0.15` | Still means slower than this, m/s (and turning slower than this many radians a second). |
-| Merge Draws | `on` | Draws everything loose or opened up as one mesh per material (a very large heap as a few) instead of one draw per piece. Far fewer draw calls in a collapse; the picture is the same, vertex colours included. What is see-through is still drawn by itself, and so is a mesh that carries more than the baker writes; below Merge On Gpu the Inspector says how much of this building that is, and why. Where the processor places the pieces (WebGL, or Merge On Gpu off) it does so for the small ones, and the few with many corners are drawn by themselves. |
+| Merge Draws | `on` | Draws everything loose or opened up as one mesh per material instead of one draw per piece. Far fewer draw calls in a collapse; the picture is the same, vertex colours included. What is see-through is still drawn by itself, and so is a mesh that carries more than the baker writes; below Merge On Gpu the Inspector says how much of this building that is, and why. Where the processor places the pieces (WebGL, or Merge On Gpu off) it does so for the small ones, and the few with many corners are drawn by themselves. |
 | Merge On Gpu | `on` | With Merge Draws: the graphics card puts the loose pieces in their places, and the processor sends it only where those that moved are. Where there are no compute shaders (WebGL), or switched off, the processor does it. Read when the building first comes apart. |
 | Shadows | `On` | Whether what has come loose or been opened up casts shadows. |
 | Piece Shadow Distance | `38` | Loose pieces farther from the camera than this (m) cast no shadow. Whole elements and standing structure always do. |

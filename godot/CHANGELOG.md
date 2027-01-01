@@ -3,6 +3,25 @@
 All notable changes to the Godot version. What changes in the shared code is in the Unity version's changelog
 (`../unity/CHANGELOG.md`) and holds here too.
 
+## [0.4.0] - 2026-12-31
+
+### Added
+- RuptureObject, **Loose Bricks Fall** and **Bricks Stick Out**, off by default: in a wall of brick (a Masonry material, with `hold_together`) a brick stands only on what is
+  under it, or leans out a little from one beside it. Before, bricks could hang from those above a hole. Arches, and the bricks over a window, stay as they were
+  built until what they lean on is gone. What comes down does so in clumps of a few bricks. Concrete, steel and timber are as they were.
+- RuptureBuilding has the same two settings. On for one made with Rupture > A Building, off for those you have, those from Add Node and those a script makes. No new bake is needed. Floors, beams and lintels are left out. The inspector says how much brick can come
+  down together.
+- RuptureObject, **Fixed To**: what a coat hangs on, as tiles do on plaster and plaster on a wall. Each breaks by itself, and a piece of the coat falls when too
+  little of the wall behind it is left.
+- **RuptureLayers**: a plain wall that is parted into tiles, plaster and brick, or any other layers, as the scene starts. Rupture > A Wall in Layers puts it round
+  the wall you selected.
+
+### Fixed
+- A game could close without warning, once in very many times, while a blade felt what it touched or something swept through the scene. Godot 4.8 uses the address
+  of what is inside a list or a dictionary in C#, and .NET's garbage collector may move that meanwhile. What Rupture asks the physics, and the meshes it reads, are now held still
+  as long as they are used. A test provokes it: it ended 2 of 6 runs before, and none of 20 now.
+- The testing hall could say "Handle is not initialized" when another tool was taken.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added

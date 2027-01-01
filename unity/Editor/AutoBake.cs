@@ -59,7 +59,7 @@ namespace Rupture.Editor
             if (!lost && !neverBakedToo) return;
             try
             {
-                var baked = BreakableBuildingBaker.Bake(building);
+                var baked = AddedByHand.Bake(building);
                 Debug.Log($"Rupture: baked {building.name} ({baked.pieceCount} pieces), {(lost ? "its baked asset was missing" : "it had not been baked")}.", building);
                 EditorSceneManager.MarkSceneDirty(building.gameObject.scene);
             }

@@ -22,12 +22,12 @@ static class Touched
         found.Clear();
         var all = Physics.Direct.IntersectShape(ask, most);
         // (Only the list under a list of one kind can be let go of.)
-        using var under = (Godot.Collections.Array)all;
+        using var under = new Still<Godot.Collections.Array>((Godot.Collections.Array)all);
         int count = all.Count;
         for (int i = 0; i < count; i++)
         {
-            using var hit = all[i];
-            if (Adopted.Shape(hit[Body].AsRid(), hit[Shape].AsInt32()) is { } with) found.Add(with);
+            using var hit = new Still<Godot.Collections.Dictionary>(all[i]);
+            if (Adopted.Shape(hit.It[Body].AsRid(), hit.It[Shape].AsInt32()) is { } with) found.Add(with);
         }
 
         return found;
@@ -39,7 +39,7 @@ static class Touched
     internal static void LeaveOut(PhysicsShapeQueryParameters3D ask, Rid body)
     {
         var one = new Godot.Collections.Array<Rid> { body };
-        using var under = (Godot.Collections.Array)one;
+        using var under = new Still<Godot.Collections.Array>((Godot.Collections.Array)one);
         ask.Exclude = one;
     }
 }

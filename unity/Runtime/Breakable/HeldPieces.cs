@@ -16,6 +16,7 @@ namespace Rupture
         readonly PieceMaker maker;
         readonly BreakingAgain again;
         readonly ObjectFooting footing;
+        readonly ObjectBacking backing;
 
         sealed class Group
         {
@@ -31,9 +32,13 @@ namespace Rupture
         internal int[] groupOf;
         // Per piece: whether it rests on the object's base.
         bool[] anchored;
+        // Of brick, which pieces rest on something. Null: a piece stands while it touches one that does.
+        MasonrySupport masonry;
         /// <summary>Whether the pieces ride the skeleton's bones (see followBones).</summary>
         internal bool onBones;
         readonly List<Group> groups = new();
+        // Clumps of brick that came loose a moment ago: which, when, and from what height.
+        readonly List<(int group, float when, float height)> clumps = new();
 
         /// <summary>Initializes a new instance of the <see cref="HeldPieces"/> class.</summary>
         /// <param name="target">The object it is of.</param>
@@ -49,6 +54,7 @@ namespace Rupture
             maker = target.Maker;
             again = target.Again;
             footing = target.Footing;
+            backing = target.Backing;
         }
 
         /// <summary>Round the pieces that still hold together, standing or fallen, in the world.</summary>
@@ -85,11 +91,65 @@ namespace Rupture
                 whole.pieces.Add(i);
             }
 
-            if (!moving) anchored = onBones ? bones.RootPieces(n) : footing.Anchors(n, cutting.VerticesOf, i => cutting.arrays[i].Centre);
+            bool coat = backing.Any && !moving && !onBones;
+            if (coat) anchored = backing.Stuck();
+            else if (!moving) anchored = onBones ? bones.RootPieces(n) : footing.Anchors(n, cutting.VerticesOf, i => cutting.arrays[i].Centre);
             if (onBones) OntoBones();
+            else if (!moving && !coat && target.OfRestingBricks) masonry = AsMasonry();
             RuptureRecorder.Made(whole.root.gameObject, true);
             foreach (var piece in objects) RuptureRecorder.Made(piece);
             if (moving) LetFall(whole, target.Mass, target.body.linearVelocity, target.body.angularVelocity);
+        }
+
+        // The pieces as they were built, seen upright: with that side of the object up which is nearest to it.
+        MasonrySupport AsMasonry()
+        {
+            Vector3 up = Quaternion.Inverse(transform.rotation) * Vector3.up;
+            var upright = Quaternion.FromToRotation(Geometry.NearestAxis(up), Vector3.up);
+            var turn = Matrix4x4.Rotate(upright);
+            var boxes = new Bounds[objects.Length];
+            var brick = new bool[objects.Length];
+            for (int i = 0; i < boxes.Length; i++)
+            {
+                boxes[i] = Geometry.Across(cutting.meshes[i].bounds, turn);
+                brick[i] = true;
+            }
+
+            return new MasonrySupport(boxes, cutting.neighbours, anchored, brick, target.bricksStickOut);
+        }
+
+        // Of a group that stands, which of its pieces do from here on. Null: all that hang together with its base.
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "S1168", Justification = "Null is an answer of its own: all of them. An empty list would say that none does.")]
+        bool[] Resting(Group group, int g)
+        {
+            if (group.body || onBones) return null;
+            if (backing.Any) return anchored = backing.Stuck();
+            return masonry?.Standing(System.Array.ConvertAll(groupOf, of => of == g));
+        }
+
+        /// <summary>A clump of brick that got stuck about where it was built comes apart into its bricks.</summary>
+        internal void FreeTheStuck()
+        {
+            for (int k = clumps.Count - 1; k >= 0; k--)
+            {
+                var (g, when, height) = clumps[k];
+                if (Time.time - when < StuckAfter) continue;
+                var body = groups[g].body;
+                bool isGone = !body || groups[g].pieces.Count == 0 || height - body.worldCenterOfMass.y > Fallen;
+                if (!isGone && body.linearVelocity.magnitude > Still) continue;
+                clumps.RemoveAt(k);
+                if (isGone) continue;
+                foreach (int i in groups[g].pieces.ToArray()) Loosen(i, body.worldCenterOfMass, Vector3.zero, 0f);
+                Split(g);
+            }
+        }
+
+        const float StuckAfter = 0.5f, Fallen = 0.6f, Still = 0.2f;    // s, m, m/s
+
+        /// <summary>What it is fixed to lost pieces: those of its own that hung on them fall.</summary>
+        internal void LetGo()
+        {
+            for (int g = groups.Count - 1; g >= 0; g--) if (!groups[g].body && groups[g].pieces.Count > 0) Split(g);
         }
 
         Vector3 PieceCentre(int i) => objects[i].transform.TransformPoint(cutting.arrays[i].Centre);
@@ -151,7 +211,7 @@ namespace Rupture
             Group group = groups[g];
             if (group.pieces.Count > 0)
             {
-                var parts = PartsOf(group, g);
+                var parts = PartsOf(group, g, Resting(group, g));
                 var stays = PartThatStays(group, parts);
                 foreach (var part in parts) if (part != stays) ComeAway(part, group);
                 if (group.body)
@@ -165,8 +225,15 @@ namespace Rupture
             if (group.pieces.Count == 0 && group.root && group.root.childCount == 0) Object.Destroy(group.root.gameObject);
         }
 
-        // The pieces of a group that touch each other, or reach each other through others.
-        List<List<int>> PartsOf(Group group, int g)
+        // Mortar has no pull: bricks that nothing holds up any more fall in clumps of a few, not as one stiff slab that gets stuck in its own
+        // hole. How many are in the clump that begins at a brick: always the same for the same one.
+        static int ClumpAt(int i) => SmallestClump + (int)((uint)(i * 2654435761L) % ClumpsDiffer);
+
+        const int SmallestClump = 3;
+        const uint ClumpsDiffer = 8;
+
+        // The pieces of a group that touch each other, or reach each other through others. (stands: those that do not are parts of their own.)
+        List<List<int>> PartsOf(Group group, int g, bool[] stands)
         {
             var parts = new List<List<int>>();
             var seen = new HashSet<int>();
@@ -174,9 +241,10 @@ namespace Rupture
             {
                 if (!seen.Add(start)) continue;
                 var part = new List<int> { start };
+                int most = masonry != null && stands != null && !stands[start] ? ClumpAt(start) : int.MaxValue;
                 for (int k = 0; k < part.Count; k++)
                     foreach (int j in cutting.neighbours[part[k]])
-                        if (groupOf[j] == g && seen.Add(j)) part.Add(j);
+                        if (part.Count < most && groupOf[j] == g && (stands == null || stands[j] == stands[start]) && seen.Add(j)) part.Add(j);
                 parts.Add(part);
             }
 
@@ -213,7 +281,9 @@ namespace Rupture
 
             RuptureRecorder.Made(own.root.gameObject, true);
             // (Another part that rests on the base stands too: an arch's second leg.)
-            if (from.body || !OnBase(part)) LetFall(own, mass, carried / part.Count, from.body ? from.body.angularVelocity : Vector3.zero);
+            if (!from.body && OnBase(part)) return;
+            LetFall(own, mass, carried / part.Count, from.body ? from.body.angularVelocity : Vector3.zero);
+            if (masonry != null && !from.body) clumps.Add((id, Time.time, own.body.worldCenterOfMass.y));
         }
 
         // Each held piece goes onto the bone that moves the mesh nearest its middle.
@@ -231,6 +301,20 @@ namespace Rupture
 
         /// <summary>Whether a piece still holds. Before the first blow they all do.</summary>
         internal bool Holds(int i) => objects == null || (groupOf[i] >= 0 && objects[i]);
+
+        /// <summary>How many of its pieces stand where they were built.</summary>
+        internal int StandingCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (var group in groups) if (!group.body) n += group.pieces.Count;
+                return n;
+            }
+        }
+
+        /// <summary>Whether a piece stands where it was built.</summary>
+        internal bool Stands(int i) => objects == null ? !target.IsBroken : Holds(i) && !groups[groupOf[i]].body;
 
         /// <summary>From the space the pieces are cut in to the world.</summary>
         internal Matrix4x4 PlaceOf(int i) => objects == null ? solid.Frame() : objects[i].transform.localToWorldMatrix;
@@ -293,7 +377,8 @@ namespace Rupture
         internal void Forget()
         {
             groups.Clear();
-            objects = null; groupOf = null; anchored = null; onBones = false;
+            clumps.Clear();
+            objects = null; groupOf = null; anchored = null; masonry = null; onBones = false;
         }
     }
 }

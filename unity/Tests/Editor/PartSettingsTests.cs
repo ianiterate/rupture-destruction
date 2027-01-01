@@ -23,6 +23,7 @@ namespace Rupture.Tests
             nameof(BreakableObject.baked), nameof(BreakableObject.brokenVersions), nameof(BreakableObject.cutTogether),  // these are of the whole
             nameof(BreakableObject.keepSurface), nameof(BreakableObject.insides),                                    // these go with its surface
             nameof(BreakableObject.breakRegion), nameof(BreakableObject.points), nameof(BreakableObject.slices),     // at its real size: see below
+            nameof(BreakableObject.fixedTo),                                                                          // what is cut loose hangs on nothing
         };
 
         [UnityTest, Timeout(300000)]

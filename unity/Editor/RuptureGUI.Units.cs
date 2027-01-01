@@ -45,8 +45,14 @@ namespace Rupture.Editor
             string unit = property.tooltip.Contains("0 to") ? null : UnitOf(property.tooltip);
             if (atZero != null && property.propertyType == SerializedPropertyType.Float && !property.hasMultipleDifferentValues && Mathf.Approximately(property.floatValue, 0f)) unit = atZero;
             if (unit == null || Event.current.type != EventType.Repaint) return;
+            Within(GUILayoutUtility.GetLastRect(), unit);
+        }
+
+        // Words in grey at the right end of a field.
+        internal static void Within(Rect r, string unit)
+        {
+            if (Event.current.type != EventType.Repaint) return;
             unitStyle ??= new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleRight, normal = { textColor = new Color(0.6f, 0.6f, 0.6f) } };
-            Rect r = GUILayoutUtility.GetLastRect();
             // (With a heading above it, it is only the last line.)
             r.yMin = r.yMax - EditorGUIUtility.singleLineHeight;
             r.xMax -= 4f;

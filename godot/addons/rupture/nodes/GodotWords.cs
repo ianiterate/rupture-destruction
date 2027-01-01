@@ -8,6 +8,8 @@ static class GodotWords
     static readonly (string there, string here)[] all =
     {
         ("forward (blue) axis", "forward (-Z) axis"),
+        ("On for one added in the Editor. Off:", "Off until you turn it on. Without it:"),
+        ("On for a new building, off for one you had already and for one that a script makes.", "On for a building made with Rupture > A Building, off for one you had already, one from Add Node and one that a script makes."),
         ("(RuptureDust, RuptureDebris)", "(RuptureDustCloud, RuptureSmallDebris)"),
         ("RuptureDebris", "RuptureSmallDebris"),
         ("Rupture Heater", "RuptureFlame"),

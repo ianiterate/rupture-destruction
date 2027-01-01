@@ -30,6 +30,7 @@ public partial class RuptureBuilding
             nameof(BakedBuilding.snapAbove), nameof(BakedBuilding.snapTipSpeed), nameof(BakedBuilding.snapEvery), nameof(BakedBuilding.toppleTilt), nameof(BakedBuilding.toppleTurn), nameof(BakedBuilding.toppleLanding),
             nameof(BakedBuilding.proppedAbove), nameof(BakedBuilding.burstAtRest), nameof(BakedBuilding.impactsPerStep),
         }),
+        ("Brick", new[] { nameof(BakedBuilding.looseBricksFall), nameof(BakedBuilding.bricksStickOut) }),
         ("Settling", new[]
         {
             nameof(BakedBuilding.freezeAfterLife), nameof(BakedBuilding.freezeAfterStill), nameof(BakedBuilding.stillSpeed),
@@ -55,6 +56,7 @@ public partial class RuptureBuilding
             nameof(BakedBuilding.bendingSafety) => set.strain && set.bending,
             nameof(BakedBuilding.pieceLifeBelow) or nameof(BakedBuilding.lifeFromRest) or nameof(BakedBuilding.pieceEnd) => leaves,
             nameof(BakedBuilding.endTime) => leaves && set.pieceEnd is PieceEnd.Sink or PieceEnd.Shrink,
+            nameof(BakedBuilding.bricksStickOut) => set.looseBricksFall,
             _ => true,
         };
     }

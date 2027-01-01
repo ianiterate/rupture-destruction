@@ -6,6 +6,7 @@ namespace Rupture.Baked
     {
         internal BuildingPieces pieces;
         internal BuildingLinks links;
+        internal BrickRest brickRest;
         internal BuildingLevels levels;
         internal PieceHeat heat;
         internal PieceStrength strength;
@@ -63,6 +64,7 @@ namespace Rupture.Baked
         {
             pieces = new BuildingPieces(this);
             links = new BuildingLinks(this);
+            brickRest = new BrickRest(this);
             levels = new BuildingLevels(this);
             heat = new PieceHeat(this);
             strength = new PieceStrength(this);

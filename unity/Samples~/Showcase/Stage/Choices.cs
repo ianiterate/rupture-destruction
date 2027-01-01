@@ -23,8 +23,8 @@ namespace Rupture.Showcase
         const string Fine = "showcase sharpness", Loud = "showcase volume";     // what they are kept as
         const float UsualVolume = 0.8f;
 
-        /// <summary>Whether it plays on a web page. There it has no bounced light, no window of its own and nothing to quit.</summary>
-        internal static bool Browser => Application.platform == RuntimePlatform.WebGLPlayer;
+        /// <summary>Whether it plays on a web page. There it has no bounced light, no window of its own and nothing to quit. (A test sets it, to draw as it does there.)</summary>
+        internal static bool Browser { get; set; } = Application.platform == RuntimePlatform.WebGLPlayer;
 
         static readonly Color sky = Style.Hex("d6d3cc");
 

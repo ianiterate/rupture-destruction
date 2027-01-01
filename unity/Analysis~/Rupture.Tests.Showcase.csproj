@@ -12,6 +12,8 @@
     <ProjectReference Include="Rupture.Showcase.csproj" />
     <Reference Include="$(UnityManaged)UnityEditor.dll" Private="false" />
     <Reference Include="$(ShowcaseProjectPath)Library/ScriptAssemblies/Unity.InputSystem.dll" Private="false" />
+    <Reference Include="$(ShowcaseProjectPath)Library/ScriptAssemblies/Unity.RenderPipelines.Core.Runtime.dll" Private="false" />
+    <Reference Include="$(ShowcaseProjectPath)Library/ScriptAssemblies/Unity.RenderPipelines.Universal.Runtime.dll" Private="false" />
     <Reference Include="$(UnityProjectPath)Library/ScriptAssemblies/UnityEngine.TestRunner.dll" Private="false" />
     <Reference Include="$(UnityProjectPath)Library/ScriptAssemblies/UnityEditor.TestRunner.dll" Private="false" />
     <Reference Include="$([System.IO.Directory]::GetFiles('$(UnityProjectPath)Library/PackageCache', 'nunit.framework.dll', System.IO.SearchOption.AllDirectories)[0])" Private="false" />

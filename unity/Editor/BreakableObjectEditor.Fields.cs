@@ -14,7 +14,7 @@ namespace Rupture.Editor
             ("What it is made of", new[]
             {
                 nameof(BreakableObject.material), nameof(BreakableObject.toughness), nameof(BreakableObject.breakOnCollision),
-                nameof(BreakableObject.holdTogether), nameof(BreakableObject.skinnedCut), nameof(BreakableObject.followBones),
+                nameof(BreakableObject.holdTogether), nameof(BreakableObject.fixedTo), nameof(BreakableObject.looseBricksFall), nameof(BreakableObject.bricksStickOut), nameof(BreakableObject.skinnedCut), nameof(BreakableObject.followBones),
             }),
             ("Damage", new[] { nameof(BreakableObject.brokenBy), nameof(BreakableObject.damageAddsUp), nameof(BreakableObject.ignoreBelow), nameof(BreakableObject.showCracks), nameof(BreakableObject.showDents), nameof(BreakableObject.blowsBreakSteel) }),
             ("Loose pieces", new[]
@@ -54,6 +54,9 @@ namespace Rupture.Editor
             [nameof(BreakableObject.insideRegion)] = e => e.On(nameof(BreakableObject.useInsideRegion)),
             [nameof(BreakableObject.skinnedCut)] = e => e.Breakable.TryGetComponent<SkinnedMeshRenderer>(out _),
             [nameof(BreakableObject.followBones)] = e => e.On(nameof(BreakableObject.holdTogether)) && e.Breakable.TryGetComponent<SkinnedMeshRenderer>(out _),
+            [nameof(BreakableObject.fixedTo)] = e => e.On(nameof(BreakableObject.holdTogether)),
+            [nameof(BreakableObject.looseBricksFall)] = e => e.On(nameof(BreakableObject.holdTogether)) && e.OfBrick(),
+            [nameof(BreakableObject.bricksStickOut)] = e => e.On(nameof(BreakableObject.holdTogether)) && e.On(nameof(BreakableObject.looseBricksFall)) && e.OfBrick(),
             [nameof(BreakableObject.breakRegion)] = e => e.On(nameof(BreakableObject.useBreakRegion)),
             [nameof(BreakableObject.ignoreBelow)] = e => e.On(nameof(BreakableObject.damageAddsUp)),
             [nameof(BreakableObject.againPieces)] = e => e.Breakable.breakAgain > 0,
@@ -93,6 +96,9 @@ namespace Rupture.Editor
             var first = PatternOf(Breakable);
             return Array.TrueForAll(targets, one => Uses((BreakableObject)one, first)) ? first : null;
         }
+
+        // (Without a material it is concrete.)
+        bool OfBrick() => Array.Exists(targets, one => ((BreakableObject)one).Material.behaviour == BreakBehaviour.Masonry);
 
         bool On(string field)
         {

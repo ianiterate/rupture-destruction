@@ -37,6 +37,29 @@ It breaks by itself when something strikes it with more energy than its material
 With **Hold Together** on (the default), a blow frees only the pieces round the point struck and the rest
 stands, as the middle column does here. Turn it off for an object that shatters whole.
 
+## A wall of brick
+
+A brick wall that holds together has two settings of its own. With **Loose Bricks Fall** (on, on a component added in the
+Editor; tick it on those you already have) a brick stands only on what is under it, or leans out a little from one
+beside it: **Bricks Stick Out**, about one brick. It never hangs from the bricks above, so what is over a hole comes down
+until its edge can carry itself, in steps. An arch, or the bricks over a window, stay as they were built until what
+they lean on is gone. What comes down does so in clumps of a few bricks. It needs a material that is Masonry, such as the package's Brick.
+A [Baked Building](BakedBuilding.md#brick-that-does-not-hang) has the same two settings.
+
+Tiles or plaster on that wall are Breakable Objects of their own, with **Fixed To** set to what is behind them. A light blow
+then takes off tiles and leaves the brick, and where the brick goes, what was fixed to it falls. For a plain wall
+[Breakable Layers](BreakableLayers.md) sets all of that up.
+
+```csharp
+plaster.fixedTo = brick;      // before they are struck
+tiles.fixedTo = plaster;
+brick.looseBricksFall = true;      // off on a component that is added while the game plays
+```
+
+- A laser or a blade that cuts the wall does not cut its coats: cut each. The same holds for `Strike` and `ApplyDamage`.
+- A coat that is sliced itself is two objects from then on, which stand or fall by themselves: they are not fixed to the wall any more.
+- Destroying the wall's object or switching it off does not let its coats fall. Break it instead.
+
 ## The look of the pieces
 
 ![Two broken balls: left with Keep Surface off, right with it on](../images/surface.jpg)
@@ -165,6 +188,9 @@ As they are named in the Inspector. The name in code is the same in camelCase (`
 | Life From Rest | `off` | Count a piece's life from when it comes to rest, not from when it breaks off. |
 | Seed | `1` | A seed for the pattern: the same seed cuts the same object the same way. |
 | Hold Together | `on` | A blow breaks off only what its energy can free around the point struck; the rest holds together, and stands while it still rests on its base. Off: the whole object breaks at once. |
+| Fixed To |  | What this one is fixed to, as tiles are to plaster and plaster is to a wall. A piece of it holds on while there is enough of that behind it, and falls when that is gone; it does not stand on its own base. Each breaks by itself, as tough as its own material. Whatever strikes hard makes a hole here about as large as in what is behind it. With `holdTogether`. Set it before the object is struck. |
+| Loose Bricks Fall | `off` | Of brick (a material that is Masonry), with `holdTogether`: a brick stands only while it rests on what is under it, or leans out a little from one beside it (see `bricksStickOut`). It never hangs from those above. An arch, or the bricks over a window, stay as they were built until what they lean on is gone. Concrete, steel and timber are not touched by this. On for one added in the Editor. Off: a brick stays while it touches one that stands, on any side. |
+| Bricks Stick Out | `0.25` | With `looseBricksFall`: how far bricks may stick out over nothing, m, from the middle of the last that rests on something. About one brick: 0.25. More for large stones. |
 | Own Style | `off` | Use the pattern set here instead of its material's. |
 | Style |  | The pattern it is cut in when `ownStyle` is on: chunks, splinters, slabs, rings and rays, or sized by its thickness. |
 | Focus |  | The point the cracks gather around, in the object's own space (drag its handle in the scene view). Used when it is cut ahead. |

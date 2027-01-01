@@ -228,6 +228,22 @@ namespace Rupture.Tests
         }
 
         [Test]
+        public void AWallOfUnitysOwnCubesIsMergedToo()
+        {
+            var wall = Wall(false);
+            var root = wall.gameObject;
+            foreach (var block in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                block.sharedMesh = cube.GetComponent<MeshFilter>().sharedMesh;
+                Object.DestroyImmediate(cube);
+            }
+
+            Bake(root.GetComponent<BreakableBuilding>());
+            Assert.That(UnmergedParts.Of(wall.structure).ToMend(), Is.Empty);
+        }
+
+        [Test]
         public void WhatIsSeeThroughIsSaidInTheInspectorAndIsNoFault()
         {
             var wall = Wall(false);

@@ -1,6 +1,6 @@
 ---
 name: rupture-unity-buildings
-description: Make a building destructible with Rupture in Unity so it stands on its supports and collapses by physics. Covers Breakable Building on a root of separate mesh objects, materials per building and per piece, foundations, baking from an editor script, the Baked Building calls (Break, Blast, Remove, RemoveBox, Collapse, Restore), events and limits. Use for houses, towers, bridges, walls and any structure made of many meshes that should lose pieces and fall when its support is gone.
+description: Make a building destructible with Rupture in Unity so it stands on its supports and collapses by physics. Covers Breakable Building on a root of separate mesh objects, materials per building and per piece, foundations, baking from an editor script, the Baked Building calls (Break, Blast, Remove, RemoveBox, Collapse, Restore), events and limits. Use for houses, towers, bridges, walls and any structure made of many meshes that should lose pieces and fall when its support is gone, and for bricks that hang in the air in one.
 ---
 
 # A building that comes down
@@ -186,6 +186,11 @@ What to read and listen to:
   default): what lands comes off as whole floors and lengths of outside wall, those break into walls and slabs, and those into small pieces.
   No storey stays standing on the rubble. The building has to be baked by a version that finds storeys (`structure.elements[0].storey > 0`):
   bake an older one again. It makes more loose bodies, so measure.
+- **Bricks that hang in the air** above a hole: `BakedBuilding.looseBricksFall = true` (Inspector: Baked Building > Brick > Loose Bricks Fall; `bricksStickOut`
+  0.25 m). Pieces of a Masonry material then stand only on what is under them. No new bake is needed, unless you change the material of the walls: an empty one is concrete. It is on for a building that a person bakes for the first
+  time in the Editor. **It is off for one that was there already and for one your script bakes with `BreakableBuildingBaker.Bake`: set it.** (The bake that Play or Scene Check does for you turns it on.) Floors, beams and lintels are left out; Scene Check names
+  those that are brick. It costs more, for more falls: four brick mills that come down 3.8 to 4.2 ms a frame on average, 14 to 20 in the slowest. Tell the person so when you turn it on. Under the two settings the Inspector says how large the largest stretch of brick is: up to 700 pieces
+  is fine, above that measure, and turn it off if it is too much.
 - Something hangs in the air above the rubble: raise `boxesApart` (24), up to which number of whole elements a loose part collides as
   what is seen of it.
 - A part that comes to rest taller than `proppedAbove` (3 m) stays when it lies firmly, and comes down in large parts when it

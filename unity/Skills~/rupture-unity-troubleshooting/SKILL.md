@@ -1,6 +1,6 @@
 ---
 name: rupture-unity-troubleshooting
-description: Find out why something set up with the Rupture destruction library in Unity does not break, breaks wrongly, breaks late, or runs slowly, and fix it. Covers running the Scene Check from code, the usual causes (unreadable or open mesh, static batching, no collider, blow too weak, building not baked or baked out of date, pieces not joined), late breaks from an unfinished cut, and the performance limits. Use when a Breakable Object or building stays whole, falls at start, hangs in the air, hitches, or the frame rate drops with rubble.
+description: Find out why something set up with the Rupture destruction library in Unity does not break, breaks wrongly, breaks late, or runs slowly, and fix it. Covers running the Scene Check from code, the usual causes (unreadable or open mesh, static batching, no collider, blow too weak, building not baked or baked out of date, pieces not joined), late breaks from an unfinished cut, and the performance limits. Use when a Breakable Object or building stays whole, falls at start, has bricks or parts that hang in the air, hitches, or the frame rate drops with rubble.
 ---
 
 # When it does not work
@@ -53,6 +53,8 @@ like this.
 | --- | --- |
 | A building falls as the game starts | Nothing stands on the ground or pieces do not touch: lower it onto the ground, raise `groundHeight` or `contactGap`. |
 | A building breaks the old way after an edit | The bake is out of date: bake again. |
+| Bricks hang in the air above a hole in a building | Set `looseBricksFall = true` on its `BakedBuilding` (Baked Building > Brick > Loose Bricks Fall). No new bake. It is off for a building baked before there was such a setting, or by a script. The brick must be a Masonry material. A collapse costs a little more. |
+| Bricks hang in the air above a hole in a single wall | Set `looseBricksFall = true` on its `BreakableObject`: it is off for one added by code and in older scenes. It needs `holdTogether` and a Masonry material. |
 | Part of a building hangs in the air | It is still joined to something standing, or marked foundation. |
 | Hollow pieces, a missing side, a failed cut | The mesh is open or self-intersecting: `closeHoles`, `sheetThickness` for a sheet, `separateIslands`, or clean the mesh. |
 | All of it crumbles from one hit | `holdTogether` is off. |

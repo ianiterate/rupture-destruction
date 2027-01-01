@@ -23,6 +23,7 @@ public partial class Suite
         nameof(RuptureStructure),       // a baked building, in a file
         nameof(RuptureCut),             // pieces that were cut beforehand, in a file
         nameof(RuptureBench),           // measures a building, in a scene of its own
+        nameof(RuptureLayers), nameof(RuptureWallLayer), // parts a wall as the scene starts: no chapter has one yet
         nameof(RuptureWatcher),         // Rupture's own
     ];
 

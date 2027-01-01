@@ -29,6 +29,7 @@ right with a click. The yellow triangles in the scene tree say the same.
 | It breaks as it was before I changed it | The bake is older than the change. | Press Bake again. |
 | Part of a building hangs in the air | It is still joined to something that stands, or it lies in a RuptureFoundationBox. | Look at it with Preview Loads; move the box. |
 | A bridge deck hangs over a missing pier | It is held at its ends, and bending is not looked at unless you ask. | Tick `strain` and `bending`. |
+| Brick hangs above a hole | It stays while it touches anything that stands. | Tick `loose_bricks_fall` on the RuptureBuilding, or on the RuptureObject with `hold_together`. |
 | A house still stands on its own rubble | What lies at its foot holds it up. | `rubble_carries` down, `crush_depth` up. |
 | All of an object crumbles where only its top was hit | `hold_together` is off. | Tick it. |
 | The wrong end of an object stays | With `hold_together` its base is what is fixed. | Put a RuptureFoundationBox round what should stay. |
@@ -37,6 +38,7 @@ right with a click. The yellow triangles in the scene tree say the same.
 | Broken faces have the wrong look | They have the matter's own. | Set `Inside`, or `inside_scale`. |
 | A character freezes as it breaks | Its animation stops when the mesh is not drawn. | Let the AnimationPlayer or AnimationTree go on processing. |
 | The same blow gives another collapse in the second round | The physics engine keeps the order the first round left. | Add a RuptureRepeat, and strike in physics steps. |
+| C#: "Handle is not initialized", again and again | Godot 4.8 trips over a resource whose class is written in C# (a RuptureStructure, a RuptureMatter) that is loaded anew just as .NET clears away the one before. | Load it once and keep it in a field, in place of `GD.Load` at each use. |
 | With a RuptureRepeat my rays hit nothing after a restart | Each round has a new physics world. | Ask `get_world_3d()` again when `RoundBegan` is raised. |
 
 ## It is slow

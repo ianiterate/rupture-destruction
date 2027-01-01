@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -8,6 +10,9 @@ namespace Rupture.Tests
     /// <summary>A projectile strikes as wide as what is solid of it, whatever else hangs on it.</summary>
     public class ProjectileTests
     {
+        // In no order, and all within one step of the ball, m.
+        static readonly float[] Leaves = { 2.3f, 2.0f, 2.45f, 2.15f, 2.6f };
+
         // Of a disc with the frontal area of a box of 1 m.
         static readonly float ofOneMetre = Mathf.Sqrt(1f / Mathf.PI);
 
@@ -52,6 +57,27 @@ namespace Rupture.Tests
         }
 
         [UnityTest]
+        public IEnumerator WhatABlowHandsOverIsStruckAsWhatItIsPartOfNow()
+        {
+            TestScene.Empty();
+            yield return new EnterPlayMode();
+            // Two halves of one thing, met in the same step. The first blow makes both of them part of another, as rubble that breaks again does.
+            var whole = new GameObject("Whole").AddComponent<Counts>();
+            var next = new GameObject("Next").AddComponent<Counts>();
+            var halves = new[] { -0.3f, 0.3f }.Select(x => TestScene.Cube("Half", new Vector3(x, 0f, 2f), new Vector3(0.5f, 1f, 0.1f), whole.transform)).ToArray();
+            whole.told = () => { foreach (var half in halves) half.transform.SetParent(next.transform, true); };
+            var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere).AddComponent<Rigidbody>();
+            ball.mass = 1000f;
+            ball.useGravity = false;
+            ball.linearVelocity = Vector3.forward * 60f;
+            ball.gameObject.AddComponent<RuptureProjectile>();
+            yield return TestScene.Steps(3);
+            Assert.That(whole.blows, Is.EqualTo(1), "it has nothing left to strike after the first blow");
+            Assert.That(next.blows, Is.Positive, "and what has it now is struck");
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
         public IEnumerator ABulletStrikesTheFirstThingOnItsWay()
         {
             TestScene.Empty();
@@ -64,6 +90,31 @@ namespace Rupture.Tests
             while (bullet.MoveNext()) yield return bullet.Current;
             Assert.That(strong.blows, Is.EqualTo(1), "the first is struck, once");
             Assert.That(weak.blows, Is.Zero, "and what stands behind it is not");
+            yield return new ExitPlayMode();
+        }
+
+        [UnityTest]
+        public IEnumerator AHeavyBallStrikesTheNearestFirst()
+        {
+            TestScene.Empty();
+            yield return new EnterPlayMode();
+            // Leaves of a wall, all within one step of the ball and made in no order.
+            var leaves = Leaves.Select(z => Wall(z, 0f)).ToArray();
+            var struck = new List<float>();
+            foreach (var leaf in leaves)
+            {
+                leaf.transform.localScale = new Vector3(2f, 2f, 0.1f);
+                leaf.told = () => { struck.Add(leaf.transform.position.z); leaf.told = null; };
+            }
+
+            var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere).AddComponent<Rigidbody>();
+            ball.mass = 1000f;
+            ball.useGravity = false;
+            ball.linearVelocity = Vector3.forward * 60f;
+            ball.gameObject.AddComponent<RuptureProjectile>();
+            yield return TestScene.Steps(3);
+            Assert.That(struck, Has.Count.EqualTo(leaves.Length));
+            Assert.That(struck, Is.Ordered);
             yield return new ExitPlayMode();
         }
 
@@ -215,10 +266,12 @@ namespace Rupture.Tests
         {
             internal float breaksAbove;
             internal int blows;
+            internal System.Action told;
 
             public bool StruckBy(Rigidbody striker, Vector3 point, Vector3 normal, float closingSpeed, float strikerRadius)
             {
                 blows++;
+                told?.Invoke();
                 return 0.5f * striker.mass * closingSpeed * closingSpeed > breaksAbove;
             }
         }

@@ -1,6 +1,6 @@
 ---
 name: rupture-unity
-description: Start here for any work with the Rupture destruction library in Unity (package com.ianiterate.rupture). Says what Rupture does, which component or call fits a task, which other rupture-unity-* skill to read, and the rules that apply to all of them. Use when asked to make something breakable, destructible, shatter, collapse, explode, be sliced or cut, or when code mentions Rupture, BreakableObject, BreakableBuilding or BakedBuilding.
+description: Start here for any work with the Rupture destruction library in Unity (package com.ianiterate.rupture). Says what Rupture does, which component or call fits a task, which other rupture-unity-* skill to read, and the rules that apply to all of them. Use when asked to make something breakable, destructible, shatter, collapse, explode, be sliced or cut, to make a wall in layers such as tiles on plaster on brick, or when code mentions Rupture, BreakableObject, BreakableBuilding or BakedBuilding.
 ---
 
 # Rupture
@@ -23,6 +23,8 @@ method you are not sure of. The component pages are generated from the source, s
 | The task | Use | Skill |
 | --- | --- | --- |
 | One object breaks: crate, column, pane, statue, rock, character | `BreakableObject` | `rupture-unity-breakable-object` |
+| A wall of tiles on plaster on brick, each layer breaking by itself | `BreakableLayers` | `rupture-unity-breakable-object` |
+| Bricks hang in the air above a hole, in a wall or a building | `looseBricksFall` on the `BreakableObject` or `BakedBuilding` | `rupture-unity-troubleshooting` |
 | A building of many meshes stands on its supports and collapses | `BreakableBuilding`, baked to a `BakedBuilding` | `rupture-unity-buildings` |
 | A body breaks what it hits (ball, vehicle, thrown thing) | `RuptureProjectile` on the body | `rupture-unity-weapons` |
 | An explosion | `RuptureBlast.At` or `RuptureBomb` | `rupture-unity-weapons` |

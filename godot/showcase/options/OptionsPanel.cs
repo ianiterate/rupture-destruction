@@ -152,7 +152,7 @@ public partial class OptionsPanel : PanelContainer
         head.AddThemeFontOverride("font", Look.Heavy);
         head.AddThemeFontSizeOverride("font_size", 19);
         foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color", "font_focus_color" }) head.AddThemeColorOverride(state, state == "font_hover_color" ? Look.Orange.Lightened(0.25f) : Look.Orange);
-        foreach (string state in new[] { "normal", "hover", "pressed" }) head.AddThemeStyleboxOverride(state, new StyleBoxEmpty());
+        foreach (string state in new[] { "normal", "hover", "pressed" }) head.AddThemeStyleboxOverride(state, Look.Nothing);
         head.AddChild(fold);
         fold.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterRight);
         (fold.OffsetLeft, fold.OffsetRight, fold.OffsetTop, fold.OffsetBottom) = (-20f, 0f, -11f, 11f);

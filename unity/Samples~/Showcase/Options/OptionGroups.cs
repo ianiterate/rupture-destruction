@@ -30,6 +30,7 @@ namespace Rupture.Showcase
             {
                 ("Carrying its load", new[] { nameof(BakedBuilding.strain), nameof(BakedBuilding.strainTime), nameof(BakedBuilding.uneven), nameof(BakedBuilding.bending), nameof(BakedBuilding.bendingSafety), nameof(BakedBuilding.safety), nameof(BakedBuilding.rubbleCarries), nameof(BakedBuilding.pushShare) }),
                 ("Giving way and crumbling", new[] { nameof(BakedBuilding.giveWayTime), nameof(BakedBuilding.raggedBreak), nameof(BakedBuilding.largeToSmall), nameof(BakedBuilding.landingCrackReach), nameof(BakedBuilding.chunkSize), nameof(BakedBuilding.chunkAmount), nameof(BakedBuilding.debrisBelow) }),
+                ("Brick", new[] { nameof(BakedBuilding.looseBricksFall), nameof(BakedBuilding.bricksStickOut) }),
                 ("Small rubble", new[] { nameof(BakedBuilding.pieceLife), nameof(BakedBuilding.pieceLifeBelow), nameof(BakedBuilding.lifeFromRest), nameof(BakedBuilding.pieceEnd), nameof(BakedBuilding.endTime) }),
                 ("Collapse", new[] { nameof(BakedBuilding.collapseBelow), nameof(BakedBuilding.collapseTime), nameof(BakedBuilding.collapseOrder) }),
                 ("Tuning", Array.Empty<string>()),

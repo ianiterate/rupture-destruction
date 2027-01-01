@@ -55,6 +55,7 @@ static class BuildBench
         var player = new GameObject("Benchmark").AddComponent<BenchPlayer>();
         player.Building = tower;
         player.BreaksAgain = breaksAgain;
+        player.gameObject.AddComponent<BenchScenes>().All = BenchTemplates.Make(Folder);
         string path = Folder + "/Bench.unity";
         EditorSceneManager.SaveScene(scene, path);
 

@@ -55,6 +55,7 @@ namespace Rupture
             var child = go.AddComponent<BreakableObject>();
             child.material = target.material; child.inside = target.inside;
             child.pieces = target.pieces; child.cutAhead = target.cutAhead; child.holdTogether = target.holdTogether;
+            child.looseBricksFall = target.looseBricksFall; child.bricksStickOut = target.bricksStickOut;
             child.toughness = target.toughness; child.breakOnCollision = target.breakOnCollision;
             child.pieceLife = target.pieceLife; child.pieceEnd = target.pieceEnd; child.endTime = target.endTime; child.lifeFromRest = target.lifeFromRest;
             child.seed = target.seed;

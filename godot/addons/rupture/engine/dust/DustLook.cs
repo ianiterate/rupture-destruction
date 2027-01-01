@@ -14,7 +14,8 @@ static class DustLook
         {
             if (puff.Item1 is not null) return puff;
             var square = new ArrayMesh();
-            using var arrays = new Godot.Collections.Array();
+            using var held = new UnityEngine.Still<Godot.Collections.Array>(new());
+            var arrays = held.It;
             arrays.Resize((int)Godot.Mesh.ArrayType.Max);
             arrays[(int)Godot.Mesh.ArrayType.Vertex] = new Godot.Vector3[] { new(-0.5f, -0.5f, 0f), new(0.5f, -0.5f, 0f), new(0.5f, 0.5f, 0f), new(-0.5f, 0.5f, 0f) };
             arrays[(int)Godot.Mesh.ArrayType.TexUV] = new Godot.Vector2[] { new(0f, 1f), new(1f, 1f), new(1f, 0f), new(0f, 0f) };

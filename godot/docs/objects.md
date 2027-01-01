@@ -58,6 +58,32 @@ Give the object a **RuptureBricks** resource (Bricks, under Ready-made) and the 
 the wall breaks along the mortar you see; **Tile Size** is how large one tile of the texture is on the wall. Without a height map it is a
 plain bond: rows, bricks in a row, and how far every other row is moved along.
 
+## A wall of brick
+
+A wall whose matter is Masonry (the preset Brick), with `hold_together`, has two settings of its own. With `loose_bricks_fall` a brick stands only on what is under it,
+or leans out a little from one beside it (`bricks_stick_out`, 0.25 m, about one brick). It never hangs from the bricks above, so what is over a hole comes down until
+its edge can carry itself. An arch, or the bricks over a window, stay as they were built until what they lean on is gone. It is **off for every RuptureObject until you turn it on**, where the
+Unity version has it on for a wall added in the Editor. What it costs on a single wall is not measured in Godot yet: in Unity a wall under many heavy balls takes up to
+half as much again for each frame. (A brick layer of a RuptureLayers node always has it on.) Off, a brick stays while it touches any other that stands.
+
+Tiles or plaster on that wall are RuptureObjects of their own, with **Fixed To** set to the one behind them. A light blow then takes off tiles and leaves the brick,
+and where the brick goes, what was fixed to it falls. Freeing the wall's node does not let its coat fall: break it instead.
+
+### A wall in layers
+
+**RuptureLayers** sets all of that up. Select a plain wall and choose **Rupture > A Wall in Layers**: it puts the node round the wall and starts as tiles on plaster
+on brick. As the game starts the wall is parted into its layers, each a RuptureObject of its own.
+
+- `Layers` lists them from the front to the back, each a **RuptureWallLayer** with a `Thickness`, a `Matter`, a `Surface`, and how it breaks. Leave the thickness of
+  one at 0: it takes the rest of the wall and carries the others. A layer without a surface wears the wall's own look. Its resource name is its name in the scene.
+- A layer of brick breaks along the joints of a plain bond, bricks of 20 x 7 cm. For another size, or for tiles that come off whole, give the layer its `Joints`
+  (a RuptureBricks). Without one, tiles break into irregular pieces. A layer without a `Matter` breaks like concrete.
+- The wall is parted through its thinnest side, and the front is the side towards the lower numbers of that axis. `OtherSide` turns it round.
+- In code: `Parts` are the layers as they stand, `IsReady` says when all are cut, `Restore()` puts every one back whole.
+- The wall's mesh must be closed. Doors and windows in it stay open in every layer. It is for walls, floors and ceilings that stand still.
+- The layers are cut when the game starts, a second or two for some hundreds of pieces; there is no saved cut for them yet. In the editor you see the plain wall:
+  the lines that show where each layer ends are only in the Unity version.
+
 ## When it is cut
 
 An object is cut in the background as the scene starts: about a second for 150 pieces. A blow that comes sooner waits for it, and the break comes

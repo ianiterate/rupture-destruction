@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/rupture/nodes/RuptureObject.cs" id="1"]
+[ext_resource type="Resource" path="res://addons/rupture/matter/brick.tres" id="2"]
+[ext_resource type="Material" path="res://demo/kit/brick.tres" id="3"]
+[ext_resource type="Material" path="res://demo/kit/brick_inside.tres" id="4"]
+
+[sub_resource type="BoxMesh" id="wall"]
+size = Vector3(4, 3, 0.25)
+material = ExtResource("3")
+
+[node name="Wall" type="Node3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+script = ExtResource("1")
+Matter = ExtResource("2")
+pieces = 400
+hold_together = true
+own_style = true
+pattern = 6
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("wall")

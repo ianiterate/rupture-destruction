@@ -138,7 +138,7 @@ Keep it short:
    and how to undo it: take out what you added, or go back to the copy.
 2. The licence, once:
    - It is free for anything that earns no money.
-   - To earn money with what they make, each person who works with it needs a licence, bought once: https://ianthedev.itch.io/rupture-licence
+   - To earn money with what they make, each person who works with it needs a licence, bought once: https://ianthedev.itch.io/rupture
      They can build and test first, and pay when they release.
    - A company that earned EUR 500,000 or more last year needs a company licence.
    - It is not open source: Rupture itself may not be sold or passed on as a library or an asset.

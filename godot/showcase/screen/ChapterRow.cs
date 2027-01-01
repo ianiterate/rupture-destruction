@@ -38,7 +38,7 @@ public partial class ChapterRow : BaseButton
     /// <inheritdoc />
     public override void _Draw()
     {
-        if (lit > 0f) DrawStyleBox(Look.Box(lit > 0.2f ? new Color(Look.Orange, lit) : Look.Faint(lit * 0.7f), 6), new Rect2(0f, 0f, 236f, High));
+        if (lit > 0f) DrawStyleBox(Look.Passing(lit > 0.2f ? new Color(Look.Orange, lit) : Look.Faint(lit * 0.7f), 6), new Rect2(0f, 0f, 236f, High));
         float line = High / 2f + 8f;
         DrawString(Look.Heavy, new Vector2(14f, line), $"{Number:00}", HorizontalAlignment.Left, -1f, 24, Look.Faint(Mathf.Lerp(0.5f, 1f, lit)));
         DrawString(Look.Plain, new Vector2(54f, line), Title, HorizontalAlignment.Left, -1f, 24, Look.Faint(Mathf.Lerp(0.88f, 1f, lit)));

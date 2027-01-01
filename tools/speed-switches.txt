@@ -1,0 +1,2 @@
+unity looseBricksFall=False house bricks mills foot wall balls
+godot loose_bricks_fall=false house

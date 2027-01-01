@@ -31,6 +31,29 @@ It breaks by itself when something strikes it with more energy than its material
 With **Hold Together** on (the default), a blow frees only the pieces round the point struck and the rest
 stands, as the middle column does here. Turn it off for an object that shatters whole.
 
+## A wall of brick
+
+A brick wall that holds together has two settings of its own. With **Loose Bricks Fall** (on, on a component added in the
+Editor; tick it on those you already have) a brick stands only on what is under it, or leans out a little from one
+beside it: **Bricks Stick Out**, about one brick. It never hangs from the bricks above, so what is over a hole comes down
+until its edge can carry itself, in steps. An arch, or the bricks over a window, stay as they were built until what
+they lean on is gone. What comes down does so in clumps of a few bricks. It needs a material that is Masonry, such as the package's Brick.
+A [Baked Building](BakedBuilding.md#brick-that-does-not-hang) has the same two settings.
+
+Tiles or plaster on that wall are Breakable Objects of their own, with **Fixed To** set to what is behind them. A light blow
+then takes off tiles and leaves the brick, and where the brick goes, what was fixed to it falls. For a plain wall
+[Breakable Layers](BreakableLayers.md) sets all of that up.
+
+```csharp
+plaster.fixedTo = brick;      // before they are struck
+tiles.fixedTo = plaster;
+brick.looseBricksFall = true;      // off on a component that is added while the game plays
+```
+
+- A laser or a blade that cuts the wall does not cut its coats: cut each. The same holds for `Strike` and `ApplyDamage`.
+- A coat that is sliced itself is two objects from then on, which stand or fall by themselves: they are not fixed to the wall any more.
+- Destroying the wall's object or switching it off does not let its coats fall. Break it instead.
+
 ## The look of the pieces
 
 ![Two broken balls: left with Keep Surface off, right with it on](../images/surface.jpg)
@@ -142,6 +165,47 @@ var baked = Rupture.Editor.BreakableBuildingBaker.Bake(building);   // the Bake 
 settings. Bake the building again after changing it. For what only sits on a piece, use a
 [Breakable Decoration](BreakableDecoration.md).
 '''),
+    ('BreakableLayers', 'Breakable Layers', ['Runtime/BreakableLayers.cs'], '''
+**Add it:** Add Component > Rupture > Breakable Layers, on a wall with a closed mesh, or GameObject > Rupture > Make Layered
+with the wall selected. It starts as tiles on plaster on brick. In the scene view an arrow points at the front and names the layer there, and the thin
+frames show where each layer ends. **Other Side** turns it round.
+
+![A wall in the scene view, an arrow at its front with the words Front: Tiles](../images/layers-front.jpg)
+
+Give each layer its **Thickness** and its **Surface** (all its settings: [Wall Layer](WallLayer.md)). Leave the thickness of one layer at 0: it takes the rest of the wall
+and carries the others. A layer without a surface wears the wall's own look.
+
+| Layer | Thickness | Material | Surface |
+| --- | --- | --- | --- |
+| Tiles | 0.01 | empty (as concrete) or your own | your tiles |
+| Plaster | 0.02 | empty (as concrete) or your own | your plaster |
+| Brick | 0 | Brick | your brick |
+
+A layer of brick breaks along the joints of a plain running bond, bricks of 20 x 7 cm. For bricks of another size, or for tiles that come off
+whole, give the layer its **Joints**: a Brick Layout. **Assets > Rupture > Brick Layout From Height Map** makes one from the texture's own grout. For plain square tiles make
+one with Create > Rupture > Brick Layout: Tile Size is the size of one tile in metres (0.2), and it has one course with Bottom 0, Top 1 and one joint at 0. A layout without
+courses counts as none. Without one, tiles break into irregular pieces. With one, **Pieces** does nothing. Joints are for standing walls: on a floor leave them empty.
+
+![The Inspector of Breakable Layers with tiles, plaster and brick](../images/layers-settings.jpg)
+
+```csharp
+wall.SetActive(false);                                  // set up before it is parted
+var layers = wall.AddComponent<Rupture.BreakableLayers>();
+layers.layers[^1].material = brick;                     // a component that is added in play has no materials yet
+layers.layers[0].joints = Rupture.BrickLayout.RunningBond(1f, 5, 5, 0f);   // whole square tiles of 20 cm
+wall.SetActive(true);
+foreach (var part in layers.Parts) part.Broken += (p, point) => PlayCrash(point);
+layers.Restore();                                       // every layer back whole
+```
+
+- For walls, floors and ceilings that stand still: the layers do not move with the wall.
+- The layers are cut when the game starts, a second or two for some hundreds of pieces. There is no saved cut for them yet.
+- Each layer is one more object to draw and to break. Use it where a player comes close.
+- Doors and windows in the mesh stay open in every layer.
+'''),
+    ('WallLayer', 'Wall Layer', ['Runtime/WallLayer.cs'], '''
+One line in the list of a [Breakable Layers](BreakableLayers.md).
+'''),
     ('BreakableDecoration', 'Breakable Decoration', ['Runtime/BreakableDecoration.cs'], '''
 **Add it:** Add Component > Rupture > Breakable Decoration, on a mesh object inside a
 [Breakable Building](BreakableBuilding.md), or on a parent to mark every mesh below it. Then bake the building.
@@ -186,6 +250,25 @@ without. **Show Cracks**: walls, columns and floors crack round what was struck 
 lands, where a [field](RuptureField.md) damages them and, with **Strain**, where they carry close to all they can. **Show Dents**: steel columns and beams bow and twist
 under too much load and where something heavy strikes near them, and what strikes steel dents it. Bent beams stay bent in
 the rubble. Bullets leave [marks](RuptureMarks.md).
+
+### Brick that does not hang
+
+With **Loose Bricks Fall**, under **Brick**, what is made of brick (a Masonry material) stands only on what is under it,
+or leans out a little from what is beside it: **Bricks Stick Out**. The brick over a hole comes down; the bricks over a window stay until
+what they lean on is gone. Without it a piece stays while it touches anything that stands, so brick can hang from the floor above a hole.
+
+![The Inspector of a Baked Building, with Loose Bricks Fall ticked in its group Brick](../images/brick-settings.jpg)
+
+- **On or off.** It is on for a building you bake for the first time in the Editor. A building you had already falls as it did: tick it there, no new bake is
+  needed. One that a script bakes has it off (a script can only bake in the Editor): `building.GetComponent<BakedBuilding>().looseBricksFall = true`.
+- **What it costs.** More comes down, and it has to be moved and drawn. The testing hall's brick house, on a concrete frame: 4.4 ms a frame without it, 4.6 with it. Four
+  mills with walls of 24 x 15 m that come down whole: 3.8 and 4.2 on average, 14 and 19 in the slowest frame. The Inspector
+  says how much brick there is and how much of it hangs together: up to 700 pieces were let go at once without a slow frame. With more
+  than that, or where many buildings fall together and every millisecond counts, measure it and turn it off if it is too much. See [Performance](../performance.md#brick-that-rests).
+- Only brick follows the rule. Floors, beams and lintels span a gap, which bricks cannot do, so they are left out even when they are said to be of
+  brick, and the Inspector names them: give them their own material with a [Breakable Element](BreakableElement.md).
+- Of many buildings that fall together only one looks at its bricks in a physics step, so another may let go up to four steps later.
+- It works on a building that was baked before. Off, a building falls exactly as it did.
 
 ### Small rubble that leaves
 

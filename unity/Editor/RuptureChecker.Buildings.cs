@@ -20,9 +20,9 @@ namespace Rupture.Editor
             bool current = building.baked && BreakableBuildingBaker.Fingerprint(building, from) == building.bakedFingerprint;
             CheckStanding(building, joints, from, current, found);
             if (!building.baked || !building.TryGetComponent<BakedBuilding>(out var player) || player.structure != building.baked)
-                found.Wrong(building, $"{building.name}: it is not baked, so it does not break. Press Bake.", () => BreakableBuildingBaker.Bake(building));
+                found.Wrong(building, $"{building.name}: it is not baked, so it does not break. Press Bake.", () => AddedByHand.Bake(building));
             else if (!current)
-                found.Doubtful(building, $"{building.name}: its pieces changed since it was baked, so it breaks as it was before. Press Bake.", () => BreakableBuildingBaker.Bake(building));
+                found.Doubtful(building, $"{building.name}: its pieces changed since it was baked, so it breaks as it was before. Press Bake.", () => AddedByHand.Bake(building));
             foreach (var go in from)
             {
                 if (!go || !IsStatic(go)) continue;
@@ -64,12 +64,14 @@ namespace Rupture.Editor
                 if (one.largeToSmall && !one.structure.KnowsStoreys)
                 {
                     const string Says = "Large To Small is on, but it was baked before a bake found its storeys and rooms, so it breaks as if that were off.";
-                    if (one.TryGetComponent<BreakableBuilding>(out var parts)) found.Doubtful(one, $"{one.name}: {Says} Press Bake.", () => BreakableBuildingBaker.Bake(parts));
+                    if (one.TryGetComponent<BreakableBuilding>(out var parts)) found.Doubtful(one, $"{one.name}: {Says} Press Bake.", () => AddedByHand.Bake(parts));
                     else found.Doubtful(one, $"{one.name}: {Says} Bake it again.");
                 }
 
                 if (one.rubbleBreaks && !one.structure.HasSmallerPieces && one.TryGetComponent<BreakableBuilding>(out var from))
-                    found.Doubtful(one, $"{one.name}: Rubble Breaks is on, but it was baked with that off, so a loose piece that is struck goes to crumbs at once and not into smaller pieces first. Press Bake.", () => BreakableBuildingBaker.Bake(from));
+                    found.Doubtful(one, $"{one.name}: Rubble Breaks is on, but it was baked with that off, so a loose piece that is struck goes to crumbs at once and not into smaller pieces first. Press Bake.", () => AddedByHand.Bake(from));
+
+                if (one.looseBricksFall && BrickSpans.Describe(one.structure) is { } spans) found.Doubtful(one, $"{one.name}: {spans}");
 
                 if (one.mergeDraws)
                     foreach (string line in UnmergedParts.Of(one.structure).ToMend()) found.Doubtful(one, $"{one.name}: {line}");

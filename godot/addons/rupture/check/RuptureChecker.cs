@@ -53,6 +53,7 @@ public static partial class RuptureChecker
         {
             case RuptureBuilding building: CheckBuilding(building, found); break;
             case RuptureObject broken: CheckObject(broken, found); break;
+            case RuptureLayers layers: CheckLayers(layers, found); break;
             case RuptureMeltable meltable: CheckMeltable(meltable, found); break;
             case RuptureDentable dentable: CheckDentable(dentable, found); break;
             case RuptureElement mark: CheckElement(mark, found); break;

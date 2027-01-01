@@ -47,6 +47,14 @@ namespace Rupture
             return seen;
         }
 
+        /// <summary>The axis, or its opposite, that is nearest to a direction.</summary>
+        internal static Vector3 NearestAxis(Vector3 way)
+        {
+            float x = Mathf.Abs(way.x), y = Mathf.Abs(way.y), z = Mathf.Abs(way.z);
+            if (y >= x && y >= z) return new Vector3(0f, way.y < 0f ? -1f : 1f, 0f);
+            return x >= z ? new Vector3(way.x < 0f ? -1f : 1f, 0f, 0f) : new Vector3(0f, 0f, way.z < 0f ? -1f : 1f);
+        }
+
         /// <summary>
         /// The box round a box carried across a matrix, as <see cref="Seen"/>, from its half edges and not from its corners. (The two
         /// may differ in the last digit, and how a building comes down hangs on that: neither can stand in for the other.)

@@ -1,6 +1,6 @@
 ---
 name: rupture-unity-breakable-object
-description: Make one mesh breakable with Rupture's Breakable Object in Unity and set how it breaks. Covers adding the component from code, fracture patterns and piece count, Hold Together, breaking from code, damage that adds up, pieces that break again, saved cuts (Save Cut), animated (skinned) meshes and restoring. Use for a crate, column, pane of glass, statue, rock, prop or character that should shatter, crumble or break apart.
+description: Make one mesh breakable with Rupture's Breakable Object in Unity and set how it breaks. Covers adding the component from code, fracture patterns and piece count, Hold Together, breaking from code, damage that adds up, pieces that break again, saved cuts (Save Cut), animated (skinned) meshes and restoring. Use for a crate, column, pane of glass, statue, rock, prop or character that should shatter, crumble or break apart, for a brick wall whose bricks hang in the air, and for a wall in layers (tiles, plaster, brick).
 ---
 
 # One object that breaks
@@ -73,6 +73,31 @@ Corners point up and down with the axis X or Z, along X with the axis Y. Middles
 **Hold Together** on: stone-like, a blow knocks out the piece it lands on, then those round it, and the rest stands
 on its base. Off: the whole object shatters at once, and one blow must then bring its full `BreakEnergy`.
 To fix which pieces stay put, place a `RuptureFoundation` box round them.
+
+## Brick walls and layers
+
+- `looseBricksFall` (Masonry materials with `holdTogether`): a brick stands only on what is under it, or up to `bricksStickOut` (0.25 m)
+  out from one beside it, and never hangs from those above. Arches and the bricks over openings stay until what they lean
+  on goes. **False on a component that is added while the game plays; true on one that is added in the Editor, by hand or by an editor script. Set it yourself.**
+- `fixedTo`: the object a coat hangs on (tiles to plaster, plaster to brick). A piece of the coat falls when too little of what is
+  behind it is left. The coat does not stand on its own base.
+- A plain wall in layers: `BreakableLayers` (by hand: select the wall, GameObject > Rupture > Make Layered). It parts the mesh in Awake and makes a `BreakableObject` per layer.
+
+```csharp
+wall.SetActive(false);
+var l = wall.AddComponent<Rupture.BreakableLayers>();   // Tiles 0.01 m, Plaster 0.02 m, Brick: the rest
+l.layers[^1].material = brick;                          // while the game plays no material is filled in; without it the wall is concrete
+l.layers[0].surface = tilesLook; l.layers[1].surface = plasterLook; l.layers[2].surface = brickLook;
+l.layers[0].joints = Rupture.BrickLayout.RunningBond(1f, 5, 5, 0f);   // whole square tiles of 20 cm; a metre holds 5 x 5, 0: no row is moved along
+l.otherSide = false;                                    // the front is the local -z side of a wall that is thin along z (the lower side of its thinnest axis); true: the other
+wall.SetActive(true);                                   // wait for l.IsReady before a blow that must break at once
+```
+
+`joints`: without it tiles break into irregular pieces, and brick along joints of 20 x 7 cm. With it `pieces` does nothing; more than 1,000 tiles come off a few
+together. The joints count from the mesh's pivot, a texture of 1 m to a metre. It is for standing walls: on a floor leave `joints` empty. In a brick layer Loose Bricks Fall is always on.
+
+It is for what stands still, and has no saved cut. `Strike`, `ApplyDamage`, `Slice` and `Cut` act on one layer: call them
+on each of `l.Parts`. Collisions, projectiles and blasts reach all of them.
 
 ## Break it from code
 

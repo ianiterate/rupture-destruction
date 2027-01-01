@@ -283,6 +283,32 @@ on. The middle of five runs of each in turns, over the 700 frames after the blow
 to the limit on how many may move (1,200 here), and that is what costs: a lower limit costs less. With it off, a collapse is the same to the
 last piece as before there was such a setting.
 
+### Brick that rests
+
+Release builds, 1920 x 1080, with **Loose Bricks Fall** off and on, in turns, the middle of the three quickest of five runs, ms a frame. The house has brick walls round a concrete frame; the tower of twelve
+storeys is all of brick; the mill has four walls of brick, 24 x 14 m and 15 m high, round concrete floors on columns; the brick wall is a **Breakable Object** of about 200 pieces, which break further under the balls.
+
+| | mean | 1% worst | worst |
+| --- | --- | --- | --- |
+| Four houses come down | 1.2, 1.5 | 4.7, 4.7 | 6.3, 7.8 |
+| Four towers come down | 4.4, 4.7 | 9.6, 9.6 | 10.6, 10.7 |
+| One mill comes down | 2.7, 3.2 | 4.7, 10.2 | 5.5, 11.7 |
+| Four mills come down | 3.8, 4.2 | 11.0, 15.1 | 14.1, 19.6 |
+| One mill loses the foot of a wall | 0.3, 0.5 | 1.7, 3.8 | 2.5, 5.3 |
+| Four mills lose the foot of a wall | 0.5, 1.1 | 6.7, 8.3 | 7.9, 9.0 |
+| One brick wall, one blow | 1.5, 1.7 | 9.1, 10.1 | 14.9, 15.7 |
+| Four brick walls, one blow each | 7.5, 8.3 | 48, 45 | 53, 59 |
+| One brick wall, 15 heavy balls | 3.3, 4.7 | 13.8, 21 | 30, 26 |
+| Four brick walls, 15 heavy balls each | 12.0, 18.4 | 63, 69 | 72, 74 |
+
+What it costs is the brick that then falls and lies about. For most buildings that is little. It is most for a **brick wall that is struck again and again**, up to half as much again for each frame, and for large walls
+of nothing but brick, whose slowest frames take up to twice as long. Turn it off there if every millisecond counts. The moment it lets go is felt when very much lets go at once: 1,844 pieces in one step took 27 ms, half of it
+to find and free them and half to draw them anew. The Inspector says how many can, under **Brick**.
+
+The brick house of the testing hall, with a concrete frame, struck by four rockets and then brought down: 4.4 and 4.6 in the middle, 1% worst 5.8 and
+7.1. Its slowest frames come with the first rocket and are the same with it off and on. With it off, a collapse is the same to the last piece as before
+there was such a setting.
+
 ### Rubble that breaks again
 
 The same tower of twelve storeys, brought down and left until all of it lies still. Then 15 balls of two tonnes strike the rubble at 30 m/s, one

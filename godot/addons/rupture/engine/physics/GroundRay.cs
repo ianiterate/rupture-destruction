@@ -39,7 +39,8 @@ static class GroundRay
         float height = float.NaN;
         while (true)
         {
-            using var hit = Physics.Direct.IntersectRay(down);
+            using var held = new Still<Godot.Collections.Dictionary>(Physics.Direct.IntersectRay(down));
+            var hit = held.It;
             if (hit.Count == 0) break;
             if (Moving(hit[Touched.Body].AsRid()) is not { } moving) { height = hit[Touched.Point].AsVector3().Y; break; }
             // (What moves, or can break, is no ground: on past it. There is little of that on other layers, and most rays meet none.)

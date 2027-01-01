@@ -10,7 +10,7 @@ with every option to turn while it plays.
 
 See it in motion: [Rupture on YouTube](https://www.youtube.com/@RuptureDestruction).
 
-Free for anything that earns no money, [$15 once](https://ianthedev.itch.io/rupture-licence) if you do earn money with it: [licence](#licence).
+Free for anything that earns no money, [$15 once](https://ianthedev.itch.io/rupture) if you do earn money with it: [licence](#licence).
 
 ## Let your AI do it
 
@@ -67,7 +67,7 @@ A frame while it falls, on an Apple M5 Pro at 1920 x 1080, average and slowest 1
 
 ## Licence
 
-**Free for anything that earns no money. [$15 once](https://ianthedev.itch.io/rupture-licence) when you earn money with it**, for all your
+**Free for anything that earns no money. [$15 once](https://ianthedev.itch.io/rupture) when you earn money with it**, for all your
 projects, in both engines, with every update that is released. Companies that earn €500,000 a year or more: write to ian.deherdt@it-erate.be.
 The [licence](LICENSE.md) is one page.
 
@@ -75,7 +75,7 @@ You may fork it and change it, as long as the fork is free and keeps this licenc
 
 ## Good to know
 
-- This is version 0.3.0. Things can still change between versions: [what is new in each](https://github.com/ianiterate/rupture-destruction/releases).
+- This is version 0.4.0. Things can still change between versions: [what is new in each](https://github.com/ianiterate/rupture-destruction/releases).
   The editor tells you once when there is a newer one, and you can turn that off. To get an email, choose **Watch > Custom > Releases** at the top of this page.
 - Large breaks cost time: see the [benchmarks](BENCHMARKS.md). The manual has the settings that limit it.
 - In a browser the Unity version works, with fewer pieces. The Godot version can't be exported to the web, because Godot can't do that with C# yet.

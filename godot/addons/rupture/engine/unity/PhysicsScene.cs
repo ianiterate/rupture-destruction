@@ -14,11 +14,12 @@ public readonly struct PhysicsScene
         Physics.SyncTransforms();
         using var ask = PhysicsRayQueryParameters3D.Create(from.G, (from + way * reach).G, (uint)layers);
         var skip = new Godot.Collections.Array<Rid>();
-        using var under = (Godot.Collections.Array)skip;
+        using var under = new Still<Godot.Collections.Array>((Godot.Collections.Array)skip);
         int n = 0;
         while (n < into.Length)
         {
-            using var hit = Physics.Direct.IntersectRay(ask);
+            using var held = new Still<Godot.Collections.Dictionary>(Physics.Direct.IntersectRay(ask));
+            var hit = held.It;
             if (hit.Count == 0) break;
             var rid = hit[Touched.Body].AsRid();
             skip.Add(rid);

@@ -12,7 +12,13 @@ static class Look
     internal static readonly Color Pane = new(0.075f, 0.079f, 0.09f, 0.93f);
 
     static readonly Dictionary<string, Font> fonts = new();
+    static readonly Dictionary<(Color, int, float, float), StyleBoxFlat> boxes = new();
+    static readonly Dictionary<int, StyleBoxFlat> rings = new();
+    static readonly ImageTexture none = new();
     static Theme theme;
+
+    /// <summary>No box at all.</summary>
+    internal static readonly StyleBoxEmpty Nothing = new();
 
     internal static Font Plain => Weight("SemiBold");
 
@@ -31,12 +37,25 @@ static class Look
     /// <param name="share">0 nothing of it, 1 solid.</param>
     internal static Color Faint(float share) => new(Cream, share);
 
-    /// <summary>A filled box with round corners.</summary>
+    /// <summary>A filled box with round corners. Whoever asks for the same gets the same: do not change it.</summary>
     /// <param name="fill">Its colour.</param>
     /// <param name="round">The radius of its corners.</param>
     /// <param name="aside">Room left and right of what is in it.</param>
     /// <param name="above">Room above and below it.</param>
     internal static StyleBoxFlat Box(Color fill, int round, float aside = 0f, float above = 0f)
+    {
+        // (They are kept, not made anew for each button: a style that only Godot holds loses its C# half to .NET's garbage collector, on a thread of its
+        // own, and when Godot hands it to another button just then, "Handle is not initialized" is the least that happens.)
+        if (!boxes.TryGetValue((fill, round, aside, above), out var box)) boxes[(fill, round, aside, above)] = box = Passing(fill, round, aside, above);
+        return box;
+    }
+
+    /// <summary>The same box, but one of its own: to draw with once, in a colour that fades.</summary>
+    /// <param name="fill">Its colour.</param>
+    /// <param name="round">The radius of its corners.</param>
+    /// <param name="aside">Room left and right of what is in it.</param>
+    /// <param name="above">Room above and below it.</param>
+    internal static StyleBoxFlat Passing(Color fill, int round, float aside = 0f, float above = 0f)
     {
         var box = new StyleBoxFlat { BgColor = fill, ContentMarginLeft = aside, ContentMarginRight = aside, ContentMarginTop = above, ContentMarginBottom = above, AntiAliasingSize = 0.6f };
         box.SetCornerRadiusAll(round);
@@ -46,7 +65,8 @@ static class Look
     /// <summary>The ring round what the keyboard or a controller is on.</summary>
     static StyleBoxFlat Ring(int round)
     {
-        var ring = Box(Colors.Transparent, round);
+        if (rings.TryGetValue(round, out var ring)) return ring;
+        rings[round] = ring = Passing(Colors.Transparent, round);
         ring.DrawCenter = false;
         ring.BorderColor = Cream;
         ring.SetBorderWidthAll(2);
@@ -111,7 +131,6 @@ static class Look
         made.SetConstant("v_separation", "PopupMenu", 8);
         made.SetConstant("item_start_padding", "PopupMenu", 8);
         made.SetConstant("item_end_padding", "PopupMenu", 12);
-        var none = new ImageTexture();
         foreach (string icon in new[] { "radio_checked", "radio_unchecked", "checked", "unchecked" }) made.SetIcon(icon, "PopupMenu", none);
     }
 
@@ -121,8 +140,7 @@ static class Look
         made.SetStylebox("grabber", "VScrollBar", Box(Faint(0.2f), 3, 3f));
         made.SetStylebox("grabber_highlight", "VScrollBar", Box(Faint(0.4f), 3, 3f));
         made.SetStylebox("grabber_pressed", "VScrollBar", Box(Orange, 3, 3f));
-        foreach (string part in new[] { "slider", "grabber_area", "grabber_area_highlight", "focus" }) made.SetStylebox(part, "HSlider", new StyleBoxEmpty());
-        var none = new ImageTexture();
+        foreach (string part in new[] { "slider", "grabber_area", "grabber_area_highlight", "focus" }) made.SetStylebox(part, "HSlider", Nothing);
         foreach (string icon in new[] { "grabber", "grabber_highlight", "grabber_disabled", "tick" }) made.SetIcon(icon, "HSlider", none);
     }
 }

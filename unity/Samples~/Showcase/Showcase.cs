@@ -85,6 +85,9 @@ namespace Rupture.Showcase
 
         void OnDestroy() => choices?.PutBack();
 
+        /// <summary>What the player chose in the menu.</summary>
+        internal Choices Choices => choices;
+
         void Stand(int which)
         {
             var place = Made.Place(transform, Chapters.All[which].Name);

@@ -37,8 +37,9 @@ public partial class CreateMenu : MenuButton
         Offers("Sample Column", RuptureSamples.Column, "A stone column that breaks where it is thin.");
         Offers("Sample Glass", RuptureSamples.Glass, "A pane that breaks in a web round where it is hit.");
         Heading("Make what is selected");
-        Entry("A Building", () => Wrap(() => new RuptureBuilding { Name = "Building", GlassPieces = 20 }), "Puts a RuptureBuilding round the selected node: each mesh under it is a part of the building.");
+        Entry("A Building", () => Wrap(NewBuilding), "Puts a RuptureBuilding round the selected node: each mesh under it is a part of the building.");
         Entry("A Breakable Object", () => Wrap(() => new RuptureObject { Name = "Breakable" }), "Puts a RuptureObject round each selected mesh.");
+        Entry("A Wall in Layers", () => Wrap(() => new RuptureLayers { Name = "Layers", Layers = RuptureLayers.Usual() }), "Puts a RuptureLayers round each selected wall: tiles on plaster on brick, to change as you like.");
         Entry("Meltable", Melt, "Puts a RuptureMeltable round each selected mesh, or under a selected RuptureObject.");
         Entry("Dentable", Dent, "Puts a RuptureDentable under each selected body: a car, a container, a lamp post of metal that dents and never breaks.");
         Heading("What breaks");
@@ -86,6 +87,14 @@ public partial class CreateMenu : MenuButton
         list.AddItem(name, this.does.Count);
         list.SetItemTooltip(list.ItemCount - 1, says);
         this.does.Add(does);
+    }
+
+    // (A building that a game's own code makes, and one in a scene that is there already, are as they were.)
+    static RuptureBuilding NewBuilding()
+    {
+        var made = new RuptureBuilding { Name = "Building", GlassPieces = 20 };
+        made.Asks<Baked.BakedBuilding>().looseBricksFall = true;
+        return made;
     }
 
     static RigidBody3D Ball()

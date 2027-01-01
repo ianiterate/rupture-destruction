@@ -12,7 +12,7 @@ Open the project and press Play for the testing hall: fourteen chapters with eve
 
 | Folder | What |
 | --- | --- |
-| `addons/rupture/nodes/` | What a game uses, each a node: `RuptureBuilding` (with `RuptureElement`, `RuptureDecoration`, `RuptureFoundationBox`), `RuptureObject` (with `RuptureBricks`), `RuptureMeltable`, `RuptureDentable`; what breaks them: `RuptureStriker`, `RuptureCharge`, `RuptureSaw`, `RuptureCarver`, `RuptureTouch`, `RuptureFlame`, `RuptureZone`; round it: `RuptureDustCloud`, `RuptureSounds`, `RuptureSmallDebris`, `RuptureBulletMarks`, `RuptureWatcher`, `RuptureWindBox`, `RuptureTwister`, `RuptureReplay`, `RuptureRepeat`, `RuptureLimits`; and the resources `RuptureMatter`, `RuptureStructure`, `RuptureCut` |
+| `addons/rupture/nodes/` | What a game uses, each a node: `RuptureBuilding` (with `RuptureElement`, `RuptureDecoration`, `RuptureFoundationBox`), `RuptureObject` (with `RuptureBricks`), `RuptureLayers`, `RuptureMeltable`, `RuptureDentable`; what breaks them: `RuptureStriker`, `RuptureCharge`, `RuptureSaw`, `RuptureCarver`, `RuptureTouch`, `RuptureFlame`, `RuptureZone`; round it: `RuptureDustCloud`, `RuptureSounds`, `RuptureSmallDebris`, `RuptureBulletMarks`, `RuptureWatcher`, `RuptureWindBox`, `RuptureTwister`, `RuptureReplay`, `RuptureRepeat`, `RuptureLimits`; and the resources `RuptureMatter`, `RuptureWallLayer`, `RuptureStructure`, `RuptureCut` |
 | `addons/rupture/editor/`, `play/` | The menu, the inspector's buttons and previews, the handles, the docks for checking and for the forecast; the buttons that work in play |
 | `addons/rupture/impact/`, `bench/` | What a change will cost, and the benchmark that measures it |
 | `addons/rupture/command/`, `skills/` | A command line for build scripts and AI agents, and the skills that tell an agent how to use Rupture |
@@ -31,5 +31,5 @@ A game does not need that folder: `../tools/godot-release.sh <project>` puts the
 ## Licence
 
 Free for anything that earns no money. $15 once, for one person and all their projects, in Unity and Godot, when you earn money with what you made:
-[buy a licence](https://ianthedev.itch.io/rupture-licence). A company that earned EUR 500,000 or more last year needs a company licence.
+[buy a licence](https://ianthedev.itch.io/rupture). A company that earned EUR 500,000 or more last year needs a company licence.
 It is not open source. The terms are one page: [LICENSE.md](LICENSE.md).

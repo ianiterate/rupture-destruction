@@ -27,6 +27,7 @@ Things that break:
 | [Breakable Object](components/BreakableObject.md) | One mesh that breaks while the game runs, with no bake. Animated meshes too. |
 | [Breakable Building](components/BreakableBuilding.md) | A building made of many meshes, cut ahead in the Editor. |
 | [Breakable Piece](components/BreakableElement.md) | One piece of a building that differs from the rest. |
+| [Breakable Layers](components/BreakableLayers.md) | A wall in layers, such as tiles on plaster on brick: each breaks by itself, and falls when what it is fixed to is gone. |
 | [Breakable Decoration](components/BreakableDecoration.md) | Tiles, icing, signs on a building or an object: drawn only, and they break along with the piece they sit on. |
 | [Baked Building](components/BakedBuilding.md) | The baked building in play: what a game calls. |
 

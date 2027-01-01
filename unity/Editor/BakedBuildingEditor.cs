@@ -18,6 +18,8 @@ namespace Rupture.Editor
         static bool tuning;
 
         string merging;
+        string bricks;                        // what there is to say of the brick of the bake it was counted of
+        BakedElement[] bricksOf;
         double mergingAt = double.NegativeInfinity;
 
         // How it gives way and crumbles is a matter of taste, so it is up front.
@@ -25,6 +27,9 @@ namespace Rupture.Editor
         {
             nameof(BakedBuilding.giveWayTime), nameof(BakedBuilding.raggedBreak), nameof(BakedBuilding.largeToSmall), nameof(BakedBuilding.landingCrackReach), nameof(BakedBuilding.chunkSize), nameof(BakedBuilding.chunkAmount), nameof(BakedBuilding.debrisBelow),
         };
+
+        // What its brick does, with what that can cost right under it.
+        static readonly string[] Brick = { nameof(BakedBuilding.looseBricksFall), nameof(BakedBuilding.bricksStickOut) };
 
         // Whether its small rubble stays, as well.
         static readonly string[] Leaving =
@@ -45,6 +50,7 @@ namespace Rupture.Editor
         {
             UpFront.UnionWith(Carrying);
             UpFront.UnionWith(Leaving);
+            UpFront.UnionWith(Brick);
         }
 
         BakedBuilding Building => (BakedBuilding)target;
@@ -62,6 +68,8 @@ namespace Rupture.Editor
             StructureSection();
             CarryingSection();
             Section("Giving way and crumbling", Crumbling);
+            Section("Brick", Brick);
+            BrickLine();
             Section("Small rubble", Leaving);
             if (Application.isPlaying && One && Building.PieceCount > 0) PlaySection(Building);
             TuningSection();
@@ -84,7 +92,15 @@ namespace Rupture.Editor
         void Section(string heading, string[] settings)
         {
             EditorGUILayout.LabelField(heading, EditorStyles.boldLabel);
-            foreach (string name in settings) if (Applies(name)) EditorGUILayout.PropertyField(serializedObject.FindProperty(name));
+            foreach (string name in settings) if (Applies(name)) RuptureGUI.FieldWithUnit(serializedObject.FindProperty(name));
+        }
+
+        // How much Loose Bricks Fall can bring down, once there is a bake.
+        void BrickLine()
+        {
+            if (!One || Building.structure is not { } baked || !baked || baked.elements.Length == 0) return;
+            if (bricksOf != baked.elements) (bricksOf, bricks) = (baked.elements, BrickCount.Of(baked).Describe());
+            EditorGUILayout.HelpBox(bricks, MessageType.None);
         }
 
         void CarryingSection()
@@ -100,6 +116,7 @@ namespace Rupture.Editor
             nameof(BakedBuilding.strainTime) or nameof(BakedBuilding.uneven) or nameof(BakedBuilding.bending) => On(nameof(BakedBuilding.strain)),
             nameof(BakedBuilding.bendingSafety) => On(nameof(BakedBuilding.strain)) && On(nameof(BakedBuilding.bending)),
             nameof(BakedBuilding.pieceLifeBelow) or nameof(BakedBuilding.lifeFromRest) or nameof(BakedBuilding.pieceEnd) => SmallOnesLeave,
+            nameof(BakedBuilding.bricksStickOut) => On(nameof(BakedBuilding.looseBricksFall)),
             nameof(BakedBuilding.endTime) => SmallOnesLeave && serializedObject.FindProperty(nameof(BakedBuilding.pieceEnd)).enumValueIndex is (int)PieceEnd.Sink or (int)PieceEnd.Shrink,
             _ => true,
         };

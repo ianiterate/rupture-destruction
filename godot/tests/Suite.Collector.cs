@@ -93,4 +93,56 @@ public partial class Suite
         });
         Check(whole == 40000, $"{whole} of 40000 are whole");
     }
+
+    // Other threads fill memory with ones all the time, while what is still used is moved about: how many of their ones became something else.
+    static int Spoilt(Action work)
+    {
+        bool runs = true;
+        int spoilt = 0;
+        var fillers = Enumerable.Range(0, 4).Select(k => new Thread(() =>
+        {
+            var mine = new long[400][];
+            while (Volatile.Read(ref runs))
+            {
+                for (int j = 0; j < mine.Length; j++)
+                {
+                    mine[j] = new long[6];
+                    Array.Fill(mine[j], -1L);
+                }
+
+#pragma warning disable S1215 // On purpose: this is what is tested.
+                if (k == 0) GC.Collect(0, GCCollectionMode.Forced, true, true);
+#pragma warning restore S1215
+                foreach (var one in mine) foreach (long n in one) if (n != -1L) Interlocked.Increment(ref spoilt);
+                Thread.Sleep(0);
+            }
+        })).ToArray();
+        foreach (var one in fillers) one.Start();
+        work();
+        Volatile.Write(ref runs, false);
+        foreach (var one in fillers) one.Join();
+        return spoilt;
+    }
+
+    /// <summary>What a shape touches is asked while memory is moved about all the time. (Where Godot writes to what has moved, the whole run ends here.)</summary>
+    [Test]
+    public async Task WhatAShapeTouchesOutlivesTheCollector()
+    {
+        using var box = new BoxShape3D { Size = Vector3.One * 3f };
+        for (int i = 0; i < 12; i++)
+        {
+            var body = new StaticBody3D { Position = new Vector3(i * 0.1f, 500f, 0f) };
+            body.AddChild(new CollisionShape3D { Shape = box });
+            AddChild(body);
+        }
+
+        RuptureLoop.Need(this);
+        await Steps(5);
+        using var ask = new PhysicsShapeQueryParameters3D { Shape = box, Transform = new Transform3D(Basis.Identity, new Vector3(0f, 500f, 0f)) };
+        const int Times = 20000;
+        int right = 0;
+        int spoilt = Spoilt(() => { for (int i = 0; i < Times; i++) if (UnityEngine.Touched.By(ask, 64).Count == 12) right++; });
+        Check(right == Times, $"{right} of {Times} answers are whole");
+        Check(spoilt == 0, $"{spoilt} numbers of others were written over");
+    }
 }

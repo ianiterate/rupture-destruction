@@ -14,6 +14,8 @@ static class Frames
     const int Across = 3, Deep = 2, Storeys = 3;
     const float Bay = 4.6f, High = 2.7f, Column = 0.36f, Beam = 0.4f, Slab = 0.2f, Rim = 0.4f, Footing = 0.2f;      // m
 
+    static readonly Dictionary<string, RuptureStructure> bakes = new();
+
     /// <summary>All of them: the name of the file, and what makes it.</summary>
     internal static readonly IReadOnlyDictionary<string, Func<RuptureBuilding>> All = new Dictionary<string, Func<RuptureBuilding>> { ["frame"] = Open, ["tower"] = Tower, ["slim"] = Slim, ["low"] = () => Shaken("Low", 2), ["high"] = () => Shaken("High", 6), ["range"] = BrickHouse.Low, ["house"] = BrickHouse.Tall };
 
@@ -32,9 +34,18 @@ static class Frames
     internal static RuptureBuilding Make(string name)
     {
         var made = All[name]();
-        if (ResourceLoader.Exists(PathOf(name))) made.Structure = GD.Load<RuptureStructure>(PathOf(name));
+        if (BakeOf(name) is { } bake) made.Structure = bake;
         else GD.PushWarning($"{PathOf(name)} is not there: run tools/godot-bake.sh showcase");
         return made;
+    }
+
+    /// <summary>The bake of one, or null if there is none.</summary>
+    /// <param name="name">Its name.</param>
+    internal static RuptureStructure BakeOf(string name)
+    {
+        // (Kept, once it is loaded: Godot 4.8 can trip over a resource whose class is written in C# that is loaded again and again, "Handle is not initialized".)
+        if (!bakes.TryGetValue(name, out var bake) && ResourceLoader.Exists(PathOf(name))) bakes[name] = bake = GD.Load<RuptureStructure>(PathOf(name));
+        return bake;
     }
 
     // Columns, beams and floors, open on all sides, with what each carries drawn over it.

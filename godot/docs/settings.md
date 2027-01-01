@@ -105,6 +105,13 @@ In GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$H
 | `burst_at_rest` | off | A part that cannot stay as it came to rest (see Propped Above) comes apart into all its elements at once, though nothing strikes it, instead of giving way in one place after another. |
 | `impacts_per_step` | 3 | Landings broken up per physics step; the rest wait their turn (the blow of a weapon never waits). |
 
+### Brick
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `loose_bricks_fall` | off | What is made of brick (a Masonry material) stands only on what is under it, or leans out a little from what is beside it: none hangs from what is above a hole. Arches, and the bricks over a window, stay as they were built until what they lean on is gone. Concrete, steel and timber are as they were, and so are floors and lintels, whatever they are made of. More comes down, so a collapse costs more. On for a building made with Rupture > A Building, off for one you had already, one from Add Node and one that a script makes. Off: brick stays while it touches anything that stands. |
+| `bricks_stick_out` | 0.25 | With Loose Bricks Fall: how far brickwork may stick out over nothing, m, from the middle of the last piece that rests on something. More leaves more standing round a hole. |
+
 ### Settling
 
 | Setting | Default | What it does |
@@ -166,6 +173,7 @@ In GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$H
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `Inside` | empty | Drawn on the faces that breaking opens. Empty: a rough grey, and for glass its own surface. |
+| `FixedTo` | empty | What this one is fixed to, as tiles are to plaster and plaster is to a wall. A piece of it holds on while there is enough of that behind it, and falls when that is gone; it does not stand on its own base. Each breaks by itself, as tough as its own material. With Hold Together. |
 | `Matter` | empty | What it is made of: how heavy it is, and what a blow or heat does to it. |
 | `Moves` | off | It can be pushed, dropped and knocked over: a vase on a table. It weighs what its size and Matter make it weigh. Off: it stands fast. |
 
@@ -191,6 +199,13 @@ In GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$H
 | `break_again` | 0 | How many more times its pieces can break: 0 never, 1 the pieces break once more, and so on. A piece is cut when it is struck, round the point struck. |
 | `again_pieces` | 0.4 | Each time a piece breaks again it breaks into this share of the pieces its parent did. |
 | `again_min_size` | 0.25 | Pieces smaller across than this never break again, m. |
+
+### Brick
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `loose_bricks_fall` | off | Of brick (a material that is Masonry), with Hold Together: a brick stands only while it rests on what is under it, or leans out a little from one beside it (see Bricks Stick Out). It never hangs from those above. An arch, or the bricks over a window, stay as they were built until what they lean on is gone. Concrete, steel and timber are not touched by this. Off until you turn it on. Without it: a brick stays while it touches one that stands, on any side. |
+| `bricks_stick_out` | 0.25 | With Loose Bricks Fall: how far bricks may stick out over nothing, m, from the middle of the last that rests on something. About one brick: 0.25. More for large stones. |
 
 ### The cut
 
@@ -276,6 +291,13 @@ In GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$H
 | `life_from_rest` | off | Count a piece's life from when it comes to rest, not from when it breaks off. |
 | `piece_end` | Remove | How a piece leaves when its life is over: removed, sinking into the ground, shrinking away, or staying as scenery that is no longer simulated. |
 | `end_time` | 1.5 | How long sinking or shrinking takes, seconds. |
+
+## RuptureLayers
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `Layers` | none | Its layers, from the front to the back. Empty: tiles, plaster and brick. |
+| `OtherSide` | off | The front is the side of the wall's mesh that faces the lower numbers of its thinnest axis: for a wall that is thin along Z, its -Z side. On: the other side, so the first layer goes there. |
 
 ## RuptureMeltable
 
@@ -721,3 +743,15 @@ Concrete, brick, glass, timber and steel are in `addons/rupture/matter/`; copy o
 | `RowOffset` | 0.5 | A plain bond: how far every other row is moved along, in bricks. Half a brick, and no joint is above another. |
 | `Variation` | 0.1 | A plain bond: how much the bricks differ in length, as a share of it. |
 | `Seed` | 1 | A plain bond: the same seed gives the same bricks. |
+
+## RuptureWallLayer
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `Matter` | empty | What it is made of: how heavy and tough it is, and how it breaks. Empty: as concrete. |
+| `Thickness` | 0.02 | How thick it is, m. 0: all that the other layers leave of the wall. One layer is that: the one that carries the others. |
+| `Surface` | empty | What it is drawn in, its texture laid in metres. Empty: the wall's own look, as the wall wears it. |
+| `Inside` | empty | What its broken faces are drawn in. Empty: as its surface, and without one a rough grey. |
+| `Pieces` | 200 | How many pieces it breaks into. |
+| `Toughness` | 1 | How many times its matter's own breaking energy it takes. Below 1 it breaks more easily. |
+| `Joints` | empty | Where its joints are: how large its bricks or tiles are and how they are laid. Empty: a layer of brick breaks along the joints of a plain running bond, bricks of 20 x 7 cm, and any other in the pattern of its matter. |

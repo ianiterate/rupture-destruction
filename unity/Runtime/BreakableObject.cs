@@ -128,6 +128,7 @@ namespace Rupture
             inside = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>($"{RupturePipeline.PackageMaterials}/{(folder.Length > 0 ? folder + "/" : "")}{PieceLooks.BrokenInside}.mat");
             // (Not the default of the field: objects already in a scene go on looking as they did.)
             keepSurface = true;
+            looseBricksFall = true;
         }
 #endif
 
@@ -145,6 +146,8 @@ namespace Rupture
         {
             Cutting.Take();
             Waiting.BreakIfReady();
+            Breaking.FollowBacking();
+            Held.FreeTheStuck();
             Ahead.MakeSome();
         }
 

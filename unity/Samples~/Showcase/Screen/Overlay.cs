@@ -44,6 +44,7 @@ namespace Rupture.Showcase
             clicks.Hear(root);
             if (root.panel != null) Watch(root.panel);
             root.RegisterCallback<AttachToPanelEvent>(on => Watch(on.destinationPanel));
+            root.RegisterCallback<DetachFromPanelEvent>(off => Leave(off.originPanel));
         }
 
         // (With nothing in focus the keys go to the very top, above the root: there they would pick a field, and walking stopped, for someone typed.)
@@ -51,6 +52,13 @@ namespace Rupture.Showcase
         {
             panel.visualTree.RegisterCallback<NavigationMoveEvent>(Hush, TrickleDown.TrickleDown);
             panel.visualTree.RegisterCallback<NavigationSubmitEvent>(Hush, TrickleDown.TrickleDown);
+        }
+
+        // (In the editor the panel is still there the next time it plays.)
+        void Leave(IPanel panel)
+        {
+            panel.visualTree.UnregisterCallback<NavigationMoveEvent>(Hush, TrickleDown.TrickleDown);
+            panel.visualTree.UnregisterCallback<NavigationSubmitEvent>(Hush, TrickleDown.TrickleDown);
         }
 
         /// <summary>The chapters.</summary>
