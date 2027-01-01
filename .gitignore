@@ -1,0 +1,8 @@
+# What Godot and .NET make by themselves.
+.godot/
+.mono/
+/android/
+/bin/
+/obj/
+*.translation
+.DS_Store

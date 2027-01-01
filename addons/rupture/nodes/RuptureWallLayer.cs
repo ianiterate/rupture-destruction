@@ -7,6 +7,9 @@ namespace Rupture;
 [GlobalClass]
 public partial class RuptureWallLayer : Resource
 {
+    /// <summary>Initializes a new instance of the <see cref="RuptureWallLayer"/> class.</summary>
+    public RuptureWallLayer() => Kept.Add(this);
+
     /// <summary>What it is made of: how heavy and tough it is, and how it breaks. Empty: as concrete.</summary>
     [Export] public RuptureMatter Matter { get; set; }
 

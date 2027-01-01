@@ -128,6 +128,7 @@ public partial class RuptureLoop : Node
         Drawn.EndFrame();
         Many.FreeDropped();
         Hulls.Begin();
+        Kept.Frame(Godot.Time.GetTicksMsec());
         FrameTime = Stopwatch.GetElapsedTime(from).TotalMilliseconds;
     }
 
@@ -160,6 +161,7 @@ public partial class RuptureLoop : Node
         HeatGlow.Forget();
         DustLook.Forget();
         Looks.Forget();
+        Kept.Forget();
         Stage.Nodes = null;
         one = null;
     }
