@@ -2,6 +2,11 @@
 
 All notable changes to this package are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2027-01-02
+
+### Documentation
+- A picture of a wall in layers, which the README at the top of the public repository shows. Nothing else in the package changed.
+
 ## [0.5.0] - 2027-01-02
 
 ### Added

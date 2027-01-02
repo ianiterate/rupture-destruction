@@ -3,6 +3,11 @@
 All notable changes to the Godot version. What changes in the shared code is in the Unity version's changelog
 (`../unity/CHANGELOG.md`) and holds here too.
 
+## [0.5.1] - 2027-01-02
+
+### Documentation
+- Only the README at the top of the public repository and its benchmark page are new. Nothing in the addon changed.
+
 ## [0.5.0] - 2027-01-02
 
 ### Changed

@@ -9,41 +9,47 @@ What Rupture costs, how that is measured, and what keeps a new version from bein
 
 ## The numbers
 
-<!-- both -->
+<!-- speed-both -->
 ### Unity
 
-Unity 6.7 with its Universal Render Pipeline, on an Apple M5 Pro, 30 December 2026, the quickest of 5 runs, in ms:
+Unity 6.7 with its Universal Render Pipeline, on an Apple M5 Pro, 2 January 2027, the quickest of 5 runs, in ms:
 
-| What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 blocks of concrete | 300 | 0.2 | 0.6 | 0.8 | 6.6 | 0.2 |
-| 100 blocks | 3,000 | 0.2 | 4.3 | 5.4 | 24 | 1.3 |
-| 200 blocks | 6,000 | 0.3 | 8.1 | 9.7 | 56 | 2.2 |
-| A tower of 12 storeys | 4,796 | 0.2 | 2.5 | 5.7 | 7.4 | 1.1 |
-| Four towers | 19,184 | 0.3 | 4.5 | 10.2 | 12.1 | 1.9 |
-| A tower, 24 more standing by | 4,796 | 0.5 | 3.2 | 6.5 | 7.7 | 1.6 |
-| A tower with 500 bullet marks | 4,796 | 0.5 | 2.9 | 6.2 | 6.7 | 1.1 |
-| An overloaded tower | 4,796 | 0.2 | 4.5 | 8.3 | 9.5 | 1.7 |
-| Four overloaded towers | 19,184 | 0.3 | 7.3 | 16.2 | 22 | 2.1 |
-| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,796 | 0.9 | 3.2 | 12.2 | 13.9 | 1.4 |
+| What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10 blocks of concrete | 300 | 0.2 | 0.6 | 1.8 | 6.7 |
+| 100 blocks | 3,000 | 0.2 | 3.2 | 5.7 | 24 |
+| 200 blocks | 6,000 | 0.3 | 6.3 | 10.3 | 55 |
+| A tower of 12 storeys | 4,796 | 0.2 | 2.6 | 5.7 | 6.1 |
+| Four towers | 19,184 | 0.3 | 4.5 | 10.3 | 12.0 |
+| A tower, 24 more standing by | 4,796 | 0.6 | 3.3 | 6.5 | 7.1 |
+| A tower with 500 bullet marks | 4,796 | 0.5 | 3.0 | 6.2 | 7.0 |
+| An overloaded tower | 4,796 | 0.2 | 4.6 | 8.4 | 9.5 |
+| Four overloaded towers | 19,184 | 0.3 | 7.4 | 16.0 | 22 |
+| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,796 | 0.9 | 3.1 | 6.6 | 8.1 |
+| A brick house | 360 | 0.2 | 0.6 | 1.5 | 2.5 |
+| A brick wall, its first hit | 184 | 0.2 | 0.8 | 3.8 | 9.9 |
+| Four brick walls, hit in one frame | 732 | 0.2 | 2.9 | 14.2 | 25 |
 
 ### Godot
 
-Godot 4.8 with Forward+, on an Apple M5 Pro, 30 December 2026, the quickest of 5 runs, in ms:
+Godot 4.8 with Forward+, on an Apple M5 Pro, 2 January 2027, the quickest of 5 runs, in ms:
 
-| What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest | Graphics card |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 blocks of concrete | 300 | 0.9 | 1.0 | 1.3 | 2.0 | 0.9 |
-| 100 blocks | 3,000 | 0.9 | 6.5 | 11.1 | 15.3 | 3.2 |
-| 200 blocks | 6,000 | 0.9 | 14.0 | 26 | 40 | 4.9 |
-| A tower of 12 storeys | 4,692 | 0.8 | 2.7 | 6.0 | 6.9 | 1.3 |
-| Four towers | 18,768 | 0.9 | 4.0 | 8.7 | 13.9 | 1.9 |
-| A tower, 24 more standing by | 4,692 | 1.2 | 3.0 | 6.3 | 7.0 | 1.6 |
-| A tower with 500 bullet marks | 4,692 | 1.6 | 3.7 | 8.3 | 9.3 | 1.6 |
-| An overloaded tower | 4,692 | 0.8 | 5.5 | 11.3 | 14.0 | 2.3 |
-| Four overloaded towers | 18,768 | 0.9 | 6.5 | 15.0 | 18.5 | 2.0 |
-| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,692 | 1.5 | 5.5 | 11.5 | 13.0 | 2.4 |
-<!-- /both -->
+| What breaks | Pieces | Standing | Average | Slowest 1 in 100 | Slowest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10 blocks of concrete | 300 | 0.8 | 1.0 | 1.4 | 2.0 |
+| 100 blocks | 3,000 | 0.8 | 6.6 | 12.2 | 17.4 |
+| 200 blocks | 6,000 | 0.8 | 14.1 | 27 | 43 |
+| A tower of 12 storeys | 4,692 | 0.8 | 2.7 | 6.2 | 7.1 |
+| Four towers | 18,768 | 0.8 | 4.0 | 8.1 | 14.3 |
+| A tower, 24 more standing by | 4,692 | 1.0 | 3.0 | 6.3 | 7.2 |
+| A tower with 500 bullet marks | 4,692 | 1.5 | 3.6 | 8.4 | 9.0 |
+| An overloaded tower | 4,692 | 0.8 | 5.5 | 11.1 | 14.2 |
+| Four overloaded towers | 18,768 | 0.8 | 6.6 | 15.0 | 20.0 |
+| A fallen tower whose rubble breaks again, struck by 15 heavy balls | 4,692 | 1.4 | 5.6 | 11.5 | 13.0 |
+| A brick house | 688 | 0.7 | 1.6 | 3.6 | 4.6 |
+| A brick wall, its first hit | 392 | 0.8 | 1.9 | 5.7 | 7.0 |
+| Four brick walls, hit in one frame | 1,568 | 0.8 | 4.7 | 11.2 | 27 |
+<!-- /speed-both -->
 
 How to read them:
 
@@ -54,7 +60,7 @@ How to read them:
 - **Standing** is a frame before anything breaks, with everything already there.
 - This is a fast computer. On a slower one all of it takes longer, so measure on the slowest one you make your game for.
 
-More numbers, such as what finer rubble, bending, cracks or a limit on moving parts cost, are in the manuals:
+What the graphics card takes, and more numbers, such as what finer rubble, bending, cracks or a limit on moving parts cost, are in the manuals:
 [Unity](unity/Documentation~/performance.md), [Godot](godot/docs/performance.md).
 
 ## How they are measured
@@ -75,11 +81,12 @@ and measures every frame of the five to eight seconds that follow.
 | Towers | Whole buildings that come down: how it goes when one falls, and when four do. |
 | A tower in a street | What buildings cost that only stand there. |
 | A tower with bullet marks | What marks cost. It has to fall exactly as the tower without them does. |
+| A brick house, and brick walls | Brick, where what nothing holds up falls. The walls have stood for three seconds when they are hit, as in a game. |
 | Overloaded towers | Everything on: loads that move from column to column, steel that bends, and floors that come off whole and break as they land. |
 
 ## How a slowdown is stopped
 
-The numbers above are kept with the code, for each engine. Before a change goes in, one command builds the benchmark with the change in it, runs all the
+Numbers of an earlier day are kept with the code, for each engine. Before a change goes in, one command builds the benchmark with the change in it, runs all the
 cases several times and compares:
 
 ```bash
@@ -106,6 +113,9 @@ It fails when one of these is worse than the numbers that are kept:
   the kept numbers came from.
 - It also says when the pieces came to lie somewhere else than before, because then something about the breaking has changed.
 - New numbers are kept only on purpose, and the changelog says why.
+
+Every release is also measured against the version before it, in turns on the same Mac. Those are the numbers at the top of this page. What got slower is shown, with both numbers, before
+the release is approved: [how that works](speed/README.md).
 
 ## Measure it yourself
 
