@@ -17,6 +17,14 @@ namespace Rupture
         /// <summary>The object the piece was broken from.</summary>
         public BreakableObject owner;
 
+        // In which order they were made: that is the same with every run, and what the engine numbers them by is not.
+        static int made;
+        int number;
+
+        void Awake() => number = Next();
+
+        static int Next() => ++made;
+
         /// <inheritdoc />
         public bool StruckBy(Rigidbody striker, Vector3 point, Vector3 normal, float closingSpeed, float strikerRadius)
         {
@@ -49,7 +57,7 @@ namespace Rupture
             var theirs = collision.collider.GetComponentInParent<RupturePiece>();
             if (!theirs || theirs == this || theirs.owner != owner) return false;
             bool moving = mine && !mine.isKinematic, theirsMoving = collision.rigidbody && !collision.rigidbody.isKinematic;
-            return moving == theirsMoving ? GetEntityId().GetHashCode() > theirs.GetEntityId().GetHashCode() : theirsMoving;
+            return moving == theirsMoving ? number > theirs.number : theirsMoving;
         }
     }
 }

@@ -42,6 +42,10 @@ namespace Rupture.Baked
         MergedShapes mergedShapes;
         BakedStructure pooledFor;   // whose pool it is: shared with the other buildings of the same bake
         MergedDraw mergedMoving, mergedStanding, merging;
+        // Where no compute shader can merge: what moves in a material whose own shader can put pieces in their places (see PlacedDraw).
+        PlacedDraw placed;
+        bool[] placeable;
+        long thing;                 // what is being added: an element by its number, a piece by its number below zero
         // Placed by the processor (on the web above all) each corner costs time and memory. So only parts of few corners are merged
         // there, those that a draw of their own costs more than; and what stands only once nothing has left it for a moment,
         // because every piece that leaves means placing all of the rest anew.
@@ -105,14 +109,16 @@ namespace Rupture.Baked
             adding = moving;
             merging = building.mergeDraws ? mergedMoving : null;
             merging?.Begin();
+            placed?.Begin();
             GatherMoving(root);
             bool warming = warmFrames > 0;
             var speck = warming ? Warm() : Matrix4x4.zero;
             merging?.End();
+            placed?.End();
             // (What is prepared on the graphics card differs between instanced and not, so in the first frames each kind is drawn both ways.)
             DrawCalls = moving.Submit(materials, building.shadows, building.layer, warming, speck);
             SingleDraws = moving.Singles;
-            if (building.mergeDraws) DrawCalls += mergedMoving.Draw(materials, building.shadows, building.layer);
+            if (building.mergeDraws) DrawCalls += mergedMoving.Draw(materials, building.shadows, building.layer) + (placed?.Draw(materials, building.shadows, building.layer) ?? 0);
             // (Played back, what stands is drawn with what moves.)
             if (building.replay != null) return;
             DrawCalls += standing.Submit(materials, building.shadows, building.layer);
@@ -131,6 +137,12 @@ namespace Rupture.Baked
             if (merging != null && material >= 0 && material < materials.Length && mergeable[material])
             {
                 var part = mergedShapes.Find(key & ~1L, mesh, sub);
+                if (placed != null && merging == mergedMoving && placeable[material] && part.indexCount > 0 && part.vertexCount <= PlacedDraw.MostCorners)
+                {
+                    placed.Add(part, thing, key, material, shadow, matrix);
+                    return;
+                }
+
                 if (part.indexCount > 0 && (merging.OnCard || part.vertexCount <= MostCorners))
                 {
                     merging.Add(part, material, shadow, matrix);
@@ -142,6 +154,7 @@ namespace Rupture.Baked
 
         void AddElement(int m, Matrix4x4 frame)
         {
+            thing = m;
             var mod = structure.elements[m];
             var shape = structure.shapes[mod.shape];
             var matrix = frame * mod.toStructure;
@@ -153,6 +166,7 @@ namespace Rupture.Baked
         void AddPiece(int g, Matrix4x4 frame, bool loose)
         {
             if (sawn.Has(g)) return;     // (it has a mesh of its own)
+            thing = -1L - g;
             var mod = structure.elements[pieces.elementOf[g]];
             var shape = structure.shapes[mod.shape];
             bool smaller = pieces.IsSmaller(g);
@@ -208,6 +222,9 @@ namespace Rupture.Baked
             mergedMoving = new MergedDraw(mergedShapes, onCard);
             mergedStanding = new MergedDraw(mergedShapes, onCard, changesSeldom: true);
             mergeable = System.Array.ConvertAll(materials, CanMerge);
+            if (mergedMoving.OnCard || !PlacedTable.IsPossible) return;
+            placeable = System.Array.ConvertAll(materials, PlacedTable.IsReadBy);
+            if (System.Array.Exists(placeable, can => can)) placed = new PlacedDraw(mergedShapes);
         }
 
         /// <summary>Lets go of the merged drawings.</summary>
@@ -215,11 +232,15 @@ namespace Rupture.Baked
         {
             mergedMoving?.Dispose();
             mergedStanding?.Dispose();
+            placed?.Dispose();
             if (mergedShapes != null) MergedPools.Give(pooledFor, mergedShapes);
             mergedMoving = mergedStanding = merging = null;
+            placed = null;
             mergedShapes = null;
             pooledFor = null;
-            if (BakedBuilding.All.Count == 0) MergedMesh.ClearSpare();
+            if (BakedBuilding.All.Count > 0) return;
+            MergedMesh.ClearSpare();
+            InstancedSizes.Forget();
         }
 
         // Gathers what stands when something of it changed, or when it is to be drawn the other way from now on.
@@ -262,6 +283,7 @@ namespace Rupture.Baked
         Matrix4x4 Warm()
         {
             if (--warmFrames == 0) WarmDebris();
+            thing = long.MaxValue;      // (a speck is of nothing that is there)
             var speck = Matrix4x4.TRS(transform.TransformPoint(structure.bounds.center), Quaternion.identity, Vector3.one * 0.0005f);
             WarmDecorations(speck, true);
             WarmDecorations(speck, false);
@@ -334,8 +356,11 @@ namespace Rupture.Baked
             foreach (var from in building.replay != null ? new[] { moving } : new[] { standing, moving }) n += from.IndicesOf(material);
             foreach (var draw in building.replay != null ? new[] { mergedMoving } : new[] { mergedStanding, mergedMoving })
                 if (draw != null) n += draw.IndicesOf(material);
-            return n;
+            return n + (placed?.IndicesOf(material) ?? 0);
         }
+
+        /// <summary>Whether a shader of the game's own puts pieces in their places (for the tests).</summary>
+        internal bool IsPlacing => placed != null;
 
         /// <summary>How many corner numbers were drawn last frame, loose or opened up (for the tests).</summary>
         internal int DrawnNow

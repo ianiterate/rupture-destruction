@@ -74,6 +74,7 @@ namespace Rupture
             float reach = throwing.Reach;
             throwing.FindMiddle();
             var mould = maker.MouldForRest(t, sources.shown, t.parent, cutting.arrays.Count, true);
+            ahead.BurstIn(t.parent);
             for (int i = 0; i < cutting.arrays.Count; i++)
             {
                 var go = maker.Make(i, mould, t.parent);
@@ -89,6 +90,7 @@ namespace Rupture
                 RuptureManager.Track(rb, target.pieceLife, target.pieceEnd, target.endTime, target.lifeFromRest);
                 again.Let(go, i);
             }
+            RuptureManager.MayMerge(target);
             ahead.Drop();
             whole.Gone(point, energy);
         }
@@ -99,8 +101,15 @@ namespace Rupture
         {
             StandHeld(point, energy);
             Strike(point, velocity, energy <= 0f ? target.BreakEnergy * 0.25f : energy);
+            SayWhereTheyAre();
             // Told only now, so that Pieces already holds what this first blow freed.
             target.TellBroken(point);
+        }
+
+        // A collider that is made is there at once, one that is moved only when this is said. (After the blow: what came loose is moved once then.)
+        void SayWhereTheyAre()
+        {
+            if (held.CameIn) Physics.SyncTransforms();
         }
 
         // Those that are fixed to this one lose what hung on the pieces that left: at their next update, once for all the blows until then.
@@ -150,6 +159,7 @@ namespace Rupture
                 target.IsBroken = true;
                 stoodUp = Time.frameCount;
                 StandHeld(middle, 0f);
+                SayWhereTheyAre();
                 target.TellBroken(middle);
             }
             finally { RuptureManager.EndBreak(); }

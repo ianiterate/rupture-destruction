@@ -171,7 +171,7 @@ namespace Rupture
             {
                 if (body.isKinematic || (records.value & (1 << body.gameObject.layer)) == 0 || trackOf.ContainsKey(body.transform)) continue;
                 // (A building's loose parts are on its tape.)
-                if (body.TryGetComponent<Baked.BakedBody>(out _)) continue;
+                if (body.TryGetComponent<Baked.BakedBody>(out _) || ReadyPieces.Waits(body.transform)) continue;
                 Follow(body.transform, false);
                 // What was there before it was found was there all along.
                 if (first) trackOf[body.transform].from = float.NegativeInfinity;

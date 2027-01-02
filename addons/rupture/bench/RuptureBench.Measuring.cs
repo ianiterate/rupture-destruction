@@ -17,6 +17,7 @@ public partial class RuptureBench : IBenchmarkRun
 
     readonly List<RuptureBenchmarkResult> results = new();
     BenchClock clock;
+    RuptureLimits limits;
     BenchStage stage;
     BenchSampler sampler;
     BenchCopies copies;
@@ -78,7 +79,7 @@ public partial class RuptureBench : IBenchmarkRun
     {
         results.Clear();
         Report = Comparison = string.Empty;
-        copies = OfBuildings ? new BuildingCopies(Template, BuildingCounts, Rubble, Math.Max(0, StandBy)) { Marks = Marks, Strikes = Strikes, With = With } : new ObjectCopies(Template, Counts, Pieces, Spacing);
+        copies = OfBuildings ? new BuildingCopies(Template, BuildingCounts, Rubble, Math.Max(0, StandBy)) { Marks = Marks, Strikes = Strikes, With = OfTheBuildings() } : new ObjectCopies(Template, Counts, Pieces, Spacing);
         measured = RupturePerf.Enabled;
         RupturePerf.Enabled = true;
         stage?.Dispose();
@@ -112,6 +113,24 @@ public partial class RuptureBench : IBenchmarkRun
         if (QuitWhenDone) GetTree().Quit(IsSlower ? 1 : 0);
     }
 
+    // What a RuptureLimits has goes to one of this scene; the rest is for the buildings.
+    Godot.Collections.Dictionary OfTheBuildings()
+    {
+        limits?.Free();
+        limits = null;
+        var rest = new Godot.Collections.Dictionary();
+        var all = new RuptureLimits { Name = "Limits" };
+        foreach (var (name, value) in With ?? [])
+        {
+            if (all.Get(name.AsStringName()).VariantType == Variant.Type.Nil) { rest[name] = value; continue; }
+            all.Set(name.AsStringName(), value);
+            limits = all;
+        }
+
+        if (limits == null) all.Free(); else AddChild(limits);
+        return rest;
+    }
+
     async Task RunOnce(RuptureBenchmarkResult run)
     {
         stage.Say($"Rupture benchmark: {copies.Says(run)}");
@@ -124,7 +143,7 @@ public partial class RuptureBench : IBenchmarkRun
         run.readySeconds = (float)Since(made);
         // The game's time stands still for that wait, or each run would break its copies at another moment.
         BenchClock.Hold();
-        while (Since(made) < copies.StandFor) await Frame();
+        while (Since(made) < Math.Max(copies.StandFor, run.readySeconds + Stood)) await Frame();
         BenchClock.Go();
         copies.Ready(run);
 

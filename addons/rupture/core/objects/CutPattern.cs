@@ -34,6 +34,40 @@ namespace Rupture
             }
         }
 
+        /// <summary>About how many pieces it will have in all: of brick that is what fits in the wall, whatever number of pieces is asked for.</summary>
+        internal int PiecesInAll
+        {
+            get
+            {
+                // (While nothing plays it has not looked for its mesh.)
+                if (StyleInUse.pattern != FracturePattern.Bricks) return PiecesToCome;
+                var mesh = solid.Source ? solid.Source : ShownMesh.Of(target.gameObject);
+                return mesh ? BricksIn(target.bricks, Geometry.Scaled(mesh.bounds, solid.Scale)) : PiecesToCome;
+            }
+        }
+
+        /// <summary>About how many pieces a wall of brick has.</summary>
+        /// <param name="own">How its bricks lie, or null for a plain bond.</param>
+        /// <param name="bounds">How large it is.</param>
+        internal static int BricksIn(BrickLayout own, Bounds bounds)
+        {
+            float laid = Laid(LayoutFrom(own), bounds);
+            int step = StepFor(laid);
+            return Mathf.Max(1, Mathf.RoundToInt(laid / (step * step)));
+        }
+
+        static BrickLayout LayoutFrom(BrickLayout own) => own && own.courses.Count > 0 && own.tileSize > 0f ? own : Fracture.PlainBond;
+
+        // How many bricks fit in a wall this large, and how many of them go together along and up so that they are not too many.
+        static float Laid(BrickLayout layout, Bounds bounds)
+        {
+            int joints = 0;
+            foreach (var course in layout.courses) joints += Mathf.Max(1, course.joints.Count);
+            return Mathf.Max(bounds.size.x, bounds.size.z) / layout.tileSize * (bounds.size.y / layout.tileSize) * joints;
+        }
+
+        static int StepFor(float laid) => Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(laid / MostBricks)));
+
         /// <summary>The fracture settings for this object: its own pattern or its material's, crowding round centre.</summary>
         internal FractureSettings SettingsFor(Bounds bounds, Vector3 centre, float bias)
         {
@@ -63,7 +97,7 @@ namespace Rupture
         // The brick pattern for this object: its courses level, along its longer side.
         void LayBricks(FractureSettings settings, Bounds bounds)
         {
-            var layout = target.bricks && target.bricks.courses.Count > 0 && target.bricks.tileSize > 0f ? target.bricks : Fracture.PlainBond;
+            var layout = LayoutFrom(target.bricks);
             settings.bricks = layout;
             // (Along z the joints run as the texture does, see SurfaceUV.)
             bool along = bounds.size.z > bounds.size.x;
@@ -74,11 +108,7 @@ namespace Rupture
             if (layout != target.bricks) frame = Matrix4x4.Translate(new Vector3(along ? -bounds.min.z : -bounds.min.x, -bounds.min.y, 0f)) * frame;
             settings.patternFrame = frame;
             // More bricks than an object may have pieces: they come away several together.
-            int joints = 0;
-            foreach (var course in layout.courses) joints += Mathf.Max(1, course.joints.Count);
-            float length = Mathf.Max(bounds.size.x, bounds.size.z) / layout.tileSize, height = bounds.size.y / layout.tileSize;
-            float laid = length * height * joints;
-            int step = Mathf.CeilToInt(Mathf.Sqrt(laid / MostBricks));
+            int step = StepFor(Laid(layout, bounds));
             if (step < 2) return;
             settings.brickFineRadius = 0f;
             settings.brickCoarseStep = new Vector2Int(step, step);

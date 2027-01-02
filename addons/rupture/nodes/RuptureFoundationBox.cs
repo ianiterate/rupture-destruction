@@ -6,7 +6,8 @@ namespace Rupture;
 
 /// <summary>
 /// A box that marks what is held up for good. The pieces of a <see cref="RuptureObject"/> whose middle lies inside it stay where they are while
-/// the rest can fall: a sign fixed at its top, a beam built into a wall. Without one, an object stands on its base. The parts of a
+/// the rest can fall: a sign fixed at its top, a beam built into a wall. Without one, an object stands on its base. The box holds every object of the scene that
+/// it reaches into, wherever it is in the tree, and one with even one piece in it no longer stands on its base. The parts of a
 /// <see cref="RuptureBuilding"/> whose middle lies inside it are foundations too: bake that again after moving the box.
 /// </summary>
 [Tool]
@@ -50,11 +51,22 @@ public partial class RuptureFoundationBox : RuptureTool
     }
 
     /// <summary>Whether a mesh reaches into it.</summary>
-    internal bool Reaches(MeshInstance3D mesh)
+    /// <param name="mesh">It.</param>
+    /// <param name="deep">Whether to its inside, where the middles of its pieces are, and not only its face.</param>
+    internal bool Reaches(MeshInstance3D mesh, bool deep = false)
     {
         var round = new Aabb(Middle - Extent * 0.5f, Extent);
-        foreach (var (own, place) in Round(mesh)) if (own == this) return round.Intersects(place * mesh.Mesh.GetAabb());
+        foreach (var (own, place) in Round(mesh)) if (own == this) return round.Intersects(place * (deep ? Inside(mesh.Mesh.GetAabb(), place.Basis.Scale.Abs()) : mesh.Mesh.GetAabb()));
         return false;
+    }
+
+    static Aabb Inside(Aabb all, Godot.Vector3 scale)
+    {
+        const float Left = 0.2f;
+        int thin = (int)(all.Size * scale).MinAxisIndex();
+        var size = all.Size;
+        size[thin] *= Left;
+        return new Aabb(all.GetCenter() - size * 0.5f, size);
     }
 
     private protected override void Adapt(MonoBehaviour to) => ((RuptureFoundation)to).centre = Turned(((RuptureFoundation)Asked).centre);

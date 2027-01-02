@@ -31,7 +31,8 @@ namespace Rupture
             empty.SetActive(false);
             var t = empty.transform;
             t.SetParent(shelf ? shelf : parent, false);
-            t.SetPositionAndRotation(whole.position, whole.rotation);
+            // (On a shelf they lie where that is, and come to their place with it or one by one.)
+            if (!shelf) t.SetPositionAndRotation(whole.position, whole.rotation);
             // The pieces are cut at their real size: no scale of their own in the world.
             if (parent) t.localScale = ScaleUnder(parent);
             // (Convex before it has a mesh, or the mesh is cooked twice: once as it is, once as a hull.)
@@ -49,6 +50,15 @@ namespace Rupture
         {
             Vector3 above = parent.lossyScale;
             return new Vector3(1f / above.x, 1f / above.y, 1f / above.z);
+        }
+
+        /// <summary>No more are made: the empty one goes, if no piece became of it.</summary>
+        internal void PutAway()
+        {
+            if (left <= 0) return;
+            left = 0;
+            empty.transform.SetParent(null, false);
+            Disposal.Destroy(empty);
         }
 
         /// <summary>The next piece, still switched off.</summary>

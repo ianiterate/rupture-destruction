@@ -38,11 +38,15 @@ namespace Rupture
         readonly List<(int place, float share)> from = new();
         readonly Dictionary<int, MarkMesh> meshes = new();      // by what they go with
         readonly HashSet<int> stale = new();
+        readonly Dictionary<int, List<int>> open = new();       // the open lines of the groups that changed
         List<MeshSlicer.Part.Arrays> cut;       // the pieces the map is of
+        List<(Vector3[] points, int[] triangles)> outsides;     // those that were read so far
         Task<CrackMap> finding;
+        IEnumerator<CrackMap> searching;        // the same without another thread: a little in each frame
         CrackMap map;
         CrackLines lines;
         float[] ends, of;                       // how far each line is open, at both ends; how cracked each piece is
+        (CrackStyle style, uint salt, Vector3 up, float lift) madeWith;     // the lines
         int[] with;                             // per line: the group of pieces it goes with
         (Vector3 at, float share) last;         // of the blow before: a field strikes the same place again and again
 
@@ -59,6 +63,9 @@ namespace Rupture
 
         /// <summary>How many lines are open (for the tests).</summary>
         internal int Open => lines == null ? 0 : lines.Open;
+
+        /// <summary>How many pieces' shapes it has read so far (for the tests).</summary>
+        internal int Read => cut == null ? 0 : outsides?.Count ?? cut.Count;
 
         // Null: it does not crack. (What bends or moves with bones leaves the lines behind, and what is cut at the blow has none yet.)
         CrackStyle Style
@@ -123,22 +130,24 @@ namespace Rupture
             // (Broken to bits, or cut anew: these are not its lines any more.)
             if ((target.IsBroken && held.objects == null) || (cut != null && cut != cutting.arrays)) { Forget(); return; }
             using var perf = RupturePerf.Measure("Cracks.Draw");
-            if (causes.Count > 0 && Find()) Run();
+            bool runs = causes.Count > 0 && Find() && HasTime();
+            if (runs) { drawing.Start(); Run(); }
+            if (lines != null && !held.onBones) Follow();
+            if (runs) drawing.Stop();
             if (lines == null || held.onBones) return;
-            Follow();
             MarkDrawing.FollowLight();
             foreach (var (group, mesh) in meshes)
-                if (FrameOf(group, out var frame)) mesh.Draw(frame, target.gameObject.layer);
+                if (PlaceOf(group, out var place)) mesh.Draw(place, target.gameObject.layer);
         }
 
-        bool FrameOf(int group, out Matrix4x4 frame)
+        bool PlaceOf(int group, out Matrix4x4 place)
         {
-            frame = solid.Frame();
+            place = solid.Frame();
             if (group == Whole) return sources.shown && sources.shown.enabled && !sources.shown.forceRenderingOff;
             for (int i = 0; i < held.objects.Length; i++)
             {
                 if (held.groupOf[i] != group || !held.objects[i]) continue;
-                frame = held.PlaceOf(i);
+                place = held.PlaceOf(i);
                 return held.objects[i].activeInHierarchy;
             }
 
@@ -150,24 +159,93 @@ namespace Rupture
         {
             if (map != null) return true;
             if (cutting.arrays == null) return false;
+            if (searching != null) return SearchOn();
             if (finding == null)
             {
                 cut = cutting.arrays;
-                var outsides = new List<(Vector3[], int[])>(cut.Count);
-                for (int i = 0; i < cut.Count; i++) outsides.Add(OutsideOf(i));
+                outsides ??= new List<(Vector3[] points, int[] triangles)>(cut.Count);
+                if (!ReadSome()) return false;
+                var read = outsides;
                 float gap = target.crackWidth;
-                finding = Work.Run(() => CrackFinder.Of(outsides, Vector3.one, gap));
+                if (InSteps)
+                {
+                    searching = CrackFinder.InSteps(read, Vector3.one, gap).GetEnumerator();
+                    outsides = null;
+                    return false;
+                }
+
+                finding = Work.Run(() =>
+                {
+                    var found = CrackFinder.Of(read, Vector3.one, gap);
+                    found.SortByPiece();
+                    return found;
+                });
+                outsides = null;
             }
 
             if (!finding.IsCompleted) return false;
             if (finding.Status != TaskStatus.RanToCompletion) Debug.LogException(finding.Exception, target);
-            map = finding.Status == TaskStatus.RanToCompletion ? finding.Result : new CrackMap { at = System.Array.Empty<Vector3>(), seams = System.Array.Empty<CrackMap.Seam>(), first = new int[1], meeting = System.Array.Empty<int>() };
+            var result = finding.Status == TaskStatus.RanToCompletion ? finding.Result : new CrackMap { at = System.Array.Empty<Vector3>(), seams = System.Array.Empty<CrackMap.Seam>(), first = new int[1], meeting = System.Array.Empty<int>() };
             finding = null;
+            return Found(result);
+        }
+
+        /// <summary>Whether the lines are looked for a little in each frame: where there is no other thread, as in a browser. (A test can ask for it.)</summary>
+        internal static bool InSteps { get; set; } = !Work.Threaded;
+
+        const double SearchingInFrame = 3.0;    // ms, over all objects
+        static readonly System.Diagnostics.Stopwatch search = new();
+        static int searchedIn = -1;
+
+        bool SearchOn()
+        {
+            if (searchedIn != Time.frameCount) { searchedIn = Time.frameCount; search.Reset(); }
+            CrackMap found = null;
+            search.Start();
+            while (found == null && search.Elapsed.TotalMilliseconds < SearchingInFrame && searching.MoveNext()) found = searching.Current;
+            search.Stop();
+            if (found == null) return false;
+            searching = null;
+            return Found(found);
+        }
+
+        bool Found(CrackMap its)
+        {
+            map = its;
             ends = CrackSpread.None(map);
             of = new float[cut.Count];
             with = new int[map.seams.Length];
             System.Array.Fill(with, Loose);
             return true;
+        }
+
+        // Several walls struck by one blow all want their cracks in the same frame: those for which there is no time have them in the next.
+        const double DrawingInFrame = 2.0;      // ms, over all objects
+        static readonly System.Diagnostics.Stopwatch drawing = new();
+        static int drawnIn = -1;
+
+        static bool HasTime()
+        {
+            if (drawnIn != Time.frameCount) { drawnIn = Time.frameCount; drawing.Reset(); }
+            return drawing.Elapsed.TotalMilliseconds < DrawingInFrame;
+        }
+
+        const double ReadingInFrame = 1.0;      // ms, over all objects
+        static readonly System.Diagnostics.Stopwatch reading = new();
+        const int MostReadInFrame = 300;        // pieces, over all objects
+        static int frame = -1, readNow;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => frame = drawnIn = searchedIn = -1;
+
+        // The pieces' shapes, back from their meshes. A few in each frame: this begins in the frame of a blow, which has enough to do. True: all are read.
+        bool ReadSome()
+        {
+            if (frame != Time.frameCount) { frame = Time.frameCount; reading.Reset(); readNow = 0; }
+            reading.Start();
+            while (outsides.Count < cut.Count && readNow < MostReadInFrame && reading.Elapsed.TotalMilliseconds < ReadingInFrame) { outsides.Add(OutsideOf(outsides.Count)); readNow++; }
+            reading.Stop();
+            return outsides.Count == cut.Count;
         }
 
         // A piece's corners, and the triangles of its outside without the decoration on it.
@@ -205,8 +283,12 @@ namespace Rupture
             if (style == null || from.Count == 0 || !CrackSpread.Run(map, from, style, salt, ends)) return;
             // (Up is where it was when it started, for a wall that has been knocked over.)
             Vector3 up = Quaternion.Inverse(target.transform.parent ? target.transform.parent.rotation * target.start.rotation : target.start.rotation) * Vector3.up;
-            lines?.Dispose();
-            lines = CrackLines.Of(map, ends, style, salt, Matrix4x4.identity, up, target.crackWidth);
+            // (What has not opened since is as it was, unless it is made of something else now.)
+            var made = (style, salt, up, target.crackWidth);
+            var before = lines;
+            lines = CrackLines.Of(map, ends, style, salt, Matrix4x4.identity, up, target.crackWidth, made.Equals(madeWith) ? before : null);
+            madeWith = made;
+            before?.Dispose();
             foreach (int group in with) stale.Add(group);
         }
 
@@ -229,14 +311,27 @@ namespace Rupture
             }
 
             stale.Remove(Loose);
+            if (stale.Count == 0) return;
+            // (The open lines of each group, sorted in one go: a wall that comes down falls into dozens of groups.)
+            foreach (var its in open.Values) its.Clear();
+            for (int s = 0; s < with.Length; s++)
+            {
+                if (lines.first[s] == lines.first[s + 1] || !stale.Contains(with[s])) continue;
+                if (!open.TryGetValue(with[s], out var its)) open[with[s]] = its = new List<int>();
+                its.Add(s);
+            }
+
             foreach (int group in stale) Make(group);
             stale.Clear();
         }
 
         void Make(int group)
         {
+            // (Most of what falls has none.)
+            bool any = open.TryGetValue(group, out var its) && its.Count > 0;
+            if (!any && !meshes.ContainsKey(group)) return;
             MarkMesh.Begin();
-            for (int s = 0; s < with.Length; s++) if (with[s] == group) MarkMesh.Add(lines, s, s + 1);
+            if (any) foreach (int s in its) MarkMesh.Add(lines, s, s + 1);
             if (!meshes.TryGetValue(group, out var mesh)) meshes[group] = mesh = new MarkMesh();
             mesh.End();
         }
@@ -248,9 +343,10 @@ namespace Rupture
             meshes.Clear();
             causes.Clear();
             stale.Clear();
+            open.Clear();
             lines?.Dispose();
-            last = default;
-            cut = null; finding = null; map = null; lines = null; ends = null; of = null; with = null;
+            last = default; madeWith = default;
+            cut = null; outsides = null; finding = null; searching = null; map = null; lines = null; ends = null; of = null; with = null;
         }
 
         /// <inheritdoc />

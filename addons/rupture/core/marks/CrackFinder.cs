@@ -13,6 +13,7 @@ namespace Rupture
     sealed class CrackFinder
     {
         const float Finest = 0.0015f;       // m: points nearer to each other than this are one
+        const int InStep = 16;              // edges that are matched in one step
 
         // An edge where the outside of a piece ends, the way its surface faces there.
         readonly struct Rim
@@ -59,6 +60,27 @@ namespace Rupture
         /// <returns>The map, with no lines when it has only one piece or none touch.</returns>
         internal static CrackMap Of(IReadOnlyList<(Vector3[] points, int[] triangles)> pieces, Vector3 scale, float gap)
         {
+            CrackMap map = null;
+            foreach (var found in (kept ??= new CrackFinder()).Search(pieces, scale, gap)) map = found;
+            return map;
+        }
+
+        /// <summary>The same search in many small steps, for where there is no other thread to do it: a wall of brick takes longer than a frame has.</summary>
+        /// <param name="pieces">Per piece the points it is made of and the triangles of its outside.</param>
+        /// <param name="scale">How large it is drawn.</param>
+        /// <param name="gap">How far the pieces lie apart, m.</param>
+        /// <returns>Null after each step but the last, which gives the map, its lines sorted by piece.</returns>
+        internal static IEnumerable<CrackMap> InSteps(IReadOnlyList<(Vector3[] points, int[] triangles)> pieces, Vector3 scale, float gap)
+        {
+            // (With a finder of its own: others are looked for in between.)
+            CrackMap map = null;
+            foreach (var found in new CrackFinder().Search(pieces, scale, gap)) { yield return null; map = found; }
+            map.SortByPiece();
+            yield return map;
+        }
+
+        IEnumerable<CrackMap> Search(IReadOnlyList<(Vector3[] points, int[] triangles)> pieces, Vector3 scale, float gap)
+        {
             Bounds round = default;
             bool any = false;
             foreach (var (points, triangles) in pieces)
@@ -70,11 +92,27 @@ namespace Rupture
                     any = true;
                 }
 
-            var finder = kept ??= new CrackFinder();
-            finder.Begin(Finest + gap, round.size.magnitude);
-            for (int k = 0; k < pieces.Count; k++) finder.AddRims(k, pieces[k].points, pieces[k].triangles, scale);
-            finder.Match();
-            return finder.ToMap(round.size);
+            Begin(Finest + gap, round.size.magnitude);
+            for (int k = 0; k < pieces.Count; k++)
+            {
+                AddRims(k, pieces[k].points, pieces[k].triangles, scale);
+                yield return null;
+            }
+
+            foreach (var rim in rims)
+            {
+                if (ends.Add(rim.from)) coarse.Add(places[rim.from], rim.from);
+                if (ends.Add(rim.to)) coarse.Add(places[rim.to], rim.to);
+            }
+
+            for (int i = 0; i < rims.Count; i++)
+            {
+                if (i % InStep == 0) yield return null;
+                Match(rims[i]);
+            }
+
+            yield return null;
+            yield return ToMap(round.size);
         }
 
         /// <summary>
@@ -169,27 +207,18 @@ namespace Rupture
             }
         }
 
-        void Match()
+        void Match(in Rim rim)
         {
-            foreach (var rim in rims)
+            coarse.Along(places[rim.from], places[rim.to], near, places, on);
+            int last = rim.from;
+            foreach (var (_, place) in on)
             {
-                if (ends.Add(rim.from)) coarse.Add(places[rim.from], rim.from);
-                if (ends.Add(rim.to)) coarse.Add(places[rim.to], rim.to);
+                if (place == rim.from || place == rim.to || place == last) continue;
+                Share(rim, last, place);
+                last = place;
             }
 
-            foreach (var rim in rims)
-            {
-                coarse.Along(places[rim.from], places[rim.to], near, places, on);
-                int last = rim.from;
-                foreach (var (_, place) in on)
-                {
-                    if (place == rim.from || place == rim.to || place == last) continue;
-                    Share(rim, last, place);
-                    last = place;
-                }
-
-                Share(rim, last, rim.to);
-            }
+            Share(rim, last, rim.to);
         }
 
         // (One that a piece has twice is no end of its outside at all, only a place where its triangles do not meet corner to corner.)

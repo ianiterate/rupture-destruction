@@ -17,7 +17,7 @@ static class ToolWords
         RuptureTouch => "Breaks what its ball reaches, again and again while it moves: move it along the path that should come down.",
         RuptureWindBox => "It blows along the arrow in its box, and moves only what is loose: what stands stays.",
         RuptureTwister => "It moves only what is loose: stand it where rubble will lie, or move it through some.",
-        RuptureFoundationBox => "What lies in this box is held up for good. Bake a RuptureBuilding again after moving it.",
+        RuptureFoundationBox => "What lies in this box is held up for good, of every object it reaches into, also one it was not meant for. An object with a piece in it no longer stands on its base. Bake a RuptureBuilding again after moving it.",
         RuptureDecoration => "Decoration goes with the piece it is a child of, else with the nearest one. It weighs and holds nothing. Bake a building again after changing it.",
         RuptureReplay => "While the game runs: Record, break something, Stop, then Rewind or Play. For a killcam, switch on Record At Start and Keep Last, and Play when it is needed.",
         RuptureDustCloud => "One in a scene is enough: it gives off dust for every break and blast.",

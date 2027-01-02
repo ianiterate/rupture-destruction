@@ -97,6 +97,8 @@ Without the node the usual limits hold; add one to change them.
 - `break_budget` (0, no limit): ms that breaking may take in one frame; later breaks wait for the next frame. 1 is a good value.
 - `pieces_ahead` (3000): how many pieces are made while the objects still stand, so that the frame of a break is shorter. Raise it for a level with more objects that
   can break soon; each takes a few kB.
+- `pieces_ahead_time` (0.5 ms): what a frame spends on making them. More while a level loads has them ready sooner; `PiecesWait` on a RuptureObject says when all of its are
+  (never for one that does not fit under `pieces_ahead`, so wait with a time limit; docs/performance.md has the script).
 - `max_steps_per_frame` (2): under load the game slows for a moment instead of running more physics steps.
 - `adapt_bodies` (off): lowers the limit on moving parts while the physics takes more than `physics_share` of a frame at `frame_rate_to_keep`, or while parts are
   loose and whole frames are longer than that. At its lowest with frames still too long, settled rubble is merged sooner. For computers you do not know. Not together with a `RuptureRepeat`: there it does nothing.
