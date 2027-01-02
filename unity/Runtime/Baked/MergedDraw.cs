@@ -12,11 +12,14 @@ namespace Rupture.Baked
     /// Draws many mesh parts that share a material as one mesh, or a few large ones, so a collapse costs a handful of draw calls
     /// however many pieces are loose. Each part is placed in the mesh only when it has moved:
     /// by the graphics card, or where that cannot, by a job.
+    /// <para>Under OpenGL ES (a browser) such a mesh is small and is always written whole. Of a buffer that was drawn in the last four frames Unity makes a copy before it writes a part, and
+    /// Chrome on Windows then waits until the graphics card has made it: dozens of times a frame. Written whole it is replaced, and nobody waits.</para>
     /// </summary>
     sealed class MergedDraw : IDisposable
     {
         const int IdleGatherings = 240;
         const float NearlyFull = 0.75f;
+        const int WholeCorners = 1 << 14, WholeNumbers = WholeCorners + (WholeCorners / 2);     // the most in a mesh that is written whole
         const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
 
         // Everything in one material, with or without shadow, as far as it goes in one mesh.
@@ -42,7 +45,8 @@ namespace Rupture.Baked
 
         // On the graphics card, or null: here.
         readonly MergedCard card;
-        readonly bool changesSeldom;
+        readonly bool changesSeldom, whole;
+        readonly int mostCorners, mostNumbers, leastCorners;
         NativeArray<MergedCard.Placed> placed;
         NativeArray<Vector2Int> work;
         NativeArray<MergedPlan> planned = new(1, Allocator.Persistent);
@@ -51,11 +55,15 @@ namespace Rupture.Baked
         /// <param name="shapes">What the parts are looked up in: for the graphics card a <see cref="MergedPool"/>.</param>
         /// <param name="onCard">Whether the graphics card is to place the parts, if it can.</param>
         /// <param name="changesSeldom">Every gathering is another one, and there are few: nothing is kept on the processor in between.</param>
-        public MergedDraw(MergedShapes shapes, bool onCard, bool changesSeldom = false)
+        /// <param name="leastCorners">A mesh has room for so many corners from the start, and twice as many corner numbers: where many parts are sure to follow.</param>
+        public MergedDraw(MergedShapes shapes, bool onCard, bool changesSeldom = false, int leastCorners = 0)
         {
+            this.leastCorners = leastCorners;
             this.shapes = shapes;
             this.changesSeldom = changesSeldom && !onCard;
             card = onCard && shapes is MergedPool ? MergedCard.TryMake() : null;
+            whole = card == null && OpenGles.InUse;
+            (mostCorners, mostNumbers) = whole ? (WholeCorners, WholeNumbers) : (MergedMesh.Corners, MergedMesh.Numbers);
         }
 
         /// <summary>Whether the graphics card places the parts.</summary>
@@ -74,9 +82,29 @@ namespace Rupture.Baked
             Array.Copy(first, filling, first.Length);
         }
 
+        /// <summary>Starts a gathering of the same parts as the last, in other places. More can be added to them.</summary>
+        /// <param name="places">Where they are now, by the number each was added with.</param>
+        internal void Again(NativeArray<Matrix4x4> places)
+        {
+            foreach (var g in groups)
+            {
+                (g.entries, g.before) = (g.before, g.entries);
+                g.countBefore = g.count;
+                if (g.count == 0) continue;
+                MergedShapes.Grow(ref g.entries, g.count);
+                new AgainJob { before = g.before, entries = g.entries, places = places, count = g.count }.Run();
+            }
+        }
+
         static int KeyOf(int material, bool shadow) => (material << 1) | (shadow ? 1 : 0);
 
-        public void Add(MergedPart part, int material, bool shadow, Matrix4x4 matrix)
+        /// <summary>Adds a part to the gathering.</summary>
+        /// <param name="part">The part.</param>
+        /// <param name="material">The number of its material.</param>
+        /// <param name="shadow">Whether it casts a shadow.</param>
+        /// <param name="matrix">Where it stands.</param>
+        /// <param name="who">Whose place that is, for <see cref="Again"/>.</param>
+        public void Add(MergedPart part, int material, bool shadow, Matrix4x4 matrix, int who = 0)
         {
             int key = KeyOf(material, shadow);
             if (key >= first.Length)
@@ -88,10 +116,10 @@ namespace Rupture.Baked
             first[key] ??= Begun(material, shadow);
             filling[key] ??= first[key];
             var g = filling[key];
-            if (g.count > 0 && (g.corners + part.vertexCount > MergedMesh.Corners || g.numbers + part.indexCount > MergedMesh.Numbers))
+            if (g.count > 0 && (g.corners + part.vertexCount > mostCorners || g.numbers + part.indexCount > mostNumbers))
                 filling[key] = g = RestOf(g);
             MergedShapes.Grow(ref g.entries, g.count + 1);
-            g.entries[g.count++] = new MergedEntry { part = part, matrix = matrix };
+            g.entries[g.count++] = new MergedEntry { part = part, matrix = matrix, who = who };
             g.corners += part.vertexCount;
             g.numbers += part.indexCount;
         }
@@ -131,7 +159,7 @@ namespace Rupture.Baked
             var plan = Plan(g);
             if (plan.moved == 0) return;
             if (!plan.same) MakeRoom(g, plan.vertices, plan.indices);
-            if (!changesSeldom) LookAhead(g, plan.vertices, plan.indices);
+            if (!changesSeldom && !whole) LookAhead(g, plan.vertices, plan.indices);
             Bounds bounds = default;
             bounds.SetMinMax(plan.low, plan.high);
             if (card != null) card.Place((MergedPool)shapes, placed, work, (plan.moved, plan.vertexGroups, plan.indexGroups), g.mesh);
@@ -163,8 +191,17 @@ namespace Rupture.Baked
         }
 
         // Without a graphics card that can: the processor places what moved and sends the corners.
-        static void Send(Group g, MergedPlan plan)
+        void Send(Group g, MergedPlan plan)
         {
+            if (whole)
+            {
+                g.mesh.Vertices.SetData(g.vertices, 0, 0, g.mesh.VertexRoom);
+                if (plan.same) return;
+                g.mesh.Indices.SetData(g.indices, 0, 0, g.mesh.IndexRoom);
+                if (g.mesh.Colours != null) g.mesh.Colours.SetData(g.colours, 0, 0, g.mesh.VertexRoom);
+                return;
+            }
+
             g.mesh.Vertices.SetData(g.vertices, plan.from, plan.from, plan.to - plan.from);
             if (plan.same) return;
             g.mesh.Indices.SetData(g.indices, 0, 0, plan.indices);
@@ -173,9 +210,10 @@ namespace Rupture.Baked
 
         void PlaceHere(Group g, MergedPlan plan)
         {
-            MergedShapes.Grow(ref g.vertices, plan.vertices);
-            MergedShapes.Grow(ref g.indices, plan.indices);
-            MergedShapes.Grow(ref g.colours, shapes.Coloured ? plan.vertices : 1);
+            var (corners, numbers) = whole ? (g.mesh.VertexRoom, g.mesh.IndexRoom) : (plan.vertices, plan.indices);
+            MergedShapes.Grow(ref g.vertices, corners);
+            MergedShapes.Grow(ref g.indices, numbers);
+            MergedShapes.Grow(ref g.colours, shapes.Coloured ? corners : 1);
             new PlaceJob
             {
                 entries = g.entries, sources = shapes.Sources, vertices = g.vertices, colours = g.colours, indices = g.indices, anew = !plan.same, coloured = shapes.Coloured,
@@ -196,12 +234,28 @@ namespace Rupture.Baked
 
         void MakeRoom(Group g, int vertices, int indices)
         {
-            if (g.mesh != null && g.mesh.VertexRoom >= vertices && g.mesh.IndexRoom >= indices) return;
+            bool fits = g.mesh != null && g.mesh.VertexRoom >= vertices && g.mesh.IndexRoom >= indices;
+            // (Written whole, one that is far too large costs more than another mesh.)
+            if (fits && !(whole && g.mesh.VertexRoom > InSteps(vertices) * MergedMesh.FarTooLarge)) return;
             MergedMesh.Give(g.mesh);
             g.mesh = null;
+            if (whole)
+            {
+                g.mesh = MergedMesh.Take(InSteps(vertices), InSteps(indices), shapes.Coloured, false, true);
+                return;
+            }
+
             if (g.next != null && g.next.VertexRoom >= vertices && g.next.IndexRoom >= indices) (g.mesh, g.next) = (g.next, null);
             else if (g.isRest && !changesSeldom) g.mesh = MergedMesh.Take(Mathf.Max(vertices, MergedMesh.Corners), Mathf.Max(indices, MergedMesh.Numbers), shapes.Coloured, false);
-            else g.mesh = MergedMesh.Take(vertices, indices, shapes.Coloured, !changesSeldom);
+            else g.mesh = MergedMesh.Take(Mathf.Max(vertices, leastCorners), Mathf.Max(indices, leastCorners * 2), shapes.Coloured, !changesSeldom && vertices > leastCorners);
+        }
+
+        // A little more room than is asked for: 1, 1.5, 2, 3, 4, 6, 8 ... times 1,024. (All of it is sent.)
+        static int InSteps(int count)
+        {
+            int size = 1024;
+            while (size < count) size *= 2;
+            return size > 1024 && size / 4 * 3 >= count ? size / 4 * 3 : size;
         }
 
         // A mesh that is nearly full has a larger one made for it now, one in a frame for all buildings together: buildings that are
@@ -293,6 +347,26 @@ namespace Rupture.Baked
             if (placed.IsCreated) placed.Dispose();
             if (work.IsCreated) work.Dispose();
             if (planned.IsCreated) planned.Dispose();
+        }
+
+        // The parts of the last gathering, each where its place is now.
+        [BurstCompile]
+        struct AgainJob : IJob
+        {
+            [ReadOnly] public NativeArray<MergedEntry> before;
+            [ReadOnly] public NativeArray<Matrix4x4> places;
+            [WriteOnly] public NativeArray<MergedEntry> entries;
+            public int count;
+
+            public void Execute()
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    var e = before[i];
+                    e.matrix = places[e.who];
+                    entries[i] = e;
+                }
+            }
         }
 
         // Puts each part that moved where it now is: corners, normals and tangents turned as the graphics card

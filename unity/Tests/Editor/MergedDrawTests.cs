@@ -95,6 +95,50 @@ namespace Rupture.Tests
             }
         }
 
+        [Test]
+        public void InABrowserItIsWrittenWholeAndIsTheSame()
+        {
+            MergedMesh.ResetStatics();
+            var cube = Shape(PrimitiveType.Cube);
+            var views = new MergedViews();
+            var draw = new MergedDraw(views, false);
+            OpenGles.Pretended = true;
+            var whole = new MergedDraw(views, false);
+            var random = new System.Random(5);
+            var places = new List<Matrix4x4>();
+            try
+            {
+                // (It grows and shrinks, and in some frames some of it only moves.)
+                foreach (int cubes in new[] { 3, 3, 40, 41, 41, 300, 600, 600, 30, 30, 2, 2, 500 })
+                {
+                    while (places.Count > cubes) places.RemoveAt(places.Count / 2);
+                    while (places.Count < cubes) places.Add(Matrix4x4.identity);
+                    for (int i = 0; i < cubes; i += 2) places[i] = Matrix4x4.TRS(new Vector3(random.Next(9), random.Next(9), i * 0.1f), Quaternion.Euler(random.Next(360), i, 0f), Vector3.one);
+                    foreach (var one in new[] { draw, whole })
+                    {
+                        one.Begin();
+                        foreach (var at in places) one.Add(views.Find(0, cube, 0), 0, true, at);
+                        one.End();
+                    }
+
+                    AssertSame(Read(draw), Read(whole), $"{cubes} cubes");
+                }
+
+                whole.Begin();
+                for (int i = 0; i < 1500; i++) whole.Add(views.Find(0, cube, 0), 0, true, Matrix4x4.identity);
+                whole.End();
+                Assert.That(whole.Meshes, Is.EqualTo(3), "a heap goes in several small ones");
+                Assert.That(whole.IndicesOf(0), Is.EqualTo(1500 * 36));
+            }
+            finally
+            {
+                OpenGles.Pretended = false;
+                draw.Dispose(); whole.Dispose(); views.Dispose();
+                MergedMesh.ResetStatics();
+                Object.DestroyImmediate(cube);
+            }
+        }
+
         static void AssertSame((MergedVertex[] corners, int[] numbers, Bounds bounds) a, (MergedVertex[] corners, int[] numbers, Bounds bounds) b, string turn)
         {
             Assert.That(b.numbers, Is.EqualTo(a.numbers), $"{turn}: the same triangles");

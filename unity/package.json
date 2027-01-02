@@ -1,6 +1,6 @@
 {
   "name": "com.ianiterate.rupture",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "displayName": "Rupture",
   "description": "Destruction for Unity: buildings pre-cut in the Editor into closed, capped pieces, then broken by real physics as they lose support, with pooled bodies, cheap visual debris and merged rubble. Game-agnostic.",
   "unity": "6000.5",

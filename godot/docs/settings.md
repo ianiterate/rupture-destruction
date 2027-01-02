@@ -664,7 +664,8 @@ In GDScript they are properties by these names: `$House.ragged_break = 0.4`, `$H
 | --- | --- | --- |
 | `max_loose_pieces` | 0 | Most loose pieces of breakable objects in the scene at once (0: no limit). Past it, the oldest leave early, shrinking away. |
 | `break_budget` | 0 | The time breaking objects may take in one frame, ms (0: no limit). Once a frame has spent it, objects struck later in that frame break in the next one instead. |
-| `pieces_ahead` | 3000 | Most pieces of breakable objects that are made before anything strikes them and wait, switched off (0: none). Making its pieces is most of what the frame costs in which an object breaks. A few are made in each frame while the objects stand, the first to be cut first; an object whose pieces do not fit under the limit any more has them made when it breaks. Each waiting piece takes a few kB of memory. |
+| `pieces_ahead` | 3000 | Most pieces of breakable objects that are made before anything strikes them, and wait out of sight (0: none). Making its pieces is most of what the frame costs in which an object breaks. A few are made in each frame while the objects stand, the first to be cut first; an object whose pieces do not fit under the limit any more has them made when it breaks. Each waiting piece takes a few kB of memory. |
+| `pieces_ahead_time` | 0.5 | The time a frame spends on making pieces ahead, over all objects, ms. More of it has them ready sooner after a level starts, and makes each frame until then that much longer. |
 
 # Resources
 

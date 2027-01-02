@@ -55,6 +55,9 @@ public partial class RuptureObject : RuptureMeshNode
     /// <summary>Whether it is cut already, so that a blow breaks it with no pause. It is a moment after the scene starts.</summary>
     public bool IsReady => Live is { } live && live.IsReady;
 
+    /// <summary>Whether its pieces are made as well, and wait for the first blow (see <c>pieces_ahead</c> on a <see cref="RuptureLimits"/>). A level can wait for it before play starts.</summary>
+    public bool PiecesWait => Live is { } live && live.PiecesWait;
+
     /// <summary>
     /// Has it cut before all others that still wait for it, for what the player comes to next. Objects are cut a few at a time, in the order they
     /// entered the scene; one that is struck goes first by itself. Nothing happens if it is cut already.

@@ -12,7 +12,7 @@ namespace Rupture.Editor
     sealed class UnmergedParts
     {
         readonly BakedStructure structure;
-        readonly bool[] canMerge;
+        readonly bool[] canMerge, canPlace;
         readonly Dictionary<Mesh, MergedFault[]> faults = new();
         readonly SortedDictionary<MergedFault, (int elements, int pieces)> why = new();
         int elements, pieces;
@@ -21,6 +21,7 @@ namespace Rupture.Editor
         {
             this.structure = structure;
             canMerge = System.Array.ConvertAll(structure.materials, BuildingDraw.CanMerge);
+            canPlace = System.Array.ConvertAll(structure.materials, PlacedTable.IsReadBy);
         }
 
         /// <summary>How many of its pieces have too many corners to be merged by the processor (see <see cref="BakedBuilding.mergeOnGpu"/>), and could be otherwise.</summary>
@@ -66,7 +67,7 @@ namespace Rupture.Editor
             if (None) lines.Add($"All {pieces} pieces and {elements} elements can be merged.");
             foreach (var (fault, count) in why) lines.Add($"{HowMany(count)} drawn one by one: {Reason(fault)}");
             if (Large > 0)
-                lines.Add($"{Large} of its {pieces} pieces have over {BuildingDraw.MostCorners} corners. {(byProcessor ? "The processor merges this building, so they are" : "On the web they are")} drawn one by one, which costs less there than placing so many corners.");
+                lines.Add($"{Large} of its {pieces} pieces have a great many corners. {(byProcessor ? "The processor merges this building, so they are" : "On the web they are")} drawn one by one, which costs less there than placing so many corners.");
             return string.Join("\n", lines);
         }
 
@@ -104,13 +105,15 @@ namespace Rupture.Editor
             {
                 var piece = shape.pieces[k];
                 parts[k] = First(OfPart(shape.pieceMesh, piece.subMeshSurface, shape.surface), OfPart(shape.pieceMesh, piece.subMeshInside, shape.inside));
-                large[k] = IsLarge(shape.pieceMesh, piece.subMeshSurface) || IsLarge(shape.pieceMesh, piece.subMeshInside);
+                large[k] = IsLarge(shape.pieceMesh, piece.subMeshSurface, shape.surface) || IsLarge(shape.pieceMesh, piece.subMeshInside, shape.inside);
             }
 
             return (OfAll(shape.whole, 0, shape.wholeMaterials), parts, large);
         }
 
-        static bool IsLarge(Mesh mesh, int sub) => mesh && sub >= 0 && mesh.GetSubMesh(sub).vertexCount > BuildingDraw.MostCorners;
+        // (A shader that puts pieces in their places takes larger ones: see PlacedDraw.)
+        bool IsLarge(Mesh mesh, int sub, int material) =>
+            mesh && sub >= 0 && mesh.GetSubMesh(sub).vertexCount > (material >= 0 && material < canPlace.Length && canPlace[material] ? PlacedDraw.MostCorners : BuildingDraw.MostCorners);
 
         MergedFault OfDecoration(BakedDecoration decoration, int piece)
         {

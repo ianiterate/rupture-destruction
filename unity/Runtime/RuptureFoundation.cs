@@ -6,7 +6,8 @@ namespace Rupture
     /// <summary>
     /// A box that marks what is fixed. Pieces of a <see cref="BreakableObject"/> that holds together whose
     /// middle lies inside it stay put while the rest can fall (without one, the pieces at the object's base
-    /// are the fixed ones): a sign fixed at its top, a beam built into a wall. Elements of a
+    /// are the fixed ones): a sign fixed at its top, a beam built into a wall. It does so for every such object in the scene that it reaches
+    /// into, wherever the box hangs in the hierarchy, and an object with even one piece in it no longer stands on its base. Elements of a
     /// <see cref="BreakableBuilding"/> whose middle lies inside it are baked as foundation. Move, turn and
     /// scale it like any object; it is drawn in the Scene view. Sliced or cut with a shape, the parts of an object that
     /// reach into it stay put as well.
@@ -16,7 +17,7 @@ namespace Rupture
     public class RuptureFoundation : RuptureComponent
     {
         /// <inheritdoc />
-        public override string Hint => "What lies inside this box is held up for good. Bake a Breakable Building again after moving it.";
+        public override string Hint => "What lies inside this box is held up for good, of every breakable object it reaches into, also one it was not meant for. An object with a piece in it no longer stands on its base. Bake a Breakable Building again after moving it.";
 
         /// <summary>The box's middle, in this object's own space.</summary>
         [Tooltip("The box's middle, in this object's own space.")]

@@ -207,6 +207,7 @@ As they are named in the Inspector. The name in code is the same in camelCase (`
 | --- | --- | --- |
 | `IsBroken` | `bool` | Whether it has broken. |
 | `IsReady` | `bool` | Whether its pieces are cut and their colliders made, so a blow breaks it with no pause. False in its first moments while it is cut ahead in the background, and until it is struck when `cutAhead` is off. A level can wait for it before play starts. |
+| `PiecesWait` | `bool` | Whether its pieces are made as well, and wait for the first blow (see `RuptureManager.piecesAhead`). That comes a moment after `IsReady`, and never for an object whose pieces do not fit under that limit. |
 | `UsesBaked` | `bool` | Whether it breaks into pieces saved ahead (see `baked`) rather than ones cut in play. |
 | `CutInRestPose` | `bool` | Whether it is a skinned mesh cut ahead in its rest pose (see `skinnedCut`): it then breaks with no pause. |
 | `Pieces` | `IReadOnlyList<Rigidbody>` | The pieces it broke into (empty until it breaks). |

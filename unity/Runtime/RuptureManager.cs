@@ -55,7 +55,9 @@ namespace Rupture
 
         void OnEnable()
         {
-            if (!instance) instance = this;
+            if (instance && instance != this && instance.standsIn) Disposal.Destroy(instance.gameObject);
+            else if (instance) return;
+            instance = this;
         }
 
         void OnDisable()
@@ -68,6 +70,10 @@ namespace Rupture
 
         static RuptureManager instance;
 
+        // Made before the first blow in a scene that has none, and nothing has asked for it yet: until then it only gets the drawing ready, and one that comes with a
+        // scene takes its place.
+        bool standsIn;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { instance = null; vehicleLayerName = UsualVehicleLayer; }
 
@@ -76,7 +82,12 @@ namespace Rupture
         {
             get
             {
-                if (instance) return instance;
+                if (instance)
+                {
+                    instance.standsIn = false;
+                    return instance;
+                }
+
                 instance = FindAnyObjectByType<RuptureManager>();
                 if (!instance && Application.isPlaying) instance = new GameObject("RuptureManager").AddComponent<RuptureManager>();
                 return instance;
@@ -102,6 +113,14 @@ namespace Rupture
         {
             if (!instance || !instance.isActiveAndEnabled) instance = this;
             if (instance != this) return;
+#if !GODOT
+            if (standsIn)
+            {
+                FollowMerging();
+                return;
+            }
+#endif
+
             using var perf = RupturePerf.Measure("Manager.Update");
             ApplyStepCap();
             SetUpLayers();

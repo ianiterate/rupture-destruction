@@ -59,6 +59,7 @@ like this.
 | Hollow pieces, a missing side, a failed cut | The mesh is open or self-intersecting: `closeHoles`, `sheetThickness` for a sheet, `separateIslands`, or clean the mesh. |
 | All of it crumbles from one hit | `holdTogether` is off. |
 | The wrong end stays standing | Put a `RuptureFoundation` box round the pieces that should stay. |
+| A few pieces of a wall stay for good and the rest falls off its base | A `RuptureFoundation` box meant for something beside it reaches into the wall. Make it smaller, or add one along the wall's base. |
 | Stretched texture on the broken faces | Set `inside` and `insideScale`; use tiling materials. |
 | A broken character freezes | Animator Culling Mode: Always Animate. |
 | A setting or a listener made by script is gone at the next play | Static settings and events of Rupture start afresh at every play: set them where the game starts (`Awake`, `Start`), not once in the Editor. |
@@ -68,12 +69,19 @@ like this.
 
 | What you see | Fix |
 | --- | --- |
-| A hitch at the first blow | `cutAhead` on, or save the cut. |
+| A hitch when objects with `holdTogether` off burst, with their pieces made ahead | See that `readyToBurst` on the Rupture Manager is on (it is by default; it does nothing with a `RuptureWorld`) and that all pieces fit under `piecesAhead`. Else a `breakBudget` of 4. |
+| The game's code finds Rigidbodies 10 km up, or counts too many since 0.5.0 | Pieces that wait for their blow. Skip them (`body.position.y > 9000f`), or set `readyToBurst` off. |
+| Many loose pieces are slow to draw | See that `mergeLoosePieces` on the Rupture Manager is on (it is by default; it needs compute shaders, so not in WebGL). In WebGL: fewer `pieces`, or a `pieceLife`. |
+| `mergeLoosePieces` is on and the Inspector says no pieces are drawn together | Fewer than 150 pieces; see-through; or a mesh with a second set of texture coordinates (Generate Lightmap UVs) in a custom shader: remove that set. |
+| A piece shows a new material late, or goes on being seen after its renderer was switched off, since 0.5.0 | `mergeLoosePieces`: call `RuptureManager.DrawAlone(piece)` before changing its renderer. |
+| Rubble without motion blur, or smearing with temporal anti-aliasing, since 0.5.0 | `mergeLoosePieces` off. |
+| A hitch at the first blow | `cutAhead` on, or save the cut. Then see that its pieces are made before the blow: `piecesAhead` on the Rupture Manager (3000 by default, 0 makes none) has to hold the pieces of all objects that can be struck soon, and `readyForFirstBlow` has to be on. In the first second after a level starts they may not be there yet: wait for `PiecesWait` with a time limit, or raise `piecesAheadTime`. |
 | A hitch when many objects break at once | `breakBudget` on the Rupture Manager, 4 ms to begin with. |
 | Frame rate drops as rubble piles up | `pieceLife` and `pieceEnd` on objects, `maxLoosePieces` on the manager, fewer `pieces`. |
 | Small rubble of a building should disappear, or only its chunks do | `pieceLife` (s) on the Baked Building; `pieceLifeBelow` (kg) above `debrisBelow`. |
 | A collapse hitches | Lower `maxBodies` on the Rupture Manager (`maxBodiesWebAndPhones` on WebGL and phones) or turn on `adaptBodies`, which follows the physics and the whole frame, raise `debrisBelow`, or bring it down over time with `Collapse`. |
 | Buildings behind the player still cost time | `freezeBehind` on the Rupture Manager; `removeBehind` too if nobody comes back. |
+| A web build stutters on Windows when a building breaks, and not on a Mac | Update Rupture: versions up to 0.4.1 built shader programs in mid-game and made the browser wait for the graphics card. For less work in every frame, add the lines of `Shaders/RupturePlaced.hlsl` to the project's own shader (see rupture-unity-buildings). |
 | Rubble jams under a vehicle | Layers Rubble, Debris, Vehicle and `vehicleIgnoresBelow`. |
 | Slow loading | Many objects cutting at start: save their cuts. |
 

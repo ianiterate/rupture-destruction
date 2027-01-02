@@ -72,7 +72,8 @@ Corners point up and down with the axis X or Z, along X with the axis Y. Middles
 
 **Hold Together** on: stone-like, a blow knocks out the piece it lands on, then those round it, and the rest stands
 on its base. Off: the whole object shatters at once, and one blow must then bring its full `BreakEnergy`.
-To fix which pieces stay put, place a `RuptureFoundation` box round them.
+To fix which pieces stay put, place a `RuptureFoundation` box round them. It holds every breakable object it reaches into and not only the one it was put there for, and an object with even one piece in it no longer stands on its base.
+So keep a box for a door or a shelf out of the wall beside it, or add one along the wall's base. Being a child of an object does not limit it.
 
 ## Brick walls and layers
 

@@ -10,6 +10,11 @@ namespace Rupture
         readonly Transform transform;
         readonly ObjectSolid solid;
 
+        // How low each piece reaches in the object as it is turned. (To look through all the corners takes time, and can be done before a blow.)
+        float[] lows;
+        List<Mesh> lowsOf;
+        Vector3 lowsFor;
+
         /// <summary>Initializes a new instance of the <see cref="ObjectFooting"/> class.</summary>
         /// <param name="target">The object it is of.</param>
         internal ObjectFooting(BreakableObject target)
@@ -42,9 +47,7 @@ namespace Rupture
             var lowest = new float[n];
             for (int i = 0; i < n; i++)
             {
-                float low = float.MaxValue;
-                foreach (var v in vertices(i)) low = Mathf.Min(low, (up.x * v.x) + (up.y * v.y) + (up.z * v.z));
-                lowest[i] = high + low;
+                lowest[i] = high + LowOf(i, n, up, vertices);
                 floor = Mathf.Min(floor, lowest[i]);
             }
 
@@ -52,6 +55,30 @@ namespace Rupture
             float rest = Mathf.Max(0.02f, mesh ? Geometry.Scaled(mesh.bounds, t.lossyScale).size.y * 0.02f : 0.02f);
             for (int i = 0; i < n; i++) result[i] = lowest[i] <= floor + rest;
             return result;
+        }
+
+        /// <summary>Looks how low a piece reaches, before that has to be known.</summary>
+        internal void LookAt(int i)
+        {
+            var cutting = target.Cutting;
+            LowOf(i, cutting.arrays.Count, Quaternion.Inverse(transform.rotation) * Vector3.up, cutting.VerticesOf);
+        }
+
+        float LowOf(int i, int n, Vector3 up, System.Func<int, Vector3[]> vertices)
+        {
+            var cut = target.Cutting.meshes;
+            if (lows == null || lows.Length != n || !ReferenceEquals(lowsOf, cut) || !lowsFor.Equals(up))
+            {
+                if (lows == null || lows.Length != n) lows = new float[n];
+                System.Array.Fill(lows, float.NaN);
+                lowsOf = cut;
+                lowsFor = up;
+            }
+
+            if (!float.IsNaN(lows[i])) return lows[i];
+            float low = float.MaxValue;
+            foreach (var v in vertices(i)) low = Mathf.Min(low, (up.x * v.x) + (up.y * v.y) + (up.z * v.z));
+            return lows[i] = low;
         }
 
         /// <summary>Whether a part it was cut into stays where it is: it reaches into a Rupture Foundation box.</summary>

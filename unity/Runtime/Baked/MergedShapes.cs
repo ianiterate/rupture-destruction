@@ -42,10 +42,15 @@ namespace Rupture.Baked
         internal abstract NativeArray<MergedSource> Sources { get; }
 
         /// <summary>The part of a mesh under a number of the caller's own, looked up in the mesh the first time it is asked for.</summary>
-        internal MergedPart Find(long key, Mesh mesh, int sub)
+        /// <param name="key">That number.</param>
+        /// <param name="mesh">The mesh.</param>
+        /// <param name="sub">Which of its sub-meshes.</param>
+        /// <param name="spare">Its texture coordinates but for the first may be left out (see <see cref="MergedCoordinates"/>).</param>
+        /// <returns>Where it is. Nothing in it: it cannot be merged.</returns>
+        internal MergedPart Find(long key, Mesh mesh, int sub, bool spare = false)
         {
             if (parts.TryGetValue(key, out var part)) return part;
-            part = Look(mesh, sub);
+            part = Look(mesh, sub, spare);
             parts[key] = part;
             return part;
         }
@@ -57,12 +62,12 @@ namespace Rupture.Baked
         /// <returns>Where jobs can read it.</returns>
         private protected abstract MergedPart Keep(Mesh mesh, Mesh.MeshData data, MergedPart part);
 
-        MergedPart Look(Mesh mesh, int sub)
+        MergedPart Look(Mesh mesh, int sub, bool spare)
         {
             if (!mesh || !mesh.isReadable || sub >= mesh.subMeshCount) return default;
             using var all = Mesh.AcquireReadOnlyMeshData(mesh);
             var data = all[0];
-            if (MergedFaults.Of(data) != MergedFault.None) return default;
+            if (MergedFaults.Of(data, spare) != MergedFault.None) return default;
             var descriptor = data.GetSubMesh(sub);
             if (descriptor.topology != MeshTopology.Triangles || descriptor.indexCount == 0) return default;
             Grow(ref boxes, parts.Count + 1);

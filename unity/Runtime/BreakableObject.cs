@@ -49,6 +49,12 @@ namespace Rupture
         public bool IsReady => Cutting.Ready;
 
         /// <summary>
+        /// Whether its pieces are made as well, and wait for the first blow (see <see cref="RuptureManager.piecesAhead"/>). That comes a moment after
+        /// <see cref="IsReady"/>, and never for an object whose pieces do not fit under that limit.
+        /// </summary>
+        public bool PiecesWait => Ahead.All;
+
+        /// <summary>
         /// Has it cut before all others that still wait for it, for what the player comes to next. Objects are cut a few at a time, in the
         /// order they were switched on; one that is struck goes first by itself. Nothing happens if it is cut already.
         /// </summary>

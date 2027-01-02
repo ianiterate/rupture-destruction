@@ -28,14 +28,18 @@ SCENES = {
     'unity': {'objects': 'blocks of 30 pieces, all broken at once', 'towers': 'towers of 12 storeys come down', 'street': 'tower comes down, 24 more stand by',
               'marked': 'tower with 500 bullet marks comes down', 'loaded': 'towers with strain, bending and large to small come down', 'struck': 'rubble of towers struck by 15 balls each',
               'house': 'brick houses come down', 'bricks': 'towers all of brick come down', 'mills': 'brick mills come down', 'foot': 'brick mills lose the foot of a wall',
-              'wall': 'brick walls get one blow', 'balls': 'brick walls get 15 heavy balls each', 'layers': 'walls in layers get one blow'},
+              'wall': 'brick walls get one blow', 'balls': 'brick walls get 15 heavy balls each', 'layers': 'walls in layers get one blow',
+              'first': 'brick walls that stood a while get their first blow', 'firstlayers': 'walls in layers that stood a while get their first blow'},
     'godot': {'objects': 'blocks of 30 pieces, all broken at once', 'towers': 'towers of 12 storeys come down', 'street': 'tower comes down, 24 more stand by',
               'marked': 'tower with 500 bullet marks comes down', 'loaded': 'towers with strain, bending and large to small come down', 'struck': 'rubble of towers struck by 15 balls each',
-              'house': 'brick houses come down', 'wall': 'brick walls get one blow'},
+              'house': 'brick houses come down', 'wall': 'brick walls get one blow', 'first': 'brick walls that stood a while get their first blow'},
 }
 # How many at once, for each scene; and what the published version cannot do, so that there is nothing to compare it with.
 COUNTS = {'objects': ('10', '100', '200'), 'street': ('1',), 'marked': ('1',)}
-NEW_THINGS = {'unity': ('layers',), 'godot': ()}
+NEW_THINGS = {'unity': (), 'godot': ()}
+# The longest the first blow may take, ms, however long it took before (the owner, 2027-01-01): its own frame and those in which the first rubble meets the wall. Longer, and nothing is published.
+MOST = {'unity': {'first': {'1': 9, '4': 40}, 'firstlayers': {'1': 16, '4': 85}}, 'godot': {}}
+FIRST = {'unity': 'first_ms', 'godot': 'break_ms'}
 # A time counts as slower when it grew by more than this share and by more than this many ms: what two measurements of one and the same program differ by (speed/README.md).
 LIMITS = {'mean_ms': ('average frame', 0.05, 0.1), 'one_percent_worst_ms': ('slowest 1 % of frames', 0.10, 0.8), 'worst_ms': ('slowest frame', 0.15, 1.8),
           'standing_ms': ('standing still', 0.10, 0.1)}
@@ -78,7 +82,7 @@ def runs_in(folder):
     """The raw tables of every run in a folder: scene, then a list with one table for each run."""
     found = {}
     for path in sorted(glob.glob(os.path.join(folder, '*', '*.csv'))):
-        kept = {count: {c: row[c] for c in (*LIMITS, 'break_ms', 'median_ms', 'pieces', 'checksum') if c in row} for count, row in rows(path).items()}
+        kept = {count: {c: row[c] for c in (*LIMITS, 'break_ms', 'median_ms', 'first_ms', 'pieces', 'checksum') if c in row} for count, row in rows(path).items()}
         found.setdefault(os.path.basename(path)[:-4], []).append(kept)
     return found
 
@@ -166,6 +170,9 @@ def judge(kept, engine, changed_defaults, switches):
         if scene not in kept['new']: raise Blocked(f'{ENGINES[engine]}: {scene} ({words}) was not measured')
         now, was = kept['new'][scene], kept['old'].get(scene)
         believable(f'{engine} {scene}', scene, now)
+        for count, most in MOST[engine].get(scene, {}).items():
+            took = quickest(now, count, FIRST[engine])
+            if not took <= most: raise Blocked(f'{ENGINES[engine]}, {count} {words}: the first blow takes {took:.1f} ms, and {most} is the most it may take')
         if was is None:
             if scene not in NEW_THINGS[engine]: raise Blocked(f'{ENGINES[engine]}: {scene} ({words}) was not measured with the published version')
             first += [f'{ENGINES[engine]}, {count} {words}: {quickest(now, count, "mean_ms"):.1f} ms on average, {quickest(now, count, "worst_ms"):.0f} ms the slowest frame' for count in now[0]]

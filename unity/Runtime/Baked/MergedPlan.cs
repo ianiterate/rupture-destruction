@@ -11,6 +11,9 @@ namespace Rupture.Baked
         public MergedPart part;
         public Matrix4x4 matrix;
         public int vertex, index;
+
+        /// <summary>Whose place it goes by, where the places are told apart from the parts (see <see cref="MergedDraw.Again"/>).</summary>
+        public int who;
         public byte moved;
     }
 

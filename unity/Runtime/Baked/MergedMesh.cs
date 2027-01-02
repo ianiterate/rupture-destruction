@@ -39,6 +39,9 @@ namespace Rupture.Baked
         /// </summary>
         public const int Corners = 1 << 18, Numbers = Corners + (Corners / 2);
 
+        /// <summary>So many times the corners that are needed are too many where all of a mesh is written each time.</summary>
+        internal const int FarTooLarge = 4;
+
         static readonly List<MergedMesh> spare = new();
         static int spareBytes, aheadIn = -1;     // (aheadIn: the frame in which one was made ahead)
 
@@ -70,11 +73,17 @@ namespace Rupture.Baked
         /// <param name="indices">How many corner numbers.</param>
         /// <param name="coloured">Whether its corners have colours.</param>
         /// <param name="grows">Whether more is to be expected: a new one then has twice the room, as far as one goes.</param>
-        public static MergedMesh Take(int vertices, int indices, bool coloured, bool grows = true)
+        /// <param name="snug">Of the spare ones the smallest that fits, and none far too large: for where all of it is written each time. Otherwise the largest: it lasts longest.</param>
+        /// <returns>The mesh.</returns>
+        public static MergedMesh Take(int vertices, int indices, bool coloured, bool grows = true, bool snug = false)
         {
             MergedMesh best = null;
             foreach (var m in spare)
-                if (m.Colours != null == coloured && m.VertexRoom >= vertices && m.IndexRoom >= indices && (best == null || m.VertexRoom > best.VertexRoom)) best = m;
+            {
+                if (m.Colours != null != coloured || m.VertexRoom < vertices || m.IndexRoom < indices || (snug && m.VertexRoom > vertices * FarTooLarge)) continue;
+                if (best == null || (snug ? m.VertexRoom < best.VertexRoom : m.VertexRoom > best.VertexRoom)) best = m;
+            }
+
             if (best == null) return grows ? new MergedMesh(Twice(vertices, Corners), Twice(indices, Numbers), coloured) : new MergedMesh(vertices, indices, coloured);
             spare.Remove(best);
             spareBytes -= best.Bytes;

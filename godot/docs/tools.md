@@ -167,6 +167,10 @@ Rubble that has come to rest stays where it is, unless **Moves Settled** is on. 
 
 What lies in a **RuptureFoundationBox** never falls for want of support: the end of a bridge, a sign on a wall. Bake a building again after moving the box.
 
+It holds every RuptureObject it reaches into, wherever the box is in the tree, and an object with even one piece in it no longer stands on its base. So a box round
+the hinges of a door that also reaches into the wall keeps those bricks for good, and the rest of the wall falls once it is cut off from them. Keep the box out of the
+wall, or put a second one along the wall's base. **Show Links** draws the fixed pieces, and the scene check names a box that reaches into more than one object.
+
 ## Dust and small debris
 
 - **RuptureDustCloud**: one anywhere in the scene gives off dust and chips for every break and blast. Most In The Air bounds what the graphics card has to do:
@@ -202,6 +206,7 @@ A **RuptureLimits** bounds what may go on at once, for the whole scene. Without 
 | `max_loose_pieces` | How many loose pieces of single objects there may be; the oldest go first. 0, the default: no limit. |
 | `break_budget` | How long breaking may take in one frame, ms; what does not fit breaks in the next one. 0, the default: no limit. |
 | `pieces_ahead` | How many pieces of single objects are made while they still stand (3000), so that the frame of a break is shorter. Each takes a few kB. 0: they are made in the blow. |
+| `pieces_ahead_time` | How long a frame works on making them, ms (0.5). |
 | `max_steps_per_frame` | Under load the game slows down for a moment instead of falling behind. |
 | `freeze_behind`, `remove_behind` | For a camera that does not look back (a runner, a flight): what is out of view and behind it is stopped, or taken away. |
 | `vehicle_ignores_below` | Rubble lighter than this does not stop what is on the Vehicle Layer. |

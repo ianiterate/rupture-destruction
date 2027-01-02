@@ -42,6 +42,52 @@ public partial class Suite
         root.Free();
     }
 
+    /// <summary>A foundation box for a door that also reaches into the wall holds both, which is seldom meant.</summary>
+    [Test]
+    public static void CheckNamesABoxThatReachesIntoTheNeighbour()
+    {
+        static RuptureObject Slab(string name, float x, float wide)
+        {
+            var slab = new RuptureObject { Name = name, Position = new Vector3(x, 1.5f, 0f) };
+            slab.AddChild(new MeshInstance3D { Mesh = new Godot.BoxMesh { Size = new Vector3(wide, 3f, 0.25f) } });
+            slab.Set("hold_together", true);
+            return slab;
+        }
+
+        var box = new RuptureFoundationBox { Name = "Hinges", Position = new Vector3(2f, 1f, 0f), Scale = new Vector3(0.4f, 0.1f, 1f) };
+        var root = Level(Slab("Wall", 0f, 4f), Slab("Door", 2.5f, 1f), box);
+        Finds(root, box, false, "2 objects: Wall, Door");
+        box.Position = new Vector3(2.4f, 1f, 0f);
+        Check(!RuptureChecker.Check(root).Any(f => f.About == box), "it is in the door alone");
+        root.Free();
+    }
+
+    /// <summary>More pieces than are made before something strikes them: the first blow on some would show as a hitch.</summary>
+    [Test]
+    public static void CheckNamesMorePiecesThanAreMadeAhead()
+    {
+        var limits = new RuptureLimits();
+        var root = Level(limits);
+        for (int i = 0; i < 4; i++)
+        {
+            var column = RuptureSamples.Column();
+            column.Set("pieces", 400);
+            column.Set("hold_together", true);
+            column.Set("piece_life", 5f);
+            root.AddChild(column);
+        }
+
+        Check(!RuptureChecker.Check(root).Any(f => f.Message.Contains("made before something strikes", StringComparison.Ordinal)), "they fit");
+        limits.Set("pieces_ahead", 1000);
+        Finds(root, limits, false, "about 1600 pieces");
+        root.Free();
+        // (A wall of brick of 4 x 3 m has some 850, whatever Pieces says: four do not fit.)
+        root = Level(new RuptureLimits());
+        for (int i = 0; i < 4; i++) root.AddChild(GD.Load<PackedScene>(BenchWall).Instantiate());
+        Check(RuptureChecker.Check(root).Any(f => f.Message.Contains("only 3000 are made before", StringComparison.Ordinal)), "four brick walls do not fit");
+        root.Free();
+    }
+
     /// <summary>A building that is not baked, one that was changed since, and a part that hangs in the air.</summary>
     [Test]
     public static void CheckFindsWhatABuildingLacks()

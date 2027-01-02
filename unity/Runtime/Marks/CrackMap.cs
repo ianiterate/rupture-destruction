@@ -37,15 +37,49 @@ namespace Rupture
         /// <summary>Which way its longest side runs, and its shortest: 0 along x, 1 along y, 2 along z.</summary>
         internal int longest, thinnest;
 
+        // The lines along a piece are those from begins[piece] up to begins[piece + 1] in along, in the order they have in the map.
+        int[] begins, along;
+
+        /// <summary>Sorts the lines by their pieces. Done by itself when it is first asked for; a wall of brick has thousands, so do it beside the game where you can.</summary>
+        internal void SortByPiece()
+        {
+            int pieces = 0;
+            foreach (var seam in seams) pieces = Mathf.Max(pieces, Mathf.Max(seam.one, seam.other) + 1);
+            var starts = new int[pieces + 1];
+            foreach (var seam in seams)
+            {
+                if (seam.one >= 0) starts[seam.one + 1]++;
+                if (seam.other >= 0 && seam.other != seam.one) starts[seam.other + 1]++;
+            }
+
+            for (int i = 0; i < pieces; i++) starts[i + 1] += starts[i];
+            var next = (int[])starts.Clone();
+            var sorted = new int[starts[pieces]];
+            for (int s = 0; s < seams.Length; s++)
+            {
+                if (seams[s].one >= 0) sorted[next[seams[s].one]++] = s;
+                if (seams[s].other >= 0 && seams[s].other != seams[s].one) sorted[next[seams[s].other]++] = s;
+            }
+
+            along = sorted;
+            begins = starts;
+        }
+
+        System.ReadOnlySpan<int> Along(int piece)
+        {
+            if (begins == null) SortByPiece();
+            return piece < 0 || piece + 1 >= begins.Length ? default : new System.ReadOnlySpan<int>(along, begins[piece], begins[piece + 1] - begins[piece]);
+        }
+
         /// <summary>Adds all the places round a piece, for cracks that run on from the hole it leaves.</summary>
         /// <param name="piece">The piece.</param>
         /// <param name="share">How wide they begin, 0 to 1.</param>
         /// <param name="into">Where they are added.</param>
         internal void AddRound(int piece, float share, List<(int place, float share)> into)
         {
-            foreach (var seam in seams)
+            foreach (int s in Along(piece))
             {
-                if (seam.one != piece && seam.other != piece) continue;
+                var seam = seams[s];
                 into.Add((seam.from, share));
                 into.Add((seam.to, share));
             }
@@ -63,9 +97,9 @@ namespace Rupture
         {
             int front = -1, back = -1;
             float toFront = float.PositiveInfinity, toBack = float.PositiveInfinity;
-            foreach (var seam in seams)
+            foreach (int s in Along(piece))
             {
-                if (seam.one != piece && seam.other != piece) continue;
+                var seam = seams[s];
                 float side = seam.normal[thinnest];
                 if (side >= -Edge) { Look(seam.from, ref front, ref toFront); Look(seam.to, ref front, ref toFront); }
                 if (side <= Edge) { Look(seam.from, ref back, ref toBack); Look(seam.to, ref back, ref toBack); }

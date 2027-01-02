@@ -28,6 +28,7 @@ The rest is in [every setting](settings.md#ruptureobject). A setting that does n
 
 An object stands on its base. To hold it up elsewhere, a sign on its wall or a lamp on its ceiling, put a **RuptureFoundationBox** over
 the part that is fixed. **Show Links** in the inspector shows which pieces touch, and which are fixed.
+Keep the box out of the objects beside it: it [holds those too](tools.md#held-up-for-good).
 
 ## Patterns
 

@@ -43,6 +43,72 @@ namespace Rupture.Tests
         }
 
         [Test]
+        public void AFoundationBoxThatReachesIntoTheNeighbourIsNamed()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            static BreakableObject Slab(string name, float x, float wide)
+            {
+                var slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                slab.name = name;
+                slab.transform.position = new Vector3(x, 1.5f, 0f);
+                slab.transform.localScale = new Vector3(wide, 3f, 0.25f);
+                return slab.AddComponent<BreakableObject>();
+            }
+
+            Slab("Wall", 0f, 4f);
+            var door = Slab("Door", 2.5f, 1f);
+            var box = new GameObject("Hinges").AddComponent<RuptureFoundation>();
+            box.transform.SetParent(door.transform, false);     // (Where it hangs makes no difference.)
+            RuptureFinding Said() => RuptureChecker.Check().Find(f => f.About == box);
+            void Put(float x, float z)
+            {
+                box.transform.position = new Vector3(x, 1f, z);
+                box.transform.localScale = new Vector3(0.4f, 0.1f, 1f);
+            }
+
+            Put(2f, 0f);
+            Assert.That(Said()?.Message, Does.Contain("2 breakable objects").And.Contain("Wall").And.Contain("Door"));
+            Put(2.4f, 0f);
+            Assert.That(Said(), Is.Null, "it is in the door alone");
+            Put(0.8f, 0f);
+            Assert.That(Said(), Is.Null, "in the wall, far from its corners and its middle: it holds something");
+            Put(20f, 0f);
+            Assert.That(Said()?.Message, Does.Contain("holds nothing"));
+        }
+
+        [Test]
+        public void MorePiecesThanAreMadeAheadAreNamed()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var manager = new GameObject("Manager").AddComponent<RuptureManager>();
+            for (int i = 0; i < 4; i++)
+            {
+                var wall = GameObject.CreatePrimitive(PrimitiveType.Cube).AddComponent<BreakableObject>();
+                wall.pieces = 400;
+                wall.pieceLife = 5f;
+            }
+
+            static bool Found() => RuptureChecker.Check().Exists(f => f.Message.Contains("about 1600 pieces") && f.Message.Contains("Pieces Ahead"));
+            Assert.That(Found(), Is.False, "they fit");
+            manager.piecesAhead = 1000;
+            Assert.That(Found());
+            manager.piecesAhead = 0;
+            Assert.That(Found(), Is.False, "none is meant to be made ahead");
+            // (A wall of brick has a piece for each brick, whatever Pieces says: four of these do not fit.)
+            manager.piecesAhead = 3000;
+            foreach (var wall in Object.FindObjectsByType<BreakableObject>())
+            {
+                wall.transform.localScale = new Vector3(4f, 3f, 0.25f);
+                wall.material = BreakableBuildingBaker.Preset("Brick");
+                wall.ownStyle = true;
+                wall.style.pattern = FracturePattern.Bricks;
+                Assert.That(wall.Pattern.PiecesInAll, Is.InRange(700, 1000));
+            }
+
+            Assert.That(RuptureChecker.Check().Exists(f => f.Message.Contains("only 3000 are made before")), "four brick walls do not");
+        }
+
+        [Test]
         public void DecorationIsFineOnABuildingAndOnAnObjectAndNowhereElse()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);

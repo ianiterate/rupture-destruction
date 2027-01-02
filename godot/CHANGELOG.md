@@ -3,6 +3,17 @@
 All notable changes to the Godot version. What changes in the shared code is in the Unity version's changelog
 (`../unity/CHANGELOG.md`) and holds here too.
 
+## [0.5.0] - 2027-01-02
+
+### Changed
+- `pieces_ahead_time` on a `RuptureLimits`: how long a frame works on making pieces ahead. `PiecesWait` on a RuptureObject says whether all its pieces are made. The scene check says when a scene has more pieces than are made ahead.
+- RuptureObject, the cracks round the first hole: the shapes they follow are read a few in each frame, so they show a few frames after the blow. Before, all
+  pieces were read in the frame of the blow. Working them out costs less too, and several walls struck at once share the frames.
+- RuptureObject that holds together: a contact too weak to free any piece costs next to nothing. Before, each of them weighed every piece, which made a
+  long frame when the first rubble met the wall. What comes loose is the same.
+- RuptureFoundationBox: the scene check names a box that reaches into more than one object, and the manual says what that does: it holds the pieces in it of each, and those
+  objects no longer stand on their bases. What a box does is the same.
+
 ## [0.4.1] - 2027-01-01
 
 ### Changed

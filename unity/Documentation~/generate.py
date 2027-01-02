@@ -4,6 +4,8 @@
 Each page is the class's own summary, what generate_parts.py adds by hand for it (how to add it, a picture,
 an example), and tables of its settings, properties, methods and events taken from the XML comments. Run it
 after changing a public member, from the package folder:  python3 Documentation~/generate.py
+With --check it writes nothing, and fails where a page is not what it would write: somebody changed a page by hand
+(that text belongs in generate_parts.py), or a public member and not the pages.
 """
 import glob
 import os
@@ -15,6 +17,8 @@ from generate_parts import PAGES  # noqa: E402  (name, title, files, hand-writte
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
 OUT = os.path.join(ROOT, 'Documentation~', 'components')
+CHECK = '--check' in sys.argv
+OTHER = []      # pages that are not what this writes
 
 
 def clean(doc):
@@ -193,11 +197,19 @@ def page(name, title, files, part):
         md += [row('`' + n + '`', '`' + t + '`', d) for n, t, d in events] + ['']
     md += ['[Back to the manual](../index.md)', '']
     os.makedirs(OUT, exist_ok=True)
-    open(os.path.join(OUT, name + '.md'), 'w', encoding='utf-8').write('\n'.join(md))
+    at = os.path.join(OUT, name + '.md')
+    if CHECK:
+        if not os.path.exists(at) or open(at, encoding='utf-8').read() != '\n'.join(md):
+            OTHER.append(name)
+    else:
+        open(at, 'w', encoding='utf-8').write('\n'.join(md))
     return len(settings), len(props), len(methods), len(events)
 
 
 if __name__ == '__main__':
     for name, title, files, part in PAGES:
         counts = page(name, title, files, part)
-        print('%-22s settings %2d, properties %2d, methods %2d, events %2d' % ((name,) + counts))
+        if not CHECK:
+            print('%-22s settings %2d, properties %2d, methods %2d, events %2d' % ((name,) + counts))
+    if OTHER:
+        raise SystemExit('not what generate.py writes: %s' % ', '.join(OTHER))

@@ -35,6 +35,22 @@ namespace Rupture
             return go;
         }
 
+        /// <summary>Whether pieces stand by to come in all at once (see <see cref="ReadyPieces.ComeIn"/>).</summary>
+        internal bool SomeStandBy => ahead.StandsBy && ahead.Count > 0;
+
+        /// <summary>What those that stood by hang under, now where the whole one stands.</summary>
+        internal Transform ComeIn() => ahead.ComeIn();
+
+        /// <summary>One of those that came in, drawn from here on. Null: it was not made ahead.</summary>
+        internal GameObject Show(int i)
+        {
+            if (!ahead.StandsBy || i >= ahead.Count) return null;
+            var go = ahead.At(i);
+            made.Add(go);
+            ahead.Draw(i);
+            return go;
+        }
+
         /// <summary>A body for a piece or a group of pieces, kg. (A loose piece comes from its mould with one.)</summary>
         internal static Rigidbody AddBody(GameObject go, float mass)
         {

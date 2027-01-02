@@ -103,6 +103,11 @@ What to read and listen to:
 - Loose pieces are drawn as one mesh per material (`mergeDraws`) and placed by the graphics card (`mergeOnGpu`). Leave
   both on, on the web too; switch `mergeOnGpu` off only if a target's graphics driver misbehaves. WebGL has no compute shaders: there
   the processor merges the parts with few corners, without a copy of the building's meshes, and larger ones are drawn by themselves.
+  For a web game whose building materials use a shader of the project's own (HLSL, Universal), add Rupture's lines to it, in every pass: the property
+  `[HideInInspector] [NoScaleOffset] _RupturePlaces ("", 2D) = "black" {}`, `#include "Packages/com.ianiterate.rupture/Shaders/RupturePlaced.hlsl"` after Core.hlsl,
+  `RUPTURE_PIECE` last in the vertex input struct, and `RUPTURE_PLACE(i, i.at, i.normal, i.tangent)` first in the vertex stage (`RUPTURE_PLACE_NORMAL(i, i.at, i.normal)` or
+  `RUPTURE_PLACE_POSITION(i, i.at)` in a pass that has less; the names are those of the struct's own fields). Shapes are then sent once and only places in a frame.
+  `TEXCOORD7` has to be free. Shader Graph and Rupture's own or Unity's Lit materials cannot do it and need nothing: they work the other way.
   Vertex colours are merged too. A mesh with a second set of texture coordinates, without normals or tangents, or not readable is drawn
   piece by piece, and so is what is see-through: `RuptureChecker.Check()` says how many parts of a building, and why.
 - Settled rubble is frozen and merged into the scene's rubble field by itself, and stays: nothing breaks it any more.

@@ -212,10 +212,10 @@ namespace Rupture.Tests
                 Assert.That(cube.GetComponent<Collider>().enabled, $"{cube.name}: solid again");
                 Assert.That(body.isKinematic && body.detectCollisions, $"{cube.name}: its body as it was");
                 Assert.That(Vector3.Distance(cube.transform.position, stood), Is.LessThan(1e-4f), $"{cube.name}: where it started");
-                // (The scene's own helpers, made on first use, stay: the debris, the manager.)
+                // (The scene's own helpers, made on first use, stay: the debris, the manager. And those for its next break wait already, far up.)
                 var left = new System.Collections.Generic.List<string>();
                 foreach (var t in Object.FindObjectsByType<Transform>())
-                    if (!before.Contains(t) && !t.GetComponentInParent<RuptureDebris>() && !t.GetComponentInParent<RuptureManager>() && !t.GetComponentInParent<RubbleField>()) left.Add(t.name);
+                    if (!before.Contains(t) && t.position.y < 5000f && !t.GetComponentInParent<RuptureDebris>() && !t.GetComponentInParent<RuptureManager>() && !t.GetComponentInParent<RubbleField>()) left.Add(t.name);
                 Assert.That(left, Is.Empty, $"{cube.name}: no piece left behind");
 
                 breakable.Break(stood, Vector3.zero, breakable.BreakEnergy * 4f);

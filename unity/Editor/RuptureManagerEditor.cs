@@ -32,6 +32,7 @@ namespace Rupture.Editor
         {
             nameof(RuptureManager.behindCamera) or nameof(RuptureManager.behindTime) or nameof(RuptureManager.behindDistance) or nameof(RuptureManager.removeBehind) => (true, Manager.freezeBehind),
             nameof(RuptureManager.fewestBodies) or nameof(RuptureManager.physicsShare) or nameof(RuptureManager.frameRateToKeep) => (true, Manager.adaptBodies),
+            nameof(RuptureManager.piecesAheadTime) or nameof(RuptureManager.readyForFirstBlow) or nameof(RuptureManager.readyToBurst) => (true, Manager.piecesAhead > 0),
             _ => (false, true),
         };
 
@@ -52,6 +53,12 @@ namespace Rupture.Editor
                 case nameof(RuptureManager.adaptBodies) when Manager.adaptBodies && InScene<RuptureWorld>.All.Length > 0:
                     EditorGUILayout.HelpBox("This level has a Rupture World, which makes every round the same, so the limit does not move here.", MessageType.Info);
                     break;
+                case nameof(RuptureManager.readyToBurst) when Manager.readyToBurst && InScene<RuptureWorld>.All.Length > 0:
+                    EditorGUILayout.HelpBox("This level has a Rupture World, which makes every round the same, so these pieces wait switched off here.", MessageType.Info);
+                    break;
+                case nameof(RuptureManager.mergeLoosePieces) when Manager.mergeLoosePieces && EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL:
+                    EditorGUILayout.HelpBox("The build is set to Web: with WebGL each piece is drawn by itself, as without this.", MessageType.Info);
+                    break;
             }
         }
 
@@ -61,6 +68,8 @@ namespace Rupture.Editor
             EditorGUILayout.LabelField("In play", EditorStyles.boldLabel);
             Bar("Parts moving", BakedBuilding.ActiveBodies, RuptureManager.BodyLimit, BodyBudget.MostIsOwn);
             Bar("Parts settled", BakedBuilding.FrozenBodies, BakedBuilding.MaxSettled, BodyBudget.MostSettledIsOwn);
+            if (manager.piecesAhead > 0 && BreakableObject.Everything.Count > 0) Bar("Pieces made ahead", ReadyPieces.Waiting, manager.piecesAhead, false);
+            if (manager.mergeLoosePieces) EditorGUILayout.LabelField(new GUIContent("Pieces drawn together", $"Pieces of broken objects that are drawn in shared meshes, and in how many draws. A shadow draws each again. From {MergedLoose.Fewest} pieces on. See-through ones stay as they are, and so do those with more than one set of texture coordinates in a shader of your own."), new GUIContent(MergedLoose.Pieces > 0 ? $"{MergedLoose.Pieces} in {MergedLoose.Draws} draws" : "none"));
             if (manager.freezeBehind) EditorGUILayout.LabelField("Stopped behind the camera", $"{manager.HeldBehind}");
             Costs(manager);
         }

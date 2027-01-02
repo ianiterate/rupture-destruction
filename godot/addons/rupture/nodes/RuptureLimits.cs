@@ -61,6 +61,7 @@ public partial class RuptureLimits : RuptureTool
         {
             if (!Manager) return null;
             string says = $"Parts moving: {RuptureBuilding.MovingParts} of {BodyLimit}. Settled: {RuptureBuilding.SettledParts} of {Baked.BakedBuilding.MaxSettled}.";
+            if (Manager.piecesAhead > 0 && ReadyPieces.Waiting > 0) says += $" Pieces made ahead: {ReadyPieces.Waiting} of {Manager.piecesAhead}.";
             if (Manager.freezeBehind) says += $" Stopped behind the camera: {HeldBehind}.";
             if (PhysicsMs > 0f) says += $" The physics takes {PhysicsMs:0.0} ms of a frame, drawing {DrawMs:0.0} ms with {LooseDraws} draws for loose parts, and the whole frame {FrameMs:0.0} ms.";
             return MergesSooner ? says + " Settled rubble is merged sooner: frames are still too long." : says;
@@ -72,6 +73,7 @@ public partial class RuptureLimits : RuptureTool
     {
         nameof(RuptureManager.behindTime) or nameof(RuptureManager.behindDistance) or nameof(RuptureManager.removeBehind) => ((RuptureManager)Asked).freezeBehind,
         nameof(RuptureManager.fewestBodies) or nameof(RuptureManager.physicsShare) or nameof(RuptureManager.frameRateToKeep) => ((RuptureManager)Asked).adaptBodies,
+        nameof(RuptureManager.piecesAheadTime) => ((RuptureManager)Asked).piecesAhead > 0,
         _ => true,
     };
 

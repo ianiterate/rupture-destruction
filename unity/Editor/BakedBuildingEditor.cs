@@ -176,6 +176,7 @@ namespace Rupture.Editor
             if (merging == null || (!Application.isPlaying && Event.current.type == EventType.Layout && EditorApplication.timeSinceStartup - mergingAt > Rest))
             {
                 merging = UnmergedParts.Of(Building.structure).Describe(!Building.mergeOnGpu || !MergedCard.IsPossible);
+                if (EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL) merging += "\n" + PlacedMaterials.Describe(Building.structure);
                 mergingAt = EditorApplication.timeSinceStartup;
             }
 

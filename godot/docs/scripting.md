@@ -72,6 +72,7 @@ What stands of an object or a building is a body of Rupture's own, without a nod
 | `Cut(shape, place, mode)` | Cuts a convex mesh out of it. Mode: 0 Split keeps both sides, 1 Carve leaves a hole, 2 Keep leaves what was inside. `CutSoon` beside the frame. |
 | `Restore()` | Puts it back whole. |
 | `IsReady`, `IsBroken`, `LoosePieces` | Whether it is cut already, whether it broke, how many pieces lie about. |
+| `PiecesWait` | Whether its pieces are made too and wait for the first blow. Never for one that does not fit under `pieces_ahead`: see [a level that is struck in its first seconds](performance.md#a-level-that-is-struck-in-its-first-seconds). |
 | `CutNext()` | Has it cut before all others that still wait for it, for what the player comes to next. What is struck goes first by itself. |
 | `BreakEnergy`, `Mass`, `Volume` | What it takes to break it (J), what it weighs (kg), cubic metres. |
 | `Damage`, `DamageShare` | With Damage Adds Up: so far (J), and as a share of what breaks it. |

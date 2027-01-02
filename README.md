@@ -76,7 +76,7 @@ You may fork it and change it, as long as the fork is free and keeps this licenc
 
 ## Good to know
 
-- This is version 0.4.1. Things can still change between versions: [what is new in each](https://github.com/ianiterate/rupture-destruction/releases).
+- This is version 0.5.0. Things can still change between versions: [what is new in each](https://github.com/ianiterate/rupture-destruction/releases).
   The editor tells you once when there is a newer one, and you can turn that off. To get an email, choose **Watch > Custom > Releases** at the top of this page.
 - Large breaks cost time: see the [benchmarks](BENCHMARKS.md). The manual has the settings that limit it.
 - In a browser the Unity version works, with fewer pieces. The Godot version can't be exported to the web, because Godot can't do that with C# yet.

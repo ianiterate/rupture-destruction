@@ -7,12 +7,12 @@ namespace Rupture.Editor
     // A number's unit, read from its tooltip and shown in the field: nobody has to hover to learn it is metres.
     public static partial class RuptureGUI
     {
-        static readonly Regex Unit = new(@"(?:,\s*|\()(kJ/m3|m/s2|m/s|m3|m|J|kg|seconds|degrees C|times a second|as a share of gravity|times its own weight)(?=[\s.):,]|$)", RegexOptions.Compiled, System.TimeSpan.FromMilliseconds(50));
+        static readonly Regex Unit = new(@"(?:,\s*|\()(kJ/m3|m/s2|m/s|ms|m3|m|J|kg|seconds|degrees C|times a second|as a share of gravity|times its own weight)(?=[\s.):,]|$)", RegexOptions.Compiled, System.TimeSpan.FromMilliseconds(50));
         static GUIStyle unitStyle;
 
         /// <summary>The unit a tooltip names ("..., m." or "(m3)"), as shown in a field, or null.</summary>
         /// <param name="tooltip">The field's tooltip.</param>
-        /// <returns>m, m/s, m/s², m³, J, kJ/m³, kg, s, °C, Hz, g or × its weight; null when it names none.</returns>
+        /// <returns>m, m/s, m/s², m³, J, kJ/m³, kg, s, ms, °C, Hz, g or × its weight; null when it names none.</returns>
         public static string UnitOf(string tooltip)
         {
             if (string.IsNullOrEmpty(tooltip)) return null;

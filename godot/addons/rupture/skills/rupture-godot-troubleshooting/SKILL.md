@@ -53,6 +53,7 @@ Or lower `pieces`, or do not strike it before `IsReady`. With `cut_ahead` off ev
 | Hollow pieces, a missing side, a failed cut | The mesh is open or passes through itself: `close_holes`, `sheet_thickness` for a sheet, `separate_islands`, or clean the mesh. |
 | All of it crumbles from one hit | `hold_together` is off. |
 | The wrong end stays standing | A `RuptureFoundationBox` round the pieces that should stay. |
+| A few pieces of a wall stay for good and the rest falls off its base | A `RuptureFoundationBox` meant for something beside it reaches into the wall. Make it smaller, or add one along the wall's base. |
 | Broken faces look wrong | `Inside` and `inside_scale`; tiling materials. |
 | A broken character freezes | Its animation stops when the mesh is hidden: let it go on processing. |
 | The second round ends otherwise | A `RuptureRepeat` in the level, blows in physics steps, balls put back in the step of `RestoreAll()`. |
@@ -63,7 +64,7 @@ Or lower `pieces`, or do not strike it before `IsReady`. With `cut_ahead` off ev
 
 | What you see | Fix |
 | --- | --- |
-| A hitch at the first blow | `cut_ahead` on, or save the cut. |
+| A hitch at the first blow | `cut_ahead` on, or save the cut. Then see that its pieces are made before the blow: `pieces_ahead` on the `RuptureLimits` (3000 by default, 0 makes none) has to hold the pieces of all objects that can be struck soon. In the first second after a level starts they may not be there yet: wait for `PiecesWait` with a time limit, or raise `pieces_ahead_time`. |
 | A hitch at the first break of the game, and later ones go well | `<TieredPGO>false</TieredPGO>` in the first `<PropertyGroup>` of the `.csproj`: .NET then leaves out learning from new code while it runs. It holds for all C# in the game: say so. |
 | A hitch when many objects break at once | `break_budget` on a `RuptureLimits`, 1 ms to begin with. |
 | Frame rate drops as rubble piles up | `piece_life` and `piece_end` on objects, `max_loose_pieces` on the limits, fewer `pieces`. |

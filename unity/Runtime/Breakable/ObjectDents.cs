@@ -135,6 +135,7 @@ namespace Rupture
 
             piece.bent.Follow();
             piece.filter.sharedMesh = piece.bent.Mesh;
+            RuptureManager.Reshaped(piece.filter.gameObject);
             RuptureMarks.Reshaped(piece.filter);
             return true;
         }

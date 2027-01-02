@@ -109,6 +109,50 @@ namespace Rupture.Tests
             Assert.That(map.seams.Select(s => s.normal.magnitude), Is.All.EqualTo(1f).Within(1e-3f));
         }
 
+        // In a browser there is no other thread: the search for a wall of brick would take all of a frame, and more.
+        [UnityTest]
+        public IEnumerator WithoutAnotherThreadTheSameLinesAreFoundALittleAtATime()
+        {
+            TestScene.Empty();
+            yield return new EnterPlayMode();
+            var opened = new List<int>();
+            bool before = ObjectCracks.InSteps;
+            foreach (bool inSteps in new[] { false, true })
+            {
+                ObjectCracks.InSteps = inSteps;
+                var go = TestScene.Cube("Wall", new Vector3(0f, 1.5f, 0f), new Vector3(4f, 3f, 0.25f));
+                go.SetActive(false);
+                var wall = go.AddComponent<BreakableObject>();
+                wall.material = BreakableBuildingBaker.Preset("Brick");
+                wall.pieces = 200;
+                wall.holdTogether = false;
+                wall.seed = 7;
+                wall.ownStyle = true;
+                wall.style.pattern = FracturePattern.Bricks;
+                go.SetActive(true);
+                for (float since = Time.realtimeSinceStartup; Time.realtimeSinceStartup - since < 30f && !wall.IsReady;) yield return null;
+                var read = wall.Cutting.meshes.Select(mesh => (mesh.vertices, mesh.triangles)).ToList();
+                var whole = CrackFinder.Of(read, Vector3.one, wall.crackWidth);
+                var steps = CrackFinder.InSteps(read, Vector3.one, wall.crackWidth).ToList();
+                Assert.That(steps.Count, Is.GreaterThan(read.Count), "in many steps");
+                Assert.That(steps.Take(steps.Count - 1), Is.All.Null);
+                Assert.That(steps[^1].at, Is.EqualTo(whole.at));
+                Assert.That(steps[^1].seams, Is.EqualTo(whole.seams));
+                // (Too weak to break it: bricks that fall would open more, and when they do is not the same twice.)
+                wall.ApplyDamage(wall.BreakEnergy * 0.4f, wall.transform.position - (Vector3.forward * 0.125f));
+                Assert.That(wall.IsBroken, Is.False);
+                for (float since = Time.realtimeSinceStartup; Time.realtimeSinceStartup - since < 10f && wall.Cracks.Open == 0;) yield return null;
+                opened.Add(wall.Cracks.Open);
+                Object.Destroy(go);
+                yield return null;
+            }
+
+            ObjectCracks.InSteps = before;
+            Assert.That(opened[0], Is.GreaterThan(0), "it cracks");
+            Assert.That(opened[1], Is.EqualTo(opened[0]), "and as much when the lines are found in steps");
+            yield return new ExitPlayMode();
+        }
+
         [Test]
         public void ACrackIsWidestWhereItBeginsAndRunsOut()
         {
@@ -144,6 +188,24 @@ namespace Rupture.Tests
             Assert.That(kept.at.Take(kept.count), Is.EqualTo(anew.at.Take(anew.count)));
             Assert.That(kept.across.Take(kept.count), Is.EqualTo(anew.across.Take(anew.count)));
             Assert.That(kept.wide.Take(kept.count), Is.EqualTo(anew.wide.Take(anew.count)));
+        }
+
+        // A hole in a wall of brick is hundreds of pieces, and the wall has thousands of lines: each piece knows its own.
+        [Test]
+        public void APieceKnowsTheLinesRoundIt()
+        {
+            const int Places = 400, Lines = 3000, Pieces = 200;
+            var random = new System.Random(3);
+            Vector3 Any() => new((float)random.NextDouble(), (float)random.NextDouble(), (float)random.NextDouble());
+            var map = new CrackMap { at = Enumerable.Range(0, Places).Select(_ => Any()).ToArray(), thinnest = 2 };
+            map.seams = Enumerable.Range(0, Lines).Select(i => new CrackMap.Seam { one = random.Next(Pieces), other = i % 7 == 0 ? -1 : random.Next(Pieces), from = random.Next(Places), to = random.Next(Places), normal = i % 2 == 0 ? Vector3.forward : Vector3.back }).ToArray();
+            for (int piece = 0; piece < Pieces + 2; piece++)
+            {
+                var found = new List<(int place, float share)>();
+                map.AddRound(piece, 0.5f, found);
+                var all = map.seams.Where(s => s.one == piece || s.other == piece).SelectMany(s => new[] { (s.from, 0.5f), (s.to, 0.5f) });
+                Assert.That(found, Is.EqualTo(all), $"round piece {piece}");
+            }
         }
 
         [Test]

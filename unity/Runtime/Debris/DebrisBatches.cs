@@ -7,12 +7,10 @@ namespace Rupture
     /// <summary>Draws debris in batches of up to 1,023 pieces of one material and shape. This works in every render pipeline.</summary>
     sealed class DebrisBatches : IDebrisDrawing
     {
-        const int Most = 1023;          // that Unity takes in one call
-
         // The pieces of one kind that are on one side of the shadow distance.
         sealed class Batch
         {
-            readonly Matrix4x4[] places = new Matrix4x4[Most];
+            readonly Matrix4x4[] places = new Matrix4x4[InstancedSizes.Most];
             readonly RenderParams how;
             readonly Mesh mesh;
             int count;
@@ -27,17 +25,25 @@ namespace Rupture
             internal int Add(Matrix4x4 place)
             {
                 places[count++] = place;
-                return count == Most ? Draw() : 0;
+                return count == places.Length ? Draw() : 0;
             }
+
+            // A speck, in every size that such calls come in.
+            internal int Warm(Matrix4x4 place) => Add(place) + InstancedSizes.Warm(how, mesh, 0, place);
 
             internal int Draw()
             {
                 if (count == 0) return 0;
                 // (What was thrown in a material that is destroyed since is not seen any more.)
-                bool drawn = how.material;
-                if (drawn) Graphics.RenderMeshInstanced(how, mesh, 0, places, count);
+                int calls = 0;
+                for (int at = 0, next; at < count && how.material; at += next, calls++)
+                {
+                    next = InstancedSizes.Next(count - at);
+                    Graphics.RenderMeshInstanced(how, mesh, 0, places, next, at);
+                }
+
                 count = 0;
-                return drawn ? 1 : 0;
+                return calls;
             }
         }
 
@@ -64,7 +70,7 @@ namespace Rupture
         /// <inheritdoc />
         public void AddOneOfEach(Matrix4x4 place)
         {
-            foreach (var (near, far) in kinds) calls += near.Add(place) + far.Add(place);
+            foreach (var (near, far) in kinds) calls += near.Warm(place) + far.Warm(place);
         }
 
         /// <inheritdoc />

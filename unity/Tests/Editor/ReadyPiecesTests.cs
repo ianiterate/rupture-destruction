@@ -63,7 +63,7 @@ namespace Rupture.Tests
                     yield return Made(cube, most > 0 ? Pieces : 0);
                     Assert.That(cube.Ahead.Count, Is.EqualTo(most > 0 ? Pieces : 0));
                     if (above) Assert.That(above.childCount, Is.EqualTo(1), "what waits does not show under the object's parent");
-                    Assert.That(Object.FindObjectsByType<Rigidbody>().Length, Is.Zero, "and takes no part in the physics");
+                    Assert.That(Object.FindObjectsByType<Rigidbody>().All(b => b.IsSleeping() && b.position.y > 9000f), "and is no part of what happens in the scene");
                     // (It may be somewhere else by the time it breaks.)
                     cube.transform.position += Vector3.right * 4f;
                     cube.Break(cube.transform.position + Vector3.up * 0.5f, Vector3.down * 3f, held ? cube.BreakEnergy * 0.5f : 0f);

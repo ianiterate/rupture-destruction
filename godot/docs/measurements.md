@@ -57,4 +57,6 @@ tells of its contacts, and Godot takes longer for both.
   that to `maxDepenetrationVelocity`, as Unity does.
 - The tower sets `landingCrackReach` to 6 m. At 0, the default in both versions, it comes apart in upright slices as it lands.
 - There is no Burst: its jobs run as plain C#.
+- Three settings of Unity's Rupture Manager are not there: Ready For First Blow (tried: no frame got shorter), Ready To Burst and Merge Loose Pieces. In Godot the pieces made ahead wait switched
+  off, and each loose piece is drawn by itself.
 - Godot ran as the editor's program, not as an exported game. Export templates were not downloaded.

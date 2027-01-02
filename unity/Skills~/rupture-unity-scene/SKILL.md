@@ -104,9 +104,20 @@ One `RuptureManager` is made with defaults on first use. Add one (**GameObject >
 One counts at a time: with more of them loaded, the next takes over when that one goes.
 
 - `maxLoosePieces`: most loose pieces of breakable objects at once; the oldest leave first.
-- `breakBudget`: milliseconds breaking may take in one frame; later breaks wait for the next frame. 4 is a good value.
+- `breakBudget`: milliseconds breaking may take in one frame; later breaks wait for the next frame. 4 is a good value. Leave it at 0 with a `RuptureWorld`: it goes by the clock.
 - `piecesAhead` (3000): how many pieces are made while the objects still stand, so that the frame of a break is shorter. Raise it for a level with more objects that
-  can break soon; each takes a few kB. They wait switched off, so skip them in code that searches inactive objects.
+  can break soon; each takes a few kB. They wait switched on but not drawn, 10 km up (see `readyForFirstBlow` and `readyToBurst`): in code that searches the whole scene
+  skip what is above 9 km.
+- `readyForFirstBlow`: those pieces wait with their colliders and all come in at the first blow, so that its frame has little to do. Leave it on. What breaks is the same.
+- `readyToBurst` (on, also without a manager): the same for objects with `holdTogether` off: their pieces wait as sleeping bodies 10 km up. The slowest frame of a burst is about a fifth shorter; until
+  then each frame pays about 0.1 ms for 3,000 pieces. Leave it on. Code that goes through all Rigidbodies has to skip
+  those that wait: `if (body.position.y > 9000f) continue;`. Look for such code in the project when you add or update Rupture.
+  Does nothing with a `RuptureWorld`.
+- `mergeLoosePieces` (on, also without a manager): draws the pieces of broken Breakable Objects in shared meshes, from 150 pieces on, where there are compute shaders (not in WebGL). Leave it on.
+  Code that changes a piece's renderer, material or property block has to call `RuptureManager.DrawAlone(piece)` just before, or the change shows a second or two late: look for such code
+  in the project when you add or update Rupture. Merged pieces have no motion vectors: turn it off where the game relies on motion blur or temporal anti-aliasing and the rubble smears.
+- `piecesAheadTime` (0.5 ms): what a frame spends on making them. More while a level loads has them ready sooner; `BreakableObject.PiecesWait` says when an object's all are
+  (never for one that does not fit under `piecesAhead`, so wait with a time limit; performance.md has the script).
 - `maxStepsPerFrame`: under load the game slows for a moment instead of running more physics steps.
 - `maxBodies` (1200) and `maxBodiesWebAndPhones` (300): most parts of baked buildings that move at once. Past it the smallest
   become visual debris; parts of more than six pieces always move. `maxSettled` (1500): most settled rubble kept.

@@ -49,6 +49,8 @@ if [[ $ENGINE == unity ]]; then
     wall "-template wall -walls 1,4"
     balls "-template wall -walls 1,4 -balls 15"
     layers "-template layers -walls 1,4"
+    first "-template wall -walls 1,4 -stood 3"
+    firstlayers "-template layers -walls 1,4 -stood 3"
   )
 else
   CASES=(
@@ -60,12 +62,13 @@ else
     struck "--buildings 1,4 --strikes 15 --with rubble_breaks=true"
     house "--buildings 1,4 --template res://demo/kit/sample_house.tscn --with loose_bricks_fall=true"
     wall "--objects 1,4 --template res://demo/kit/bench_wall.tscn"
+    first "--objects 1,4 --template res://demo/kit/bench_wall.tscn --stood 3"
   )
 fi
 
 ALL="objects towers street marked loaded struck"
 # (The brick scenes only for a release: the kept reference has none.)
-[ -z "$RECORD" ] || { [[ $ENGINE == unity ]] && ALL+=" house bricks mills foot wall balls layers" || ALL+=" house wall"; }
+[ -z "$RECORD" ] || { [[ $ENGINE == unity ]] && ALL+=" house bricks mills foot wall balls layers first firstlayers" || ALL+=" house wall first"; }
 
 [[ $ENGINE == godot ]] && DASH=- || DASH=
 

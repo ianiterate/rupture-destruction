@@ -53,8 +53,11 @@ public partial class RuptureBench : Node3D
     /// <summary>The chunks the buildings crumble into, one run for each: X their size, Y how many, 1 being the usual.</summary>
     [Export] public Vector2[] Rubble { get; set; } = [new(1f, 0f), new(1f, 1f), new(0.5f, 1f), new(2.5f, 1f), new(4f, 1f), new(1f, 2f), new(1f, 4f)];
 
-    /// <summary>Settings to give the buildings for this benchmark, by name: {"strain": true, "large_to_small": true}. What is not named stays as the building has it.</summary>
+    /// <summary>Settings to give the buildings for this benchmark, or a RuptureLimits for the whole scene, by name: {"strain": true, "large_to_small": true}. What is not named stays as the building has it.</summary>
     [Export] public Godot.Collections.Dictionary With { get; set; } = [];
+
+    /// <summary>How long what is measured stands, all cut, before it is broken, s: as in a level in which the player first has to walk up to it.</summary>
+    [Export(PropertyHint.Range, "0,30,0.5,suffix:s")] public float Stood { get; set; }
 
     /// <summary>How long the frames are measured after each break, seconds of the game's time: one frame for each physics step in it. 0: five for objects, eight for buildings, which take three to come down.</summary>
     [ExportGroup("Measuring")]

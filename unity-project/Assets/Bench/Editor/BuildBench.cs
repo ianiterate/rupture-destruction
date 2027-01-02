@@ -13,11 +13,24 @@ static class BuildBench
 {
     const string Folder = "Assets/BenchMade";
 
-    static void Mac()
+    static void Mac() => Build(BuildTarget.StandaloneOSX);
+
+    static void Web() => Build(BuildTarget.WebGL);
+
+    // (There the browser has compute shaders, so loose pieces are drawn together.)
+    static void WebGpu()
+    {
+        page = GraphicsDeviceType.WebGPU;
+        Build(BuildTarget.WebGL);
+    }
+
+    static GraphicsDeviceType page = GraphicsDeviceType.OpenGLES3;
+
+    static void Build(BuildTarget target)
     {
         string[] given = Environment.GetCommandLineArgs();
         bool made = false;
-        try { made = Make(given[Array.IndexOf(given, "-to") + 1]); }
+        try { made = Make(given[Array.IndexOf(given, "-to") + 1], target); }
         finally
         {
             GraphicsSettings.defaultRenderPipeline = null;
@@ -40,7 +53,7 @@ static class BuildBench
         return kept.GetComponent<BakedBuilding>();
     }
 
-    static bool Make(string to)
+    static bool Make(string to, BuildTarget target)
     {
         AssetDatabase.DeleteAsset(Folder);
         AssetDatabase.CreateFolder("Assets", "BenchMade");
@@ -51,17 +64,26 @@ static class BuildBench
         GraphicsSettings.defaultRenderPipeline = pipeline;
 
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-        var (tower, breaksAgain) = (Tower("Tower", false), Tower("Tower that breaks again", true));
         var player = new GameObject("Benchmark").AddComponent<BenchPlayer>();
-        player.Building = tower;
-        player.BreaksAgain = breaksAgain;
-        player.gameObject.AddComponent<BenchScenes>().All = BenchTemplates.Make(Folder);
+        // (The towers are large for a page, which measures the walls.)
+        bool web = target == BuildTarget.WebGL;
+        if (!web) (player.Building, player.BreaksAgain) = (Tower("Tower", false), Tower("Tower that breaks again", true));
+        player.gameObject.AddComponent<BenchScenes>().All = BenchTemplates.Make(Folder, web);
         string path = Folder + "/Bench.unity";
         EditorSceneManager.SaveScene(scene, path);
 
         PlayerSettings.enableFrameTimingStats = true;   // (the graphics card's time)
         PlayerSettings.runInBackground = true;
-        var report = BuildPipeline.BuildPlayer(new[] { path }, to, BuildTarget.StandaloneOSX, BuildOptions.None);
+        if (web)
+        {
+            PlayerSettings.SetUseDefaultGraphicsAPIs(target, false);
+            PlayerSettings.SetGraphicsAPIs(target, new[] { page });
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            PlayerSettings.WebGL.dataCaching = false;
+            PlayerSettings.WebGL.template = "APPLICATION:Minimal";
+        }
+
+        var report = BuildPipeline.BuildPlayer(new[] { path }, to, target, BuildOptions.None);
         Debug.Log($"Benchmark: build {report.summary.result}, {report.summary.totalSize / 1e6:0} MB, {report.summary.totalErrors} errors");
         return report.summary.result == BuildResult.Succeeded;
     }

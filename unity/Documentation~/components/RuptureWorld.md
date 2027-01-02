@@ -12,6 +12,10 @@ These keep a round the same:
   by a timer goes off one step sooner or later with the frame rate.
 - Ask `RuptureWorld.Physics` for your own rays and overlaps. `UnityEngine.Physics` does not see into it.
 - Hand what you make in play to `RuptureWorld.Adopt`, or it falls through the ground.
+- Leave **Break Budget** on the Rupture Manager at 0: which objects wait a frame would hang on how fast the computer is. Adapt Bodies and Ready To Burst do nothing in such a level
+  by themselves; Pieces Ahead, Ready For First Blow and Merge Loose Pieces may stay on.
+- [Breakable Objects](BreakableObject.md) live in that world too, and a blow breaks the same out of them. Where many of their pieces lie in one heap, a few can come to rest in another place: only
+  for baked buildings is a round exactly the same.
 - Put everything of your own back (a projectile, a vehicle) in the same frame as `RestoreAll`. The new physics world
   is made at the start of the next physics step, of what is where at that moment.
 - Give your own scripts a fixed turn. Rupture's parts act in a fixed order in every physics step: wind and vortex (100),

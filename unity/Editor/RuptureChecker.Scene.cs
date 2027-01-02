@@ -17,9 +17,11 @@ namespace Rupture.Editor
             foreach (var one in All<RuptureFoundation>())
                 if (!HoldsAnything(one, objects, buildings))
                     found.Doubtful(one, $"{one.name}: this Rupture Foundation box holds nothing: no breakable object reaches into it and no building piece has its middle in it.");
+                else CheckReach(one, objects, found);
             if (Time.fixedDeltaTime > 0.034f && (objects.Length > 0 || buildings.Length > 0))
                 found.Doubtful(null, $"The physics step is {Time.fixedDeltaTime * 1000f:0} ms (Project Settings, Time). With steps this long, fast strikers pass through thin pieces and stacks of rubble jitter. 20 ms or less works well.");
             CheckLoosePieces(objects, found);
+            CheckPiecesAhead(objects, found);
         }
 
         static void CheckManagers(List<RuptureFinding> found)
@@ -68,13 +70,39 @@ namespace Rupture.Editor
             Array.Exists(objects, one => one.TryGetComponent<Renderer>(out var seen) && ReachesInto(box, seen.bounds)) ||
             Array.Exists(buildings, one => Array.Exists(one.GetComponentsInChildren<Renderer>(), piece => box.Contains(piece.bounds.center)));
 
-        // Whether any corner or the middle of a box lies inside a foundation box.
         static bool ReachesInto(RuptureFoundation box, Bounds b)
         {
-            if (box.Contains(b.center)) return true;
-            for (int i = 0; i < 8; i++)
-                if (box.Contains(Geometry.Corner(b, i))) return true;
-            return false;
+            var corners = new Vector3[8];
+            for (int i = 0; i < corners.Length; i++) corners[i] = Geometry.Corner(b, i);
+            return box.Meets(corners, Vector3.zero, Quaternion.identity);
+        }
+
+        // It holds all it reaches into, which is seldom meant: one for the hinges of a door also holds bricks of the wall.
+        static void CheckReach(RuptureFoundation box, BreakableObject[] objects, List<RuptureFinding> found)
+        {
+            var held = Array.FindAll(objects, one => one.holdTogether && one.TryGetComponent<Renderer>(out var seen) && ReachesInto(box, Inside(seen.bounds)));
+            if (held.Length < 2) return;
+            found.Doubtful(box, $"{box.name}: this Rupture Foundation box reaches into {held.Length} breakable objects: {string.Join(", ", Array.ConvertAll(held, one => one.name))}. "
+                + "In each of them it holds the pieces that lie in it for good, and the object no longer stands on its base. If it is meant for one of them, keep it out of the others.");
+        }
+
+        // (A box that only touches the face of a wall has the middle of no piece in it.)
+        static Bounds Inside(Bounds b)
+        {
+            int thin = b.size.x <= b.size.y && b.size.x <= b.size.z ? 0 : b.size.y <= b.size.z ? 1 : 2;
+            var size = b.size;
+            size[thin] *= 0.2f;
+            return new Bounds(b.center, size);
+        }
+
+        // (A few objects beyond the limit are soon made when others broke. It is said where a good part of them never fits.)
+        static void CheckPiecesAhead(BreakableObject[] objects, List<RuptureFinding> found)
+        {
+            var manager = Array.Find(All<RuptureManager>(), one => one.isActiveAndEnabled);
+            int most = manager ? manager.piecesAhead : RuptureManager.MostPiecesAhead, all = 0;
+            foreach (var one in objects) if (one.cutAhead && one.holdTogether && one.Pattern.PiecesInAll is >= 50 and var its) all += its;
+            if (most > 0 && all > most)
+                found.Doubtful(manager, $"Breakable objects that hold together have about {all} pieces, and only {most} are made before something strikes them. The first blow on one of the others has to make its pieces, which can be seen as a hitch. Raise Pieces Ahead on {(manager ? "the" : "a")} Rupture Manager, or give them fewer pieces.");
         }
 
         static void CheckLoosePieces(BreakableObject[] objects, List<RuptureFinding> found)

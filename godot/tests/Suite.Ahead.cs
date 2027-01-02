@@ -7,6 +7,8 @@ namespace Rupture.Tests;
 /// <content>Pieces that are made before anything strikes the object, and wait switched off.</content>
 public partial class Suite
 {
+    const string BenchWall = "res://demo/kit/bench_wall.tscn";
+
     RuptureObject Pot(Vector3 at, bool holds)
     {
         var pot = Vase();
@@ -52,5 +54,47 @@ public partial class Suite
             Check(without.Count == with.Count, $"and into {with.Count}");
             for (int i = 0; i < without.Count; i++) Check(without[i] == with[i], $"{without[i]} is {with[i]}");
         }
+    }
+
+    /// <summary>The same blows bring the same collapse, to the last bit, however long a frame worked on making the pieces that waited.</summary>
+    [Test]
+    public async Task TheSameBlowsBringTheSameCollapse()
+    {
+        Ground();
+        var limits = new RuptureLimits();
+        AddChild(limits);
+        AddChild(new RuptureRepeat());
+        var ends = new List<string>();
+        foreach (float time in new[] { 0.05f, 5f, 0.5f })
+        {
+            limits.Set("pieces_ahead_time", time);
+            await Steps(1);
+            // (Before they are made, as at the start of a level: in the time they take, this world goes on.)
+            RuptureRepeat.Renew();
+            await Steps(3);
+            var walls = new List<RuptureObject>();
+            for (int i = 0; i < 4; i++)
+            {
+                var wall = GD.Load<PackedScene>(BenchWall).Instantiate<RuptureObject>();
+                wall.Name = $"Wall {i}";
+                wall.Position = new Vector3(i * 4.5f, wall.Position.Y, 0f);
+                AddChild(wall);
+                walls.Add(wall);
+            }
+
+            foreach (var wall in walls) await UntilCut(wall);
+            // (Room is for three of them: the fourth has its pieces made in the blow, and must come down the same all the same.)
+            await Until(() => walls.FindAll(w => w.Live.PiecesWait).Count >= 3, "three wait ready");
+            foreach (var wall in walls) wall.Live.Strike(wall.Live.transform.position, new UnityEngine.Vector3(0f, 0f, 8f), wall.Live.BreakEnergy * 0.3f);
+            await Steps(150);
+            var told = new List<string>();
+            foreach (var wall in walls) foreach (var piece in Loose(wall)) told.Add($"{piece.name} {piece.position.x:R} {piece.position.y:R} {piece.position.z:R}");
+            Check(told.Count > 100, $"{told.Count} pieces came loose");
+            ends.Add(string.Join("\n", told));
+            foreach (var wall in walls) wall.Free();
+            await Steps(3);
+        }
+
+        Check(ends[1] == ends[0] && ends[2] == ends[0], "every round ends where the first did");
     }
 }

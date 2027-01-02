@@ -73,6 +73,9 @@ namespace Rupture
             return bounds;
         }
 
+        /// <summary>Whether its pieces had stood by and were moved here, and did not come into the scene here.</summary>
+        internal bool CameIn { get; private set; }
+
         /// <summary>Its pieces in the object's place, all in one group.</summary>
         internal void Stand()
         {
@@ -81,13 +84,19 @@ namespace Rupture
             groupOf = new int[n];
             anchored = new bool[n];
             bool moving = target.body && !target.body.isKinematic;
-            Group whole = NewGroup(" (pieces)", transform);
+            CameIn = maker.SomeStandBy;
+            Group whole = CameIn ? GroupOf(maker.ComeIn(), " (pieces)") : NewGroup(" (pieces)", transform);
             onBones = target.followBones && solid.skinned && !moving && solid.skinned.bones.Length > 0;
             var mould = maker.MouldForRest(transform, sources.shown, whole.root, n, false);
             for (int i = 0; i < n; i++)
             {
-                objects[i] = maker.Make(i, mould, whole.root);
-                objects[i].AddComponent<RupturePiece>().owner = target;
+                objects[i] = maker.Show(i);
+                if (!objects[i])
+                {
+                    objects[i] = maker.Make(i, mould, whole.root);
+                    objects[i].AddComponent<RupturePiece>().owner = target;
+                }
+
                 whole.pieces.Add(i);
             }
 
@@ -95,10 +104,35 @@ namespace Rupture
             if (coat) anchored = backing.Stuck();
             else if (!moving) anchored = onBones ? bones.RootPieces(n) : footing.Anchors(n, cutting.VerticesOf, i => cutting.arrays[i].Centre);
             if (onBones) OntoBones();
-            else if (!moving && !coat && target.OfRestingBricks) masonry = AsMasonry();
+            else if (!moving && !coat && target.OfRestingBricks) masonry = Masonry();
             RuptureRecorder.Made(whole.root.gameObject, true);
             foreach (var piece in objects) RuptureRecorder.Made(piece);
+            RuptureManager.MayMerge(target);
             if (moving) LetFall(whole, target.Mass, target.body.linearVelocity, target.body.angularVelocity);
+        }
+
+        // How its bricks rest on each other, worked out while it stands: for which cut, and which of them on the base.
+        MasonrySupport foreseen;
+        object foreseenOf;
+        bool[] foreseenBase;
+        (Quaternion turn, float reach) foreseenFor;
+
+        /// <summary>All its pieces are made and wait: what the first blow asks about them is worked out as well.</summary>
+        internal void LookAhead()
+        {
+            if (objects != null || backing.Any || !target.OfRestingBricks) return;
+            anchored = foreseenBase = footing.Anchors(cutting.arrays.Count, cutting.VerticesOf, i => cutting.arrays[i].Centre);
+            foreseenOf = cutting.meshes;
+            foreseenFor = (transform.rotation, target.bricksStickOut);
+            foreseen = AsMasonry();
+        }
+
+        MasonrySupport Masonry()
+        {
+            bool still = foreseen != null && ReferenceEquals(foreseenOf, cutting.meshes) && foreseenFor.Equals((transform.rotation, target.bricksStickOut)) && System.Linq.Enumerable.SequenceEqual(foreseenBase, anchored);
+            var found = still ? foreseen : AsMasonry();
+            foreseen = null; foreseenOf = null; foreseenBase = null;
+            return found;
         }
 
         // The pieces as they were built, seen upright: with that side of the object up which is nearest to it.
@@ -107,8 +141,9 @@ namespace Rupture
             Vector3 up = Quaternion.Inverse(transform.rotation) * Vector3.up;
             var upright = Quaternion.FromToRotation(Geometry.NearestAxis(up), Vector3.up);
             var turn = Matrix4x4.Rotate(upright);
-            var boxes = new Bounds[objects.Length];
-            var brick = new bool[objects.Length];
+            int n = cutting.meshes.Count;
+            var boxes = new Bounds[n];
+            var brick = new bool[n];
             for (int i = 0; i < boxes.Length; i++)
             {
                 boxes[i] = Geometry.Across(cutting.meshes[i].bounds, turn);
@@ -133,7 +168,8 @@ namespace Rupture
             for (int k = clumps.Count - 1; k >= 0; k--)
             {
                 var (g, when, height) = clumps[k];
-                if (Time.time - when < StuckAfter) continue;
+                // (By the clock of the physics, and between two of its steps: at one the last digit would say which, and that is another with every run.)
+                if (Time.fixedTime - when < StuckAfter - (Time.fixedDeltaTime * 0.5f)) continue;
                 var body = groups[g].body;
                 bool isGone = !body || groups[g].pieces.Count == 0 || height - body.worldCenterOfMass.y > Fallen;
                 if (!isGone && body.linearVelocity.magnitude > Still) continue;
@@ -162,6 +198,17 @@ namespace Rupture
             group.root.SetParent(transform.parent, false);
             RuptureWorld.Adopt(group.root.gameObject);
             group.root.SetPositionAndRotation(place.position, place.rotation);
+            groups.Add(group);
+            return group;
+        }
+
+        // The same from what its pieces hang under already.
+        Group GroupOf(Transform root, string called)
+        {
+            Group group = new Group { root = root };
+            root.name = target.name + called;
+            root.gameObject.layer = target.gameObject.layer;
+            maker.made.Add(root.gameObject);
             groups.Add(group);
             return group;
         }
@@ -199,6 +246,7 @@ namespace Rupture
             rb.linearVelocity = carried + throwing.pushed + PieceThrow.Thrown(velocity, centre, point, Mathf.Max(0.1f, radius * 1.5f)) + throwing.Opening(i, go.transform.rotation);
             maker.spawned.Add(rb);
             RuptureManager.Track(rb, target.pieceLife, target.pieceEnd, target.endTime, target.lifeFromRest);
+            RuptureManager.MayMerge(go);
             again.Let(go, i);
         }
 
@@ -283,7 +331,7 @@ namespace Rupture
             // (Another part that rests on the base stands too: an arch's second leg.)
             if (!from.body && OnBase(part)) return;
             LetFall(own, mass, carried / part.Count, from.body ? from.body.angularVelocity : Vector3.zero);
-            if (masonry != null && !from.body) clumps.Add((id, Time.time, own.body.worldCenterOfMass.y));
+            if (masonry != null && !from.body) clumps.Add((id, Time.fixedTime, own.body.worldCenterOfMass.y));
         }
 
         // Each held piece goes onto the bone that moves the mesh nearest its middle.

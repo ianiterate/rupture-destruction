@@ -13,9 +13,11 @@ static class BenchTemplates
 
     /// <summary>Makes them all.</summary>
     /// <param name="to">The folder in the project.</param>
-    internal static GameObject[] Make(string to)
+    /// <param name="walls">Only the walls.</param>
+    internal static GameObject[] Make(string to, bool walls)
     {
         folder = to;
+        if (walls) return new[] { Wall(false), Wall(true) };
         return new[] { BrickTower(), Mill(), House(), Wall(false), Wall(true) };
     }
 

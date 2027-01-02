@@ -2,6 +2,47 @@
 
 All notable changes to this package are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2027-01-02
+
+### Added
+- **Shaders/RupturePlaced.hlsl**: with a few lines of it in a shader of your own, the graphics card puts a baked building's loose pieces in their places in a browser too. Their shapes are
+  sent once, and in a frame only where they are. Rupture sees by itself which materials can. For shaders written for the Universal Render Pipeline; how is in the manual, Performance,
+  In a browser. With the build set to Web, the Inspector of a Baked Building says which of its materials can, under **Merge On Gpu**.
+
+### Changed
+- The pieces of broken Breakable Objects, loose or still holding together, are drawn in one mesh for each material, put in their places by the graphics card. Before, each took up to four
+  draws. 3,000 pieces on an M5 Pro: the average frame goes from 4.9 to 3.3 ms, and from 4.3 to 0.6 ms once they lie still. The slowest frame is as long as it was. The price: the slowest
+  1% of frames, just after a blow, take 0.4 to 1.5 ms longer. It begins at 150 pieces and needs compute shaders, so WebGL draws as before. This is on in scenes you already have too;
+  untick **Merge Loose Pieces** on the Rupture Manager to have it as it was. What to look at when you update:
+  - **Your code changes the material of a piece, or hides its renderer**: call the new `RuptureManager.DrawAlone(piece)` just before. Without it the change shows a second or two late.
+  - Merged pieces leave no motion vectors, which shows in motion blur and temporal anti-aliasing. Where a pipeline allows a few lights for each object, many small lights on one heap can
+    look different.
+- Breakable Objects that do not hold together: their pieces wait as sleeping bodies, 10 km up and not drawn, and come in at the blow. Before, the blow had to switch each of them on.
+  3,000 pieces at once on an M5 Pro: the slowest frame goes from 25 to 20 ms. Until the blow, each frame pays about 0.1 ms for 3,000 waiting pieces. What breaks is the same; where the
+  rubble comes to rest can differ a little. This is on in scenes you already have too. **If your code goes through every Rigidbody in the scene, leave out those above 9 km**: the manual
+  has the line, Performance, Ready to burst. Untick **Ready To Burst** on the Rupture Manager to have it as it was. Not with a Rupture World.
+- Breakable Object, the first blow on something that stands and holds together: its pieces wait complete, with their colliders, out of reach and not drawn, and
+  come in all at once. Before, the frame of that blow had to put each of them up. What the blow breaks off is the same; where the rubble comes to rest can differ a little from 0.4.1. Rupture Manager, **Ready For First Blow** says
+  whether they do, and `BreakableObject.PiecesWait` whether all of them are there. The price: until they wait, about a second a wall, each frame takes
+  0.1 to 0.4 ms longer.
+- Rupture Manager, **Pieces Ahead Time**: how long a frame works on making pieces ahead. The scene check says when a scene has more pieces than are made ahead.
+- Breakable Object, the cracks round the first hole: the shapes they follow are read a few in each frame, so they show a few frames after the blow. Before, all
+  pieces were read in the frame of the blow. Working them out costs less too, and several walls struck at once share the frames.
+  In a browser, which has no other thread, the lines they follow are looked for a little in each frame as well.
+- Breakable Object that holds together: a contact too weak to free any piece costs next to nothing. Before, each of them weighed every piece, which made a
+  long frame when the first rubble met the wall. What comes loose is the same.
+- Breakable Object that holds together, of brick: the same blows bring the same collapse more often. Two things went by numbers that are others with every run: when a stuck clump
+  of bricks comes apart, and which of two parts that run into each other strikes the other.
+- The pieces that wait for the first blow (new in this version) come into the physics one object at a time, in a step of its own: how rubble falls does not hang on how a level got ready.
+- Rupture Foundation: the scene check names a box that reaches into more than one object, and the manual says what that does: it holds the pieces in it of each, and those
+  objects no longer stand on their bases. What a box does is the same.
+- The scene check no longer says that a small box in the middle of a wall holds nothing.
+
+### Fixed
+- A game in a browser stuttered when a house broke, on Windows above all, on strong computers too. Two causes, both gone without changing anything in your project:
+  - The browser built shader programs in the middle of the game, one for each size of instanced draw. There are four sizes now, and all are built while the game starts.
+  - Where the processor merges loose pieces, a part of a large mesh was written in each frame, and the browser waited for the graphics card each time. Those meshes are small now and written whole.
+
 ## [0.4.1] - 2027-01-01
 
 ### Changed

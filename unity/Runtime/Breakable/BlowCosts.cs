@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -92,6 +93,7 @@ namespace Rupture
             if (OnlyGives) return false;
             if (!target.holdTogether || target.HasBrokenVersion) return energy >= target.BreakEnergy;
             if (cutting.arrays == null || cutting.arrays.Count == 0) return energy >= target.BreakEnergy / pattern.PiecesToCome;
+            if (!MayFree(point, energy)) return false;
             foreach (var (cost, _, _) in Of(point, energy, out _)) if (Affords(energy, cost)) return true;
             return false;
         }
@@ -111,7 +113,10 @@ namespace Rupture
         /// <para>Of bricks that rest on each other (see <see cref="BreakableObject.looseBricksFall"/>) the nearest come first: one hole, and
         /// not the half bricks out of the whole wall.</para>
         /// </summary>
-        internal List<int> FreedBy(Vector3 point, float energy)
+        internal List<int> FreedBy(Vector3 point, float energy) => MayFree(point, energy) ? Weighed(point, energy) : new List<int>();
+
+        /// <summary>The same, with every piece weighed.</summary>
+        internal List<int> Weighed(Vector3 point, float energy)
         {
             var costs = Of(point, energy, out int struck);
             if (target.OfRestingBricks) costs.Sort((x, y) => x.away.CompareTo(y.away));
@@ -135,20 +140,53 @@ namespace Rupture
             return freed;
         }
 
+        /// <summary>
+        /// Whether a blow could free any piece at all. Where rubble meets what stands there are hundreds of blows in one step that cannot, and
+        /// working out all that each of them costs would take most of a frame. (It may say yes where there is none: only the costs themselves tell.)
+        /// </summary>
+        internal bool MayFree(Vector3 point, float energy)
+        {
+            float perM3 = ShatterEnergy, reach = Mathf.Max(0.05f, RadiusFor(energy, perM3));
+            for (int i = 0; i < cutting.arrays.Count; i++)
+            {
+                float least = perM3 * cutting.arrays[i].volume;
+                if (!Affords(energy, least) || !held.Holds(i)) continue;
+                if (!cutting.meshes[i]) return true;
+                var place = held.PlaceOf(i);
+                float d = Vector3.Distance(place.MultiplyPoint3x4(cutting.arrays[i].Centre), point);
+                // (The one it lands on costs least, and that is one whose box is within reach.)
+                if (Affords(energy, least * Mathf.Max(1f, d * d / (reach * reach)))) return true;
+                if (d <= FurthestFrom(i, place, reach)) return true;
+            }
+
+            return false;
+        }
+
+        // How far its middle can be from a point that is no further than this from the box round the piece.
+        float FurthestFrom(int i, Matrix4x4 place, float within)
+        {
+            Vector3 size = place.lossyScale;
+            return (within + cutting.meshes[i].bounds.size.magnitude) * Mathf.Max(1f, Mathf.Max(size.x, Mathf.Max(size.y, size.z)));
+        }
+
         // What each piece that still holds costs a blow. The one it lands on costs its own volume and no more; any other
         // costs its volume inside the ball that much energy could break, and more the further outside it lies.
         // (away: how far it is, in reaches of that ball.)
         List<(float cost, float away, int piece)> Of(Vector3 point, float energy, out int struck)
         {
             float perM3 = ShatterEnergy, reach = Mathf.Max(0.05f, RadiusFor(energy, perM3));
-            struck = StruckPiece(point, reach);
+            var places = ArrayPool<Matrix4x4>.Shared.Rent(cutting.arrays.Count);
+            for (int i = 0; i < cutting.arrays.Count; i++) if (held.Holds(i)) places[i] = held.PlaceOf(i);
+            struck = StruckPiece(point, reach, places);
             var costs = new List<(float cost, float away, int piece)>();
             for (int i = 0; i < cutting.arrays.Count; i++)
             {
                 if (!held.Holds(i)) continue;
-                float d = i == struck ? 0f : Vector3.Distance(held.PlaceOf(i).MultiplyPoint3x4(cutting.arrays[i].Centre), point) / reach;
+                float d = i == struck ? 0f : Vector3.Distance(places[i].MultiplyPoint3x4(cutting.arrays[i].Centre), point) / reach;
                 costs.Add((perM3 * cutting.arrays[i].volume * Mathf.Max(1f, d * d), d, i));
             }
+
+            ArrayPool<Matrix4x4>.Shared.Return(places);
             return costs;
         }
 
@@ -157,14 +195,17 @@ namespace Rupture
 
         // The piece a blow at this point lands on: the one the point is in, or whose surface is nearest and no further off
         // than this. -1: it lands on none (it goes through a hole made before).
-        int StruckPiece(Vector3 point, float within)
+        // (places: where each that holds is, when that is known already.)
+        int StruckPiece(Vector3 point, float within, Matrix4x4[] places = null)
         {
             if (cutting.meshes == null) return -1;
             using var kept = ListPool<(float d, int piece)>.Get(out var near);
             for (int i = 0; i < cutting.meshes.Count; i++)
             {
                 if (!held.Holds(i) || !cutting.meshes[i]) continue;
-                float d = Mathf.Sqrt(cutting.meshes[i].bounds.SqrDistance(held.PlaceOf(i).inverse.MultiplyPoint3x4(point)));
+                var place = places != null ? places[i] : held.PlaceOf(i);
+                if (Vector3.Distance(place.MultiplyPoint3x4(cutting.arrays[i].Centre), point) > FurthestFrom(i, place, within)) continue;
+                float d = Mathf.Sqrt(cutting.meshes[i].bounds.SqrDistance(place.inverse.MultiplyPoint3x4(point)));
                 if (d <= within) near.Add((d, i));
             }
             near.Sort();

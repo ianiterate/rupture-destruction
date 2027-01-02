@@ -98,6 +98,7 @@ godot --path . res://addons/rupture/bench/bench.tscn -- --buildings 1,4 --templa
 | `--template scene` | What to break: a scene whose root is a RuptureObject or a baked RuptureBuilding. Without it a block of concrete, or a sample tower. |
 | `--pieces 30` | How many pieces the block is cut into. |
 | `--stand-by 9` | How many more stand beside those that fall. |
+| `--stood 3` | How many seconds all of it stands before it is broken. |
 | `--marks 500` | How many bullet marks each building that falls gets first. |
 | `--strikes 15` | So many heavy balls strike the rubble once it lies, and those frames are measured in place of the fall. |
 | `--with strain=true,safety=1.3` | Settings for the buildings of this run, by their names. The scene they come from stays as it is. |
@@ -244,12 +245,33 @@ seconds. An exported release, 1920 x 1080, with **Rubble Breaks** off and on, th
 | To lower | Do this |
 | --- | --- |
 | The stutter when many objects break in one frame | `break_budget` on a `RuptureLimits`, in ms: objects struck after a frame has spent it break in the next one. Begin with 1 ms: the slowest frame of 200 blocks struck at once is then about 31 ms, and 40 without it. A hundred take about 15 without it, and gain nothing. What a script breaks with `Break()` does not wait. |
-| The same, where more than a hundred objects stand ready to break | `pieces_ahead` on a `RuptureLimits`: 3,000 pieces are made while the objects stand, a few in each frame. An object beyond that has its pieces made in the blow, which takes about half as long again. Raise it, or give objects fewer pieces. |
+| The same, where more than 3,000 pieces stand ready to break (100 objects of 30, or 8 walls of 400) | `pieces_ahead` on a `RuptureLimits`: 3,000 pieces are made while the objects stand, a few in each frame. An object beyond that has its pieces made in the blow, which takes about half as long again. Raise it, or give objects fewer pieces. |
+| The hitch at the first blow on a wall | Count your pieces: if all in the scene fit under `pieces_ahead` (a brick wall of 4 by 3 m has some 850), they are made before it, and there is nothing to do. For a wall that is struck in the first second of a level, show the loading screen until `PiecesWait` is true, or raise `pieces_ahead_time` until then. |
 | The first break of a game, and of each kind of thing | `<TieredPGO>false</TieredPGO>` in your `.csproj` (see [What it needs](manual.md#what-it-needs)). |
 | The cost of loose pieces | Fewer `pieces`. `piece_life` with a `piece_end`, so that rubble leaves or stops being simulated. `max_loose_pieces` on the limits. `hold_together`, so that a blow frees only what it reaches. |
 | The graphics card's time | Cast Shadow off on small breakable things: their pieces take it over. Fewer pieces in view. |
 | The wait as a level starts, and the memory of objects that stand ready | Save the cut of objects with many pieces, or turn `cut_ahead` off where a pause at the first blow is fine. Objects are cut a few at a time, in the order they entered the scene: `CutNext()` puts what the player comes to next in front. |
 | A building's collapse | A lower `max_bodies` on the limits, or `adapt_bodies`: it follows the physics and the whole frame by itself. Heavier pieces, and bake again. |
 | What the player has passed | `freeze_behind` on the limits, for a camera that does not look back; `remove_behind` too if nobody comes back. |
+
+### A level that is struck in its first seconds
+
+Pieces are made ahead a few in each frame, so right after a level starts they are not there yet. Give that more of each frame while the loading
+screen is up, and wait for it:
+
+```gdscript
+@onready var limits = $RuptureLimits
+
+func load_walls(walls: Array) -> void:
+	limits.pieces_ahead = 11000             # as many as all of them have together
+	limits.pieces_ahead_time = 5.0          # ms of each frame, while nobody plays
+	var until := Time.get_ticks_msec() + 20000
+	while not walls.all(func(w): return w.PiecesWait) and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	limits.pieces_ahead_time = 0.5
+```
+
+An object whose pieces do not fit under `pieces_ahead` never says so: wait no longer than some seconds, and raise the limit. That works while the game
+runs too. An object that broke makes room for the next. How the objects break is the same either way.
 
 Every setting is in [Settings](settings.md); what to do when it is slow is in [When something is not right](troubleshooting.md).

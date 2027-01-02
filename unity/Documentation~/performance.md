@@ -355,6 +355,47 @@ because each settled piece is drawn by itself until then. In play the Inspector 
 frame, and how many draws the loose parts take. What moves already is left alone. In a
 level with a [Rupture World](components/RuptureWorld.md) it does nothing, because its rounds have to be the same.
 
+### In a browser: your own shader can place the pieces
+
+A browser (WebGL) has no compute shaders, so there the graphics card cannot merge loose pieces by itself. With a shader as it is, the processor places every
+piece that moves and sends its shape in every frame. With a few lines in the shader the shapes stay on the graphics card, and in a frame Rupture sends only where
+the pieces are. It looks the same. In a web game with a street of houses a frame sent 3.2 MB to the graphics card on average, in place of 8.4.
+
+In a shader you write for the Universal Render Pipeline:
+
+```hlsl
+Properties
+{
+    // ... your own, and:
+    [HideInInspector] [NoScaleOffset] _RupturePlaces ("", 2D) = "black" {}
+}
+
+// In every pass, after the pipeline's Core.hlsl:
+#include "Packages/com.ianiterate.rupture/Shaders/RupturePlaced.hlsl"
+
+struct In
+{
+    float3 at : POSITION;
+    half3 normal : NORMAL;
+    half4 tangent : TANGENT;
+    // ... your own, and last:
+    RUPTURE_PIECE
+};
+
+Varyings Vert (In i)
+{
+    RUPTURE_PLACE(i, i.at, i.normal, i.tangent)     // before anything reads those three
+    // ... as before
+}
+```
+
+- Do it in **every pass** the shader has, those for shadows and for depth too, or its pieces cast their shadow somewhere else. A pass without a tangent takes
+  `RUPTURE_PLACE_NORMAL(i, i.at, i.normal)`, and one without a normal `RUPTURE_PLACE_POSITION(i, i.at)`.
+- It uses the eighth set of texture coordinates (`TEXCOORD7`), which has to be free.
+- Nothing else has to be set. Rupture sees by the property that a material can do it. Everything else drawn with the shader stays as it is, and on a
+  desktop, where a compute shader merges the pieces, the lines do nothing.
+- With the build set to Web, the Inspector of a [Baked Building](components/BakedBuilding.md) says under **Merge On Gpu** which of its materials can.
+
 ### A camera that does not look back
 
 In a runner, a flight or a side-scroller what the player has passed need not be simulated. Tick **Freeze Behind** on the
@@ -380,16 +421,110 @@ either way.
 Four collapsing Sample Towers with about 950 moving pieces, left behind all at once, on an Apple M5 Pro in the Editor: the
 step in which they all go takes about 4 ms, once. Watching takes 0.3 ms a step, and nothing moves after it.
 
+### Many pieces in few draws
+
+Each piece of a broken Breakable Object is a mesh of its own, so by itself it takes a draw for its outside, one for its inside, and both again for its
+shadow. Unity can batch none of that. With **Merge Loose Pieces**, on the [Rupture Manager](components/RuptureManager.md), the graphics card puts
+all of them into shared meshes, as it does for a baked building. It is on by default, also in a scene without a Rupture Manager. What they collide with, and where they fall, is the same.
+
+Measured in a macOS player on an M5 Pro, Universal Render Pipeline with Forward+, objects of 30 pieces all struck in one frame, the middle of five runs, in ms:
+
+| Pieces | Average while they fall | Average at rest | Slowest frame | 1% slowest frames |
+| --- | --- | --- | --- | --- |
+| 300 | 0.62 to 0.57 | 0.44 to 0.31 | 3.4 to 3.3 | 1.3 to 1.8 |
+| 900 | 1.44 to 1.09 | 1.12 to 0.36 | 8.1 to 8.1 | 2.0 to 2.8 |
+| 3,000 | 4.9 to 3.3 | 4.3 to 0.6 | 25.7 to 25.9 | 6.2 to 6.6 |
+| 12,000 | 18.5 to 14.8 | 16.2 to 2.1 | 99.6 to 99.6 | 22.8 to 22.8 |
+
+The last column is the price: the frames just after the blow also take the pieces in. For ten walls that hold together, 2,590 pieces, it went from 10.5 to 12.0 ms (average 5.4 to 4.4).
+Only this computer was timed: not Windows, a phone or a browser with WebGPU, nor HDRP or the Built-in pipeline.
+
+Untick it if those frames count more for your game than the average, or if one of the points below is in your way.
+
+Unity's own GPU Resident Drawer does not do this job: it draws many copies of the same mesh at once, and no two pieces are the same. With it on, the same rubble took 20 to 30% longer.
+
+- It needs compute shaders, which WebGL does not have: in such a browser build the pieces go on drawing themselves. (The section above is about the loose pieces of baked buildings.)
+- It begins at 150 pieces. A frame takes in as many as fit in 0.3 ms, so in the first moments after a blow some still draw themselves.
+- These always draw themselves: see-through pieces, those with a Material Property Block, pieces that can break again, and those of a prepared version.
+- A merged piece keeps its renderer, with its materials and bounds. If your game changes one, call `RuptureManager.DrawAlone(piece)` to see it at once.
+  Without that it shows within a second or two. Your change stays: a tint by Material Property Block has that piece draw itself from then on, and a piece with another
+  material is drawn with those that share it. So tint with a few shared materials, not one for each piece.
+- Merged pieces share their lights: where a pipeline allows a few lights for each object (Built-in, and Universal with the Forward path), many small
+  lights on one heap can look different. They leave no motion vectors of their own, which shows in motion blur and temporal anti-aliasing.
+
+## Ready to burst
+
+Left to itself, a piece made ahead (**Pieces Ahead**) of an object that does not hold together waits switched off, and the blow switches each of them on: most of what that blow costs. With
+**Ready To Burst**, on the [Rupture Manager](components/RuptureManager.md), they wait as sleeping bodies instead, 10 km up and not drawn, and the blow only moves them in.
+It is on by default, also in a scene without a Rupture Manager.
+Measured in a macOS player on an M5 Pro, objects of 30 pieces all struck in one frame, the middle of five runs:
+
+| Pieces at once (off to on) | The blow | Slowest frame | Each frame before the blow |
+| --- | --- | --- | --- |
+| 300 | 1.8 to 1.1 ms | 3.3 to 2.7 ms | 0.21 to 0.25 ms |
+| 3,000 | 15.1 to 6.1 ms | 24.9 to 18.8 ms | 0.22 to 0.33 ms |
+| 12,000 | 58 to 23 ms | 97 to 73 ms | 0.31 to 0.63 ms |
+
+The average frame after the blow is the same. The last column is the price: about 0.1 ms in every frame with 3,000 pieces waiting, which is the most that wait unless you raise **Pieces
+Ahead**. Those for 12,000 were measured with it raised. Only this computer was timed, and a slower one pays more. Untick it if your objects burst a few at a time, so that no frame is
+long anyway, or if you raise **Pieces Ahead** far and every frame counts.
+Where it does no harm that some of them burst a frame or two later, **Break Budget** does more for the slowest frame, and costs nothing before the blow.
+
+- Only pieces that fit under **Pieces Ahead** wait.
+- Objects at the top of the Hierarchy gain most: under another object each piece has to be hung there in the blow.
+- What breaks is the same with it on or off. Where the rubble comes to rest can differ a little between on and off.
+- The pieces of one object at a time are put to sleep up there, in a physics step of its own, so a hundred objects take two seconds. `PiecesWait` says when those of an object are. One that is struck sooner breaks as with the setting off.
+- Physics queries in your level (rays, overlaps, triggers) do not reach the waiting pieces. Your own code that goes through every Rigidbody in the scene finds them, so leave them out:
+
+  ```csharp
+  foreach (var body in FindObjectsByType<Rigidbody>())
+  {
+      if (body.position.y > 9000f) continue;   // a piece that waits for its blow
+      // ...
+  }
+  ```
+
+  Pushing one wakes it, and it falls until its object breaks; destroying one has the pieces of its object made anew in the blow.
+- It does nothing with a [Rupture World](components/RuptureWorld.md), where every round has to be the same, nor for skinned meshes.
+
 ## Staying inside a frame
 
 | To lower | Do this |
 | --- | --- |
 | The stutter when many objects break in one frame | Set **Break Budget** on the [Rupture Manager](components/RuptureManager.md), in ms: objects struck after a frame has spent it break in the next frame. With 4 ms the slowest frame of 100 blocks struck at once is about 14 ms, and of 200 about 15; without it they take 24 and 56. What a script breaks with `Break()` does not wait. |
-| The same, where more than a hundred objects stand ready to break | **Pieces Ahead** on the Rupture Manager: 3,000 pieces are made while the objects stand, a few in each frame. An object beyond that has its pieces made in the blow, which takes about half as long again. Raise it, or give objects fewer pieces. |
+| The same, where more than 3,000 pieces stand ready to break (100 objects of 30, or 8 walls of 400) | **Pieces Ahead** on the Rupture Manager: 3,000 pieces are made while the objects stand, a few in each frame. An object beyond that has its pieces made in the blow, which takes about half as long again. Raise it, or give objects fewer pieces. |
+| The hitch at the first blow on a wall | Count your pieces: if all in the scene fit under **Pieces Ahead** (a brick wall of 4 by 3 m has some 850), there is nothing to do. With **Ready For First Blow** on they wait complete, 10 km up and not drawn, and all come in at that blow. For a wall that is struck in the first second of a level, show the loading screen until `PiecesWait` is true, or raise **Pieces Ahead Time** until then. |
+| The frame in which objects that do not hold together burst | Keep **Ready To Burst** on, on the Rupture Manager, and **Pieces Ahead** large enough for all of them. See [Ready to burst](#ready-to-burst) for what it gains and costs. |
 | The cost of loose pieces | Fewer **Pieces**. A **Piece Life** with a **Piece End**, so rubble leaves or stops being simulated. **Max Loose Pieces** on the Rupture Manager. **Hold Together**, so a blow frees only what it reaches. |
+| The drawing of many loose pieces | Keep **Merge Loose Pieces** on, on the Rupture Manager: pieces of broken objects are drawn in one mesh for each material. See [Many pieces in few draws](#many-pieces-in-few-draws). |
 | The graphics card's time | Turn **Cast Shadows** off on small breakable things: their pieces take the setting over. Fewer pieces in view: see the row above. |
 | The wait as a level starts, and the memory of objects that stand ready | Press **Save Cut** on objects with many pieces, or untick **Cut Ahead** where a pause at the first blow is fine. Objects are cut a few at a time, in the order they were switched on: `CutNext()` puts what the player comes to next in front. |
 | A building's collapse | A lower **Max Bodies** on the Rupture Manager, or **Adapt Bodies**. See *A collapse hitches* in [Troubleshooting](Troubleshooting.md). |
+
+### A level that is struck in its first seconds
+
+Pieces are made ahead a few in each frame, so right after a level starts they are not there yet. Give that more of each frame while the loading
+screen is up, and wait for it:
+
+```csharp
+using System.Collections;
+using System.Linq;
+using Rupture;
+using UnityEngine;
+
+IEnumerator Load(BreakableObject[] walls)
+{
+    var manager = RuptureManager.Instance;
+    manager.piecesAhead = 11000;            // as many as all of them have together
+    manager.piecesAheadTime = 5f;           // ms of each frame, while nobody plays
+    float until = Time.realtimeSinceStartup + 20f;
+    yield return new WaitUntil(() => walls.All(w => w.PiecesWait) || Time.realtimeSinceStartup > until);
+    manager.piecesAheadTime = 0.5f;
+}
+```
+
+An object whose pieces do not fit under **Pieces Ahead** never says so: wait no longer than some seconds, and raise the limit. That works while the game
+runs too. An object that broke makes room for the next. How the objects break is the same either way.
 
 `Rupture.RupturePerf` says where a slow frame's destruction time went, step by step; the report lists
 those steps under its table.

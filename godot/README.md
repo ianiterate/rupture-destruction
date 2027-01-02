@@ -3,7 +3,7 @@
 Buildings that come down by their own weight, in Godot 4.8 (the .NET edition, Jolt physics). The Unity version is the reference;
 both run the same C# code, and this folder holds what is Godot's own.
 
-**In development.** It does what the Unity version does. Buildings are baked in the editor and broken by blows, blasts, cuts, fire and whatever rolls into
+**In development.** It does what the Unity version does, but for [a few things](docs/measurements.md#not-the-same-as-unity). Buildings are baked in the editor and broken by blows, blasts, cuts, fire and whatever rolls into
 them; what is cut off falls as one part and breaks where it lands. Single things (a column, a vase, a character) break without baking. Loads move to
 the neighbours, beams snap, steel bows and melts. What does not break yet shows bullet marks, cracks and dents. There is dust, sound, wind, a recording that plays both ways, a forecast of what a change will cost and
 a benchmark that measures it.

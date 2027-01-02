@@ -408,6 +408,12 @@ should break as it passes: destruction on a path, with no striker and no force.
 **Add it:** GameObject > Rupture > Foundation Box, then size the box in the scene view round what must stay
 fixed. For a building it is read at bake time (bake again after moving it). For a
 [Breakable Object](BreakableObject.md) that holds together it is read when the object is struck.
+
+**Keep it off the neighbours.** A box round the hinges of a door also reaches into the wall beside it. Then the bricks
+in the box stay for good, and the wall's own base holds nothing any more: what is cut off from the box falls. Size the
+box so that it reaches into the one object it is meant for, or, where the wall must be held as well, put a second box along its
+base. **Show Links** on a Breakable Object draws its fixed pieces in orange, and the scene check names a box that reaches
+into more than one.
 '''),
     ('RuptureDust', 'Rupture Dust', ['Runtime/RuptureDust.cs'], '''
 **Add it:** GameObject > Rupture > Dust, once in a scene. It listens to Rupture's events and puffs dust at
@@ -659,6 +665,10 @@ These keep a round the same:
   by a timer goes off one step sooner or later with the frame rate.
 - Ask `RuptureWorld.Physics` for your own rays and overlaps. `UnityEngine.Physics` does not see into it.
 - Hand what you make in play to `RuptureWorld.Adopt`, or it falls through the ground.
+- Leave **Break Budget** on the Rupture Manager at 0: which objects wait a frame would hang on how fast the computer is. Adapt Bodies and Ready To Burst do nothing in such a level
+  by themselves; Pieces Ahead, Ready For First Blow and Merge Loose Pieces may stay on.
+- [Breakable Objects](BreakableObject.md) live in that world too, and a blow breaks the same out of them. Where many of their pieces lie in one heap, a few can come to rest in another place: only
+  for baked buildings is a round exactly the same.
 - Put everything of your own back (a projectile, a vehicle) in the same frame as `RestoreAll`. The new physics world
   is made at the start of the next physics step, of what is where at that moment.
 - Give your own scripts a fixed turn. Rupture's parts act in a fixed order in every physics step: wind and vortex (100),

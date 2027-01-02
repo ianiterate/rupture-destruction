@@ -77,12 +77,13 @@ namespace Rupture.Tests
             yield return new ExitPlayMode();
         }
 
-        // (It is cut beside the game: how far that is when a play has begun is not the same twice.)
+        // (It is cut beside the game, and then its pieces are made ahead: how far that is when a play has begun is not the same twice.)
         static IEnumerator UntilCut()
         {
             var one = Object.FindAnyObjectByType<BreakableObject>();
-            for (int i = 0; i < 1000 && !one.IsReady; i++) yield return null;
+            for (int i = 0; i < 1000 && !one.PiecesWait; i++) yield return null;
             Assert.That(one.IsReady, "it is cut");
+            Assert.That(ReadyPieces.Waiting, Is.GreaterThan(0), "and its pieces are made ahead");
         }
 
         // What every static field of the package holds that can hold something else: a number or text itself, of a list
@@ -106,7 +107,8 @@ namespace Rupture.Tests
         // (Of a list of a kind of our own: what is in that.)
         static void Note(Dictionary<string, string> found, string name, object value)
         {
-            found[name] = Describe(value);
+            // (When its pieces were made ahead is not the same twice either.)
+            found[name] = name is "ReadyPieces.frame" or "ReadyPieces.switchedOnAt" ? "a moment" : Describe(value);
             if (value == null || value is Object || value.GetType().IsEnum || value.GetType().Assembly != typeof(BreakableObject).Assembly) return;
             foreach (var inside in value.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
                 if (!inside.FieldType.IsArray) found[$"{name}.{inside.Name}"] = Describe(inside.GetValue(value));

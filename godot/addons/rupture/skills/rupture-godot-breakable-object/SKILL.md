@@ -25,6 +25,8 @@ add_child(crate)                       # last: it starts cutting itself now
 
 **`hold_together`** on: stone-like. A blow knocks out the piece it lands on, then those round it, and the rest stands on its base. Off: the whole thing
 shatters at once, and one blow must then bring its full `BreakEnergy`. To fix other pieces than its base, put a `RuptureFoundationBox` round them.
+It holds every `RuptureObject` it reaches into and not only the one it was put there for, and an object with even one piece in it no longer stands on its base. So keep a box for a door or a shelf
+out of the wall beside it, or add one along the wall's base. Being a child of an object does not limit it.
 
 ## How it breaks
 

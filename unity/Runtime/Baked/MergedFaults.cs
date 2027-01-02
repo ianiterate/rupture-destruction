@@ -34,13 +34,20 @@ namespace Rupture.Baked
     {
         /// <summary>What is wrong with a mesh, by how it is laid out.</summary>
         /// <param name="data">The mesh's data.</param>
+        /// <param name="spare">Its texture coordinates but for the first may be left out: none of its materials reads them.</param>
         /// <returns>None, or why it cannot be merged. (Whether its colours are too bright is not looked at.)</returns>
-        internal static MergedFault Of(Mesh.MeshData data)
+        internal static MergedFault Of(Mesh.MeshData data, bool spare = false)
         {
+            int beyond = 0;
             for (var more = VertexAttribute.TexCoord1; more <= VertexAttribute.TexCoord7; more++)
-                if (data.HasVertexAttribute(more)) return MergedFault.MoreCoordinates;
+            {
+                if (!data.HasVertexAttribute(more)) continue;
+                if (!spare || data.GetVertexAttributeFormat(more) != VertexAttributeFormat.Float32) return MergedFault.MoreCoordinates;
+                beyond += data.GetVertexAttributeDimension(more) * sizeof(float);
+            }
+
             int colour = !data.HasVertexAttribute(VertexAttribute.Color) ? 0 : Is(data, VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4) ? 4 : Is(data, VertexAttribute.Color, VertexAttributeFormat.Float32, 4) ? 16 : -1;
-            bool asBaked = data.vertexBufferCount == 1 && colour >= 0 && data.GetVertexBufferStride(0) == 48 + colour
+            bool asBaked = data.vertexBufferCount == 1 && colour >= 0 && data.GetVertexBufferStride(0) == 48 + colour + beyond
                 && Is(data, VertexAttribute.Position, VertexAttributeFormat.Float32, 3) && Is(data, VertexAttribute.Normal, VertexAttributeFormat.Float32, 3)
                 && Is(data, VertexAttribute.Tangent, VertexAttributeFormat.Float32, 4) && Is(data, VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2);
             return asBaked ? MergedFault.None : MergedFault.OtherForm;

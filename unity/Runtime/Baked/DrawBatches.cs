@@ -10,8 +10,6 @@ namespace Rupture.Baked
     /// </summary>
     sealed class DrawBatches
     {
-        const int MostInstances = 1023;       // in one call: Unity takes no more
-
         // One draw: a part of a mesh in one material, with or without shadow, wherever it stands.
         sealed class Batch
         {
@@ -79,17 +77,19 @@ namespace Rupture.Baked
                 var rp = new RenderParams(materials[batch.material])
                     { shadowCastingMode = batch.shadow ? shadows : ShadowCastingMode.Off, receiveShadows = true, layer = layer };
                 calls += Submit(batch, rp, mayBeSingle && !bothWays);
-                if (bothWays && mayBeSingle) Graphics.RenderMesh(rp, batch.mesh, batch.sub, speck);
+                if (!bothWays) continue;
+                if (mayBeSingle) Graphics.RenderMesh(rp, batch.mesh, batch.sub, speck);
+                InstancedSizes.Warm(rp, batch.mesh, batch.sub, speck);
             }
             return calls;
         }
 
         int Submit(Batch batch, RenderParams rp, bool mayBeSingle)
         {
-            int calls = 0;
-            for (int at = 0; at < batch.at.Count; at += MostInstances)
+            int calls = 0, count;
+            for (int at = 0; at < batch.at.Count; at += count)
             {
-                int count = Mathf.Min(MostInstances, batch.at.Count - at);
+                count = InstancedSizes.Next(batch.at.Count - at);
                 if (count == 1 && mayBeSingle) { Graphics.RenderMesh(rp, batch.mesh, batch.sub, batch.at[at]); Singles++; }
                 else Graphics.RenderMeshInstanced(rp, batch.mesh, batch.sub, batch.at, count, at);
                 calls++;

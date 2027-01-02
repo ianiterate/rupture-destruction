@@ -23,7 +23,7 @@ static class BenchWords
         }
     }
 
-    static bool NeedsValue(string word) => word is "--template" or "--pieces" or "--stand-by" or "--marks" or "--strikes" or "--with" or "--rubble" or "--seconds" or "--report" or "--compare" or "--tolerance";
+    static bool NeedsValue(string word) => word is "--template" or "--pieces" or "--stand-by" or "--marks" or "--strikes" or "--with" or "--stood" or "--rubble" or "--seconds" or "--report" or "--compare" or "--tolerance";
 
     static void Set(RuptureBench bench, string word, string value)
     {
@@ -38,6 +38,7 @@ static class BenchWords
             case "--marks": bench.Marks = Whole(value)[0]; break;
             case "--strikes": bench.Strikes = Whole(value)[0]; break;
             case "--with": bench.With = Settings(value); break;
+            case "--stood": bench.Stood = Number(value); break;
             case "--rubble": bench.Rubble = value.Split(',').Select(one => one.Split(':')).Select(two => new Vector2(Number(two[0]), Number(two[^1]))).ToArray(); break;
             case "--seconds": bench.Seconds = Number(value); break;
             case "--no-shadows": bench.Shadows = false; break;

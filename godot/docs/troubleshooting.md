@@ -33,6 +33,7 @@ right with a click. The yellow triangles in the scene tree say the same.
 | A house still stands on its own rubble | What lies at its foot holds it up. | `rubble_carries` down, `crush_depth` up. |
 | All of an object crumbles where only its top was hit | `hold_together` is off. | Tick it. |
 | The wrong end of an object stays | With `hold_together` its base is what is fixed. | Put a RuptureFoundationBox round what should stay. |
+| A few bricks of a wall stay for good, and the rest of it falls off its base | A RuptureFoundationBox meant for something else, a door or a shelf, reaches into the wall. It holds every object it reaches into, and one with a piece in a box no longer stands on its base. | Make the box smaller, or put a second one along the wall's base. Show Links draws the fixed pieces. |
 | Pieces all have the same size | They are spread evenly. | Raise `focus_strength`, or pick another pattern. |
 | A honeycomb does not follow the model's own cells | Without `cell_size` the cells follow from `pieces`. | Set `cell_size` to one side of a cell, `jitter` to 0, and drag the cell in the 3D view onto one of the model's. |
 | Broken faces have the wrong look | They have the matter's own. | Set `Inside`, or `inside_scale`. |
@@ -49,6 +50,7 @@ your level. See [what it costs](performance.md).
 | You see | Why | What to do |
 | --- | --- | --- |
 | A stutter at the first blow | The object is cut at that moment. | `cut_ahead` on, or Save Cut. |
+| The same, and `cut_ahead` is on. | Its pieces are not made yet, or do not fit under `pieces_ahead`: 3000 pieces over the whole scene. | Add a RuptureLimits and raise `pieces_ahead` to what all your objects have together (a brick wall of 4 by 3 m has some 850, one for each brick, whatever Pieces says: so 12 of them want 11000). For what is struck in the first seconds of a level, see [the script that waits for it](performance.md#a-level-that-is-struck-in-its-first-seconds). |
 | A stutter at the first break of the game, and later ones go well | .NET runs new code slowly at first. | `<TieredPGO>false</TieredPGO>` in your `.csproj`: see [What it needs](manual.md#what-it-needs). |
 | A stutter when many objects break at once | All their pieces come into the physics in one frame. | `break_budget` on a RuptureLimits, 1 ms: the rest breaks in the next frames. |
 | It gets slower as pieces pile up | Every loose piece is a body. | Give the objects a `piece_life` and a `piece_end`; `max_loose_pieces` on RuptureLimits; fewer `pieces`. |
