@@ -1,5 +1,6 @@
 unity looseBricksFall=False house bricks mills foot wall balls
 godot loose_bricks_fall=false house
-unity readyForFirstBlow=False objects wall first layers firstlayers
+# (From the release after 0.5.0 on also in: first firstlayers. The lock of 0.4.1 judges 0.5.0, and does not know those scenes.)
+unity readyForFirstBlow=False objects wall layers
 unity readyToBurst=False objects
 unity mergeLoosePieces=False objects wall layers

@@ -26,6 +26,12 @@ within 1.4 % for the average frame, 6 % (0.7 ms) for the slowest 1 % and 8.4 % (
 | slowest frame | 15 % | 1.8 ms |
 | standing still | 10 % | 0.1 ms |
 
+## A scene that is new
+
+GitHub judges a release with the lock of the release before it, which does not know a new scene. So a new scene goes into `SCENES` at once, where the older lock passes over it, and into
+`tools/speed-switches.txt` one release later: an older lock that finds it there stops the release. `tools/public.py` tries the copy with the lock of `origin/main`, as GitHub does.
+In 0.5.0 the scenes `first` and `firstlayers` are new. What they take with Ready For First Blow off is in `unity.json`, under `off_in_scenes_new_in_0.5.0`.
+
 ## What it cannot stop
 
 - A slowest frame is one frame, and in Godot it jumps by more than the limit: "towers with strain, bending and large to small" gave 13.8 to 20.4 ms in ten runs of 0.3.0 and
